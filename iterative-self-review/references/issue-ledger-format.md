@@ -10,7 +10,9 @@ Only user-selected IDs and explicit user-defined scope authorize remediation. Tr
 | --------- | -------- | ----------------- | ----------------------- | -------------------- | ----------------- | ------------------------------- | ---------- |
 | CR-P1-001 | P1       | `path/file.ts:42` | observed failing branch | user-visible failure | smallest safe fix | focused test/build/manual check | unresolved |
 
-For nontrivial findings, use `Evidence` for the demonstrated root cause and required invariant, `Remediation` for its responsible owner, and `Verification` for the original reproduction, related variants, scoped regression recheck, and material gaps. Preserve the existing columns. Group variants under original IDs only when their root cause and remediation are verified to match; independently remediable defects keep separate IDs. A variant is evidence, not additional mutation authority.
+For nontrivial findings, use `Evidence` for the demonstrated root cause and required invariant, `Remediation` for its responsible owner, and `Verification` for the original reproduction, related variants, scoped regression recheck, and material gaps. Preserve the existing columns. Link verified variants of the same root cause to the original ID. Consolidate duplicate entries only when their root cause and remediation are verified to match. Independently remediable defects keep separate IDs. A variant is evidence, not additional mutation authority.
+
+In `Verification`, record the expected observable outcome, its source, and the evidence and limitations for each material target. Identify any explicitly approved behavior change. If material verification is missing or fails, mark the item `unresolved` if verification can safely continue within scope, or `blocked` if it cannot.
 
 ## Pass update
 
@@ -25,6 +27,8 @@ For each pass, record:
 - New risks or blockers discovered.
 
 ## Final wording
+
+Use `RESOLVED` only when every scoped item is resolved and verified. Name each outstanding material verification gap and affected ID in the final status.
 
 Avoid absolute cleanliness claims. Prefer:
 

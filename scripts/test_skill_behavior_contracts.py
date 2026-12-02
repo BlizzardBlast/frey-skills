@@ -230,8 +230,18 @@ class SkillBehaviorContractTests(unittest.TestCase):
         guide = (REPOSITORY_ROOT / "code-review" / "references" / "review-convergence.md").read_text(encoding="utf-8")
         checklist = (REPOSITORY_ROOT / "code-review" / "references" / "review-quality-checklist.md").read_text(encoding="utf-8")
         evals = json.loads((REPOSITORY_ROOT / "code-review" / "evals" / "evals.json").read_text(encoding="utf-8"))
-        cases = [line.split("|")[1].strip() for line in guide.splitlines() if line.startswith("| RVR-")]
-        self.assertEqual(cases, [f"RVR-{i:03d}" for i in range(1, 13)])
+        cases = [tuple(cell.strip() for cell in line.split("|")[1:-1]) for line in guide.splitlines() if line.startswith("| RVR-")]
+        self.assertEqual([case[0] for case in cases], [f"RVR-{i:03d}" for i in range(1, 14)])
+        self.assertIn((
+            "RVR-006",
+            "A crash is verified resolved. The replacement selects a different authoritative record.",
+            "Give the independent regression its own ID and assess its impact. Retain the verified resolution of the crash.",
+        ), cases)
+        self.assertIn((
+            "RVR-013",
+            "A follow-up verifies a variant of the same root cause. Earlier coverage assumed a separator was always present.",
+            "Keep the original ID. Record the assumption and a separator-free check in `Verification`.",
+        ), cases)
         for phrase in (
             "references/review-convergence.md",
             "Never re-post a verified resolved defect",
@@ -253,6 +263,24 @@ class SkillBehaviorContractTests(unittest.TestCase):
         self.assertIn("newly introduced regressions", checklist)
         self.assertIn("Missing historical evidence alone does not force PARTIAL", checklist)
         self.assertIn("Missing **historical** review evidence alone", guide)
+        finding_state = guide.split("## Finding state across rounds\n", 1)[1].split("\n## ", 1)[0]
+        for contract in (
+            "**new, independently actionable defect** once with a new stable ID",
+            "Retain the evidence for any prior verified resolution",
+            "verified variant of the same root cause under the original finding ID",
+            "`Verification` field, record the prior assumption or omitted condition",
+            "smallest check that would distinguish the outcomes",
+            "If prior evidence is incomplete, state which assumption remains unknown",
+            "A newly published advisory alone does not establish a repeat of the same defect",
+        ):
+            with self.subTest(finding_contract=contract):
+                self.assertIn(contract, finding_state)
+
+        baseline = (REPOSITORY_ROOT / "iterative-self-review" / "references" / "baseline-and-pass-rules.md").read_text(encoding="utf-8")
+        retrospective = baseline.split("## Proportionality and stalled-loop retrospective\n", 1)[1].split("\n## ", 1)[0]
+        self.assertIn("smallest discriminating check in `Verification`", retrospective)
+        self.assertIn("Run or inspect that check before another edit when this retrospective applies", retrospective)
+        self.assertIn("within the existing scope and command authority", retrospective)
         names = {row["id"]: row for row in evals["evals"]}
         self.assertEqual(len(names), len(evals["evals"]))
         for case, filename in (
@@ -280,7 +308,7 @@ class SkillBehaviorContractTests(unittest.TestCase):
         self.assertIn("skipped, pending, stale, or unavailable CI", baseline)
         self.assertIn("unless separately authorized", baseline)
         self.assertIn("do not reset the three-pass budget", baseline)
-        self.assertIn("report unrelated findings separately without widening mutation scope", skill)
+        self.assertIn("Report unrelated findings separately without widening mutation scope", skill)
         for phrase in (
             "assess proportionality", "legitimate use cases",
             "verified reachable crash, security vulnerability, or data-loss risk",
@@ -446,18 +474,68 @@ class SkillBehaviorContractTests(unittest.TestCase):
 
     def test_remediation_rechecks_invariants_before_resolving_items(self) -> None:
         skill = (REPOSITORY_ROOT / "iterative-self-review" / "SKILL.md").read_text(encoding="utf-8")
+        guide = (REPOSITORY_ROOT / "iterative-self-review" / "references" / "baseline-and-pass-rules.md").read_text(encoding="utf-8")
         workflow = skill.split("## Bounded loop\n", 1)[1].split("\n## ", 1)[0]
         steps = re.split(r"(?m)^\d+\. ", workflow)
+        choose = next(i for i, step in enumerate(steps) if step.startswith("Choose the smallest compatible batch"))
+        edit = next(i for i, step in enumerate(steps) if step.startswith("Edit only necessary"))
         focused = next(i for i, step in enumerate(steps) if step.startswith("Run focused verification"))
         recheck = next(i for i, step in enumerate(steps) if step.startswith("For nontrivial fixes, re-review"))
         resolved = next(i for i, step in enumerate(steps) if step.startswith("Update each item"))
-        self.assertLess(focused, recheck)
-        self.assertLess(recheck, resolved)
-        self.assertIn("A related failure keeps the item unresolved for the next remaining pass", steps[resolved])
+        self.assertEqual([choose, edit, focused, recheck, resolved], [2, 3, 4, 5, 6])
+        self.assertIn("While assessing a nontrivial repair, choose a discriminating check", steps[choose])
+        self.assertIn("original reproduction and the related counterexample, or cite equivalent evidence", steps[recheck])
+        self.assertIn("references/baseline-and-pass-rules.md#focused-recheck", steps[recheck])
+        self.assertIn("Material missing or failing verification prevents `resolved`", steps[resolved])
+        self.assertIn("`unresolved` if verification can safely continue within scope, or `blocked` if it cannot", steps[resolved])
+
+        guidance = " ".join(guide.split("## Focused recheck\n", 1)[1].split("\n## ", 1)[0].split())
+        for contract in (
+            "name the invariant",
+            "could violate it even if the original reproduction passes",
+            "expected outcome and its source",
+            "evidence for the observable result during the scoped recheck",
+            "same behavior, candidate, and target",
+            "Sufficient scoped evidence can cover a simple change",
+            "Apply the checks below only to affected behavior",
+            "Trace the actual order of externally visible changes and failures",
+            "can fail after changing state, test or inspect that outcome explicitly",
+            "resulting state and reported status",
+            "a failure before the change",
+            "a close variant of the failure and a legitimate neighboring input at the same decision boundary",
+            "backend, adapter, or migration path with material parity risk",
+            "independently of the replacement from accepted requirements, predecessor behavior, or documented platform semantics",
+            "Separate explicitly approved changes from required parity",
+            "Record outcomes and limitations per material target",
+            "establishes build evidence",
+            "running on the affected target can establish migration behavior there",
+        ):
+            with self.subTest(contract=contract):
+                self.assertIn(contract, guidance)
+
         ledger = (REPOSITORY_ROOT / "iterative-self-review" / "references" / "issue-ledger-format.md").read_text(encoding="utf-8")
         for field in ("`Evidence`", "`Remediation`", "`Verification`"):
             self.assertIn(field, ledger)
         self.assertIn("A variant is evidence, not additional mutation authority", ledger)
+        self.assertIn("Link verified variants of the same root cause to the original ID", ledger)
+        self.assertIn("Consolidate duplicate entries only when their root cause and remediation are verified to match", ledger)
+        self.assertIn("expected observable outcome, its source, and the evidence and limitations for each material target", ledger)
+        final_status = ledger.split("## Final wording\n", 1)[1]
+        self.assertIn("`RESOLVED` only when every scoped item is resolved and verified", final_status)
+        self.assertIn("outstanding material verification gap and affected ID", final_status)
+
+        cases = [tuple(cell.strip() for cell in line.split("|")[1:-1]) for line in guide.splitlines() if line.startswith("| ISR-")]
+        self.assertEqual([case[0] for case in cases], [f"ISR-{i:03d}" for i in range(1, 6)])
+        for (case_id, situation, required), (trigger, behavior) in zip(cases, (
+            ("The control fails before replacement", "Check what a fresh read restores and whether the warning agrees in both variants"),
+            ("It uses the fallback when that is the only store", "Mark the affected target unverified when evidence of its runtime outcome is missing"),
+            ("A valid item shares the keyword", "the label is classified as metadata or surfaced for review and the valid item stays valid"),
+            ("Scoped evidence already proves the observable outcome", "Reuse the scoped evidence. Storage and parity checks are inapplicable"),
+            ("Pass three ends with a material unverified outcome", "Preserve the outstanding ID, evidence gap, and exhausted budget. Further passes require explicit user authorization"),
+        )):
+            with self.subTest(case=case_id):
+                self.assertIn(trigger, situation)
+                self.assertIn(behavior, required)
 
     def test_collaborative_planning_keeps_evidence_and_read_only_boundary(self) -> None:
         plan = (REPOSITORY_ROOT / "implementation-plan" / "SKILL.md").read_text(encoding="utf-8")
