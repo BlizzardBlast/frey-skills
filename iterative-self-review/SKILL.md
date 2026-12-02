@@ -58,11 +58,11 @@ For nontrivial selected defects, establish the underlying invariant and relevant
 Default maximum: 3 passes. Each pass:
 
 1. Inspect unresolved in-scope items against current code and baseline; identify affected invariants and related boundary cases.
-2. Choose the smallest compatible batch of safe fixes, keeping original finding IDs traceable.
+2. Choose the smallest compatible batch of safe fixes, keeping original finding IDs traceable. While assessing a nontrivial repair, choose a discriminating check for the affected invariant.
 3. Edit only necessary in-scope files while preserving unrelated work.
 4. Run focused verification of the coherent local batch, including relevant boundary variants and failure/negative cases; record commands, results, and skipped checks.
-5. For nontrivial fixes, re-review changed behavior and relevant consumers for repair-induced regressions. Check a related counterexample that could leave the original reproduction passing while violating the invariant, or cite equivalent existing coverage. This scoped recheck completes the current authorized pass without requiring another user-requested full review.
-6. Update each item to `resolved`, `unresolved`, `blocked`, or `deferred by user scope`. A related failure keeps the item unresolved for the next remaining pass; report unrelated findings separately without widening mutation scope.
+5. For nontrivial fixes, re-review changed behavior and relevant consumers for repair-induced regressions. Check the original reproduction and the related counterexample, or cite equivalent evidence. Use the [focused recheck rules](references/baseline-and-pass-rules.md#focused-recheck) for observable outcomes, partial effects, and material parity. This scoped recheck completes the current authorized pass.
+6. Update each item to `resolved`, `unresolved`, `blocked`, or `deferred by user scope`. Material missing or failing verification prevents `resolved`. Keep it `unresolved` if verification can safely continue within scope, or `blocked` if it cannot. Report unrelated findings separately without widening mutation scope.
 
 When consecutive passes revisit the same defect or owner, perform an evidence-based convergence retrospective before another edit: compare the original baseline, finding states, and new code paths, guards, configuration, or regressions. If complexity grows without fixing the invariant, first assess whether a failed addition can be safely simplified, removed, or reverted within the selected scope. Preserve independently necessary defenses and unrelated work. Do not reset the three-pass budget, start another agent, or change strategy beyond the user's authorization; report a blocker when the needed change is out of scope or cannot be verified.
 

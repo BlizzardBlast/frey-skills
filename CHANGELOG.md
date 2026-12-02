@@ -6,6 +6,10 @@ output fields, and trust contracts are unchanged in 1.8.1 and 1.8.2.
 
 ## Unreleased
 
+- Strengthen scoped remediation checks for partial effects, classification
+  boundaries, and material parity. Use verified repeat findings to guide the
+  next check within the existing remediation pass budget.
+
 - Record the maintainer-reported v1.15.0 desktop compatibility check separately
   from automated archive, CLI, and deterministic evidence. The report covers a
   general manual check; individual checklist outcomes remain NOT_TESTED and no
