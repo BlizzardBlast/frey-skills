@@ -4,7 +4,7 @@ description: Use only when explicitly invoked for an issue ledger, remediation r
 license: MIT
 metadata:
   author: BlizzardBlast
-  version: '1.4.0'
+  version: '1.5.0'
   allow_implicit_invocation: 'false'
 ---
 
