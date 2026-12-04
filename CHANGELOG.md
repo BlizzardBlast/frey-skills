@@ -6,18 +6,59 @@ output fields, and trust contracts are unchanged in 1.8.1 and 1.8.2.
 
 ## Unreleased
 
-- Strengthen scoped remediation checks for partial effects, classification
-  boundaries, and material parity. Use verified repeat findings to guide the
-  next check within the existing remediation pass budget.
+## [1.16.0] - 2026-12-04
 
-- Record the maintainer-reported v1.15.0 desktop compatibility check separately
-  from automated archive, CLI, and deterministic evidence. The report covers a
-  general manual check; individual checklist outcomes remain NOT_TESTED and no
-  model behavior is certified.
+- Extend `code-review` 1.6.0 with cross-change consistency checks for shared
+  rules, helpers, generators, and repeated migrations. Use confirmed repeat
+  findings to focus the next scoped verification pass.
+  [#77](https://github.com/BlizzardBlast/frey-skills/pull/77),
+  [#79](https://github.com/BlizzardBlast/frey-skills/pull/79)
 
-- Pin installation and archive smoke checks to verified v1.15.0 and use
-  v1.14.0 as the Codex upgrade/rollback baseline. Record publication and
-  client compatibility separately from desktop acceptance.
+- Extend `iterative-self-review` 1.5.0 with checks for partial effects,
+  classification boundaries, and material parity. A finding stays unresolved
+  or blocked when material verification is missing or fails. The three-pass
+  budget still applies.
+  [#79](https://github.com/BlizzardBlast/frey-skills/pull/79)
+
+- Extend `implementation-plan` 1.8.0 with conditional design-reference
+  handoff. Identify the governing version, map decisions to affected states
+  and acceptance criteria, and carry forward visual, functional, and
+  accessibility verification. Material reference conflicts or missing evidence
+  use the existing readiness rules.
+  [#78](https://github.com/BlizzardBlast/frey-skills/pull/78)
+
+- Extend `test-strategy` 1.6.0 with independent parity evidence for material
+  behavior-preserving rewrites and language translations, including when public
+  APIs and dependencies stay the same. Add conditional guidance for planning
+  human usability evidence separately from scripted verification.
+  [#75](https://github.com/BlizzardBlast/frey-skills/pull/75),
+  [#76](https://github.com/BlizzardBlast/frey-skills/pull/76)
+
+- Add a conditional `test-strategy` profile for systems whose behavior depends
+  on model calls or agent actions. Plan independent scoring, authorized
+  handoffs, repeated observations, point-in-time isolation where applicable,
+  and matched comparisons of configuration or agent workflows.
+  [#74](https://github.com/BlizzardBlast/frey-skills/pull/74)
+
+- Extend `threat-modeling` 1.1.0 with AI inference supply-chain and delegated
+  action boundaries. Trace onward data flows, recipient-specific authority,
+  and controls that contain model-selected tool actions.
+  [#73](https://github.com/BlizzardBlast/frey-skills/pull/73)
+
+- Skip the full CI matrix while a pull request is in draft. Marking it ready
+  starts the matrix. Cancel superseded pull-request runs and keep manual
+  dispatches independent.
+  [#71](https://github.com/BlizzardBlast/frey-skills/pull/71)
+
+- Pin installation and archive checks to verified `v1.15.0` and use `v1.14.0`
+  as the Codex upgrade and rollback baseline. Record the maintainer-reported
+  `v1.15.0` desktop check separately, with individual checklist results
+  still untested.
+  [#69](https://github.com/BlizzardBlast/frey-skills/pull/69),
+  [#72](https://github.com/BlizzardBlast/frey-skills/pull/72)
+
+- Keep the twelve-skill inventory and existing content-trust and authorization
+  boundaries. The deterministic contracts cover the changed instructions.
 
 ## [1.15.0] - 2026-11-13
 
