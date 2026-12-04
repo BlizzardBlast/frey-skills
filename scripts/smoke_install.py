@@ -25,8 +25,8 @@ except ModuleNotFoundError:
 
 ROOT = Path(__file__).resolve().parents[1]
 CLI_VERSION = "1.7.2"
-SOURCE_TAG = "v1.15.0"
-SOURCE_COMMIT = "3d0bcb4264b17ae91be755c46c04ef7ba65536bd"
+SOURCE_TAG = "v1.16.0"
+SOURCE_COMMIT = "d749f4e7527cd562f70d5b61500e83aa5cd08691"
 REPOSITORY_URL = "https://github.com/BlizzardBlast/frey-skills"
 SOURCE_URL = f"{REPOSITORY_URL}/tree/{SOURCE_TAG}"
 MAX_OUTPUT_BYTES = 2 * 1024 * 1024

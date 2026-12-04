@@ -1,10 +1,7 @@
 # Recorded plugin compatibility
 
-The current published release is v1.15.0; see the separate
-[v1.15.0 verification](#v1150-verification) for its public archive, CLI checks,
-and maintainer-reported desktop result with its coverage limits. Historical
-Windows desktop observations remain version-specific; the earlier v1.14.0
-maintainer report is recorded separately.
+See the [v1.16.0 verification](#v1160-verification) for the current published
+release. Desktop observations for earlier versions have their own records below.
 
 Historical v1.8.1/v1.8.2 checks were recorded on 2026-10-17 with Windows 11
 build 26300 and Codex CLI 0.150.1.
@@ -27,6 +24,7 @@ and restart persistence remain **NOT_TESTED**.
 | [v1.13.0](https://github.com/BlizzardBlast/frey-skills/releases/tag/v1.13.0) | `b6570ef81cacfb8a4f3f1f3ea0da5764c1417a41` | `f63c78f0fbe4b231c3554bf6f2c3f7af4a9ccff027bb6c4de8ac573b1890a10c` |
 | [v1.14.0](https://github.com/BlizzardBlast/frey-skills/releases/tag/v1.14.0) | `45ac0b73ed2fe05f849e919beec78225d84e3266` | `5c614d04428b6a03dd7f608b0d5db935dedebcbf6a8177ae03faedf6c1acb6aa` |
 | [v1.15.0](https://github.com/BlizzardBlast/frey-skills/releases/tag/v1.15.0) | `3d0bcb4264b17ae91be755c46c04ef7ba65536bd` | `6af0bc5dc26ccb11e1bda4be3a64373e232087cffdc19bafb7e869e596f4cf63` |
+| [v1.16.0](https://github.com/BlizzardBlast/frey-skills/releases/tag/v1.16.0) | `d749f4e7527cd562f70d5b61500e83aa5cd08691` | `76a85a132107665d6c968591efdad22b53eca041ff9d0d14d9f63cbc6468c213` |
 
 Each ZIP matches its published `SHA256SUMS` and the tagged manifest, license,
 skill set, and supporting-file bytes. The client checks use the downloaded
@@ -88,7 +86,7 @@ the client surface you use.
 ## Automated CLI compatibility
 
 The initial `scripts/smoke_codex.py` checks used the v1.8.1/v1.8.2 pair below
-and pinned Codex CLI 0.150.1. Current pins are recorded in the v1.15.0 section.
+and pinned Codex CLI 0.150.1. Current pins are recorded in the v1.16.0 section.
 Those checks verified each archive before installation and compared installed
 bytes, enabled skill ownership, unique names, versioned cache paths, and v1.8.2
 starter prompts. Every phase used a fresh metadata-only app-server in the same
@@ -322,6 +320,25 @@ rollback, starter-prompt display, and unrelated-installation preservation
 remain **NOT_TESTED** for v1.12.0 desktop UI. No additional desktop automation
 or behavioral model eval was run; this report does not certify model behavior.
 
+## v1.16.0 verification
+
+The [release workflow](https://github.com/BlizzardBlast/frey-skills/actions/runs/47346733314)
+passed Windows and Linux validation and published v1.16.0. The downloaded ZIP
+matched its checksum and all 150 files matched the exact tagged source.
+See the [release record](release-v1.16.0.md).
+
+Local Windows checks on 2026-12-04 used Python 3.12.14 and Node.js 24.23.0.
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Skills CLI 1.7.2 | PASS | The checkout and v1.16.0 source passed selected and complete skill installations in default and copy modes with file-byte parity. |
+| Codex CLI 0.150.1 | PASS | The published archive and checkout candidate each passed v1.15.0 installation, v1.16.0 upgrade, and v1.15.0 rollback with twelve enabled skills and cache byte parity. |
+| v1.16.0 desktop UI | NOT_TESTED | No desktop session was exercised for this release. |
+
+The shared source and archive pin is v1.16.0 at
+`d749f4e7527cd562f70d5b61500e83aa5cd08691`. The Codex upgrade and rollback
+baseline is v1.15.0 at `3d0bcb4264b17ae91be755c46c04ef7ba65536bd`.
+
 ## v1.15.0 verification
 
 The [release workflow](https://github.com/BlizzardBlast/frey-skills/actions/runs/43423366888)
@@ -339,9 +356,9 @@ Skills CLI 1.7.2, and Codex CLI 0.150.1 with disposable projects and homes.
 | Codex CLI transitions | PASS | `scripts/smoke_codex.py` checked v1.14.0 installation, v1.15.0 upgrade, and v1.14.0 rollback separately for the published archive and checkout candidate. Each phase had twelve enabled skills and installed-byte parity. |
 | v1.15.0 desktop UI | PARTIAL (maintainer-reported) | On 2026-11-20 the maintainer reported the [manual plugin compatibility check](installation.md#manual-plugin-compatibility-check) as passing; individual checklist outcomes were not supplied. See the bounded report below. |
 
-The shared source/archive pin is v1.15.0; the Codex baseline is v1.14.0 at
-`45ac0b73ed2fe05f849e919beec78225d84e3266`. Archive verification does not
-establish desktop acceptance or certify model behavior; the maintainer report
+At that check, the shared source/archive pin was v1.15.0 and the Codex baseline
+was v1.14.0 at `45ac0b73ed2fe05f849e919beec78225d84e3266`. Archive verification
+does not establish desktop acceptance or certify model behavior. The maintainer report
 below is separate evidence. Hosted CI for this pin update must be evaluated on
 its own revision.
 

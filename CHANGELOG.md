@@ -6,6 +6,9 @@ output fields, and trust contracts are unchanged in 1.8.1 and 1.8.2.
 
 ## Unreleased
 
+- Pin installation and archive checks to verified v1.16.0 and use v1.15.0
+  as the Codex upgrade and rollback baseline.
+
 ## [1.16.0] - 2026-12-04
 
 - Extend `code-review` 1.6.0 with cross-change consistency checks for shared
