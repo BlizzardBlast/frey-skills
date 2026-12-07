@@ -81,12 +81,15 @@ class SkillBehaviorContractTests(unittest.TestCase):
             "For changed user-facing layout, copy or visual states",
             "Do not expand a technical-only review into a redesign",
             "Trace visible status indicators and animations to actual state transitions",
-            "preserve technical or privacy information",
+            "Flag unsupported success, verification, progress or connectivity claims; "
+            "preserve meaningful persistent status and required feedback.",
+            "Flag implementation jargon or repeated instructions only when they confuse the task.",
+            "Suggest changes that preserve technical or privacy information users need to make an informed decision.",
             "are not defects by themselves",
+            "Use source evidence for directly provable issues.",
             "Do not require new tooling or universal screenshot checks",
             "mark material missing evidence `partial`",
-            "Do not block on preference",
-            "without comparable evidence",
+            "Do not block on preference or claim measured usability improvement without comparable evidence.",
         ):
             with self.subTest(contract=contract):
                 self.assertIn(contract, guidance)
