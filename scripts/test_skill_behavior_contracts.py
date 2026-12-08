@@ -70,6 +70,30 @@ class SkillBehaviorContractTests(unittest.TestCase):
                 cases.append(cells)
         self.assertEqual(cases, EXPECTED_FRONTEND_PERF_REVIEW_CASES)
 
+    def test_frontend_ui_quality_is_conditional_and_evidence_based(self) -> None:
+        profile = (REPOSITORY_ROOT / "code-review" / "references" /
+                   "repository-review-profiles.md").read_text(encoding="utf-8")
+        frontend = profile.split("## Frontend and accessibility\n", 1)[1].split(
+            "\n## Backend and API", 1
+        )[0]
+        guidance = frontend.split("### Conditional user-facing UI quality\n", 1)[1]
+        for contract in (
+            "For changed user-facing layout, copy or visual states",
+            "Do not expand a technical-only review into a redesign",
+            "Trace visible status indicators and animations to actual state transitions",
+            "Flag unsupported success, verification, progress or connectivity claims; "
+            "preserve meaningful persistent status and required feedback.",
+            "Flag implementation jargon or repeated instructions only when they confuse the task.",
+            "Suggest changes that preserve technical or privacy information users need to make an informed decision.",
+            "are not defects by themselves",
+            "Use source evidence for directly provable issues.",
+            "Do not require new tooling or universal screenshot checks",
+            "mark material missing evidence `partial`",
+            "Do not block on preference or claim measured usability improvement without comparable evidence.",
+        ):
+            with self.subTest(contract=contract):
+                self.assertIn(contract, guidance)
+
     def test_frontend_perf_decisions_detect_invalid_missing_case(self) -> None:
         reference = (REPOSITORY_ROOT / "code-review" / "references" / "frontend-interaction-performance.md").read_text(encoding="utf-8")
         rows = [line for line in reference.splitlines() if line.startswith("| PERF-REVIEW-")]

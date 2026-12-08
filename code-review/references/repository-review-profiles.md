@@ -9,6 +9,20 @@ Use these profiles to decide which concerns are applicable. Include applicable c
 - Browser/runtime risks: bundle size, client/server boundaries, environment variables, and unsafe DOM insertion.
 - Where a changed shared/list-heavy UI can affect interaction responsiveness, assess realistic data scale, main-thread/layout work, repeated updates and accessibility together; use [frontend interaction performance](frontend-interaction-performance.md) for evidence and metric distinctions. Do not require profiling of every component.
 
+### Conditional user-facing UI quality
+
+For changed user-facing layout, copy or visual states, inspect the affected task, established design system, authorized design references and relevant viewport/state variants. Do not expand a technical-only review into a redesign.
+
+- Check whether visual hierarchy, grouping, labels and emphasis help users understand the current state and complete the primary task. Flag redundant containers, decorative metadata or icons, and competing emphasis only where they obscure meaningful information, impair navigation or violate established design constraints.
+- Trace visible status indicators and animations to actual state transitions. Flag unsupported success, verification, progress or connectivity claims; preserve meaningful persistent status and required feedback.
+- Check copy against actual behavior and user terminology. Flag implementation jargon or repeated instructions only when they confuse the task. Suggest changes that preserve technical or privacy information users need to make an informed decision.
+- Prefer the established palette, typography, components and motion conventions. Gradients, cards, badges, icons and expressive styles are not defects by themselves; do not substitute another fashionable aesthetic or impose personal taste.
+- Inspect available rendered evidence for relevant viewport sizes and states (including loading, empty, error and success where applicable); check responsive hierarchy, accessibility and reduced-motion behavior alongside functional correctness. Use source evidence for directly provable issues. Do not claim screenshots, interaction checks or usability tests were performed when unavailable; mark material missing evidence `partial` under the existing completeness rules. Do not require new tooling or universal screenshot checks.
+- Tie each actionable finding to a concrete task impact, misleading state, accessibility problem or design-system/requirement violation, with a focused verification step. Do not block on preference or claim measured usability improvement without comparable evidence.
+
+Example decisions: a decorative gradient consistent with the approved design and without observed harm is not a finding; an always-successful sync badge that contradicts a reachable failure state is a correctness finding; unavailable screenshots alone do not make a source-only copy change partial when all material claims can be verified from source.
+
+
 ## Backend and API
 
 - Request validation, authz/authn, tenancy, rate limits, idempotency, error status semantics, pagination, and compatibility.
