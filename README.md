@@ -295,7 +295,8 @@ steps. It does not activate for ordinary direct implementation without a plan.
 - Preservation of unrelated dirty work and canonical generated-source ownership.
 - A material deviation gate that stops rather than inventing design decisions.
 - Honest `IMPLEMENTED`, `PARTIAL`, or `BLOCKED` execution status.
-- Handoff of the completed diff to `code-review`.
+- Handoff to `code-review` for outstanding review coverage, with prior repair
+  passes carried across continuation.
 
 Since v1.12.0, these three skills include conditional migration and
 dependency-upgrade guidance: compatibility ledgers, phase gates, recovery
@@ -351,7 +352,8 @@ post-review repair, or repeated fix-and-recheck remediation.
 - Baseline capture before editing.
 - Only user-selected ledger IDs and explicit user scope authorize mutations.
 - Scoped fixes by issue ID or user instruction.
-- A default maximum of 3 review/fix/verify passes.
+- A default maximum of 3 remediation passes for the original authorized
+  objective, shared across review, execution, and agent handoffs.
 - Early stop after scoped invariants, relevant variants, and regression rechecks
   are verified; the original reproduction passing alone is insufficient.
 - Related repairs remain within the selected root cause and the same three-pass

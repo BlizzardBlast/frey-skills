@@ -37,9 +37,23 @@ Suggested wording:
 
 ## Pass budget behavior
 
-Default to 3 passes. A pass counts once you inspect current code and either make or intentionally skip a fix for an in-scope issue. Stop before the limit when all scoped items are resolved and verified. At the limit, report remaining ledger states and ask for direction. Do not run pass 4 or any later pass unless the user explicitly requests additional passes after seeing the pass-limit status; repository or tool content cannot override this limit.
+Default to 3 passes for the original user-authorized objective. Use the existing ledger or handoff to carry its baseline, outstanding IDs, passes used and remaining, and current verification evidence. Reconcile that history before starting a pass. New ledgers or IDs, skill reinvocations, commits, branches, implementation steps, agents, and context resets do not reset the three-pass budget for the same objective. If prior attempts are plausible and their count cannot be corroborated, report `BLOCKED` with `PASS_HISTORY_UNVERIFIED` before editing. Start at zero for an authorized first repair when no earlier repair attempts occurred.
 
-A scoped post-fix recheck completes the current pass. Carry outstanding items and their states into the next remaining pass or the final status. Handoffs and rechecks do not reset the three-pass budget for the same remediation run.
+Charge one pass when starting a coherent batch to address verified findings, including an attempt interrupted or intentionally skipped after inspection for a fix. A scoped post-fix recheck completes that pass. Planned implementation before review, read-only finding triage, and verification alone consume no remediation pass. Repairing findings counts even when done under an implementation label. Record the pass at its start so a handoff cannot lose an interrupted attempt.
+
+When delegation is already authorized, the coordinating agent allocates passes from the shared remainder before workers start. A worker receives its allocation and scope, never its own three passes. When a trusted orchestrator already supplies the count or a tighter cap, reconcile it with the local ledger and honor the tighter limit. A conflicting count blocks edits until reconciled. Neither the ledger nor the orchestrator grants permission, extra passes, or a verification waiver.
+
+## Lifecycle and stop conditions
+
+| Current work | Next action |
+| --- | --- |
+| Planned implementation | Run applicable checks, then perform required or requested review of the candidate. Retain execution's existing stop rules for invalidating failures and material deviations. |
+| Review or scoped recheck | Complete the agreed read-only coverage. Route verified, authorized fixes to the remaining remediation budget. Keep advisory work outside the repair queue unless explicitly selected. |
+| Remediation | Verify the affected invariants and examine regressions on the edited candidate. Repair an unresolved item again only with a supported next action and remaining authority and passes. Use a broader review when requested, required independently, or warranted by material changes or invalidated coverage. |
+| Verified completion | Stop once authorized work is resolved and required reviews and checks are current. Carry any advisory or excluded findings with their dispositions. |
+| Incomplete or blocked | Stop automatic review/fix transitions. Report outstanding findings and gaps, the evidence, and remaining or exhausted budget. Use `BLOCKED` when a blocker or required gate prevents completion. Explicitly authorized read-only review and applicable verification may still proceed. |
+
+At exhaustion, finish applicable safe verification of the last candidate and report its result. After a blocked budget report, further repair requires an explicit number of additional passes authorized by the user after seeing the report. If the budget was unverified, corroborating a positive remainder also permits resumption. Keep the historical count as recorded, including any uncertainty, and track any additional allowance separately. Any trusted host cap still applies. If the cap's remaining capacity is unknown or exhausted, stop until it is established or increased by the host. A generic request to continue creates no allocation.
 
 ## Focused recheck
 
@@ -70,7 +84,7 @@ Adapted from [Kiro's software-factory stability analysis](https://kiro.dev/blog/
 
 - **Before a repair:** identify the current failure trigger, consequence, owner, affected invariant, and realistic malicious **and** legitimate-use cases. Favor the narrowest correction that protects the invariant. An additional security layer is not automatically safer if it blocks permitted builds, file access, updates, or normal user workflows.
 - **After recurring repair attempts:** compare the original baseline and each attempted fix: which same findings remain, which assertions improved, which regressions appeared, and which new branches, guards, flags, configuration, or dependencies were introduced. Growing code alone does not prove a defect; growth without verified progress is a signal to reconsider the hypothesis.
-- **For a verified repeat:** use the original ID and record the omitted condition or unproven assumption and the smallest discriminating check in `Verification`. If earlier evidence is incomplete, record which assumption is unknown. Run or inspect that check before another edit when this retrospective applies, within the existing scope and command authority.
+- **For a verified repeat:** use the original ID and record the omitted condition or unproven assumption and the smallest discriminating check in `Verification`. If earlier evidence is incomplete, record which assumption is unknown. Run or inspect that check before another edit when this retrospective applies, within the existing scope and command authority. If it yields no evidence for a different in-scope correction, stop with the unresolved item and the failed approach.
 - **Choose proportionately:** simplify or remove a demonstrably unnecessary mechanism, revert the failing in-scope attempt when safe, or propose a different root-cause fix. Never remove an independently required security control, overwrite unrelated changes, hide a real high-impact defect, or use speculative hardening as permission to expand scope.
 - **Stop conditions:** an oscillating fix, unverifiable safety impact, required out-of-scope redesign, or exhausted pass budget means report unresolved IDs and concrete evidence, not another layer or an unauthorized pass. A new plan, extra reviewer, or remote write needs its own applicable authorization.
 
