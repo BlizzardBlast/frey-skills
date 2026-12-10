@@ -26,7 +26,7 @@ Run this before finalizing any `code-review` decision.
 - [ ] Sensitive boundaries and unknown blast radius received sufficient inspection; mandatory review and CI were not waived.
 - [ ] Duplicate findings share a verified root cause/remediation; unrelated defects were not silently collapsed.
 - [ ] Repeated comments were tested against the current revision, with invalid or stale claims distinguished from valid ones.
-- [ ] On a PR re-review, independently inspectable prior base/head, ancestry, scope and coverage were reconciled when available; otherwise missing prior history was recorded and the full current PR scope reviewed afresh. Missing historical evidence alone does not force PARTIAL or prevent COMPLETE when current coverage is sufficient. History rewrites or changed bases did not silently reuse obsolete review evidence, and newly introduced regressions were checked.
+- [ ] On a repeat diff review, reconcile prior base/head, ancestry, scope, and coverage. If history is missing or incompatible, inspect the current authorized scope afresh. Missing historical evidence alone does not force PARTIAL. Check newly introduced regressions and preserve requested read-only coverage.
 - [ ] Repeated review loops did not create duplicate findings, speculative harmful fixes, or a false three-round safety guarantee.
 - [ ] Any requested PR-cluster patterns remain read-only hypotheses with per-PR evidence and explicit source permissions.
 
@@ -40,14 +40,14 @@ Run this before finalizing any `code-review` decision.
 
 - [ ] Every actionable finding has an ID, severity, location, evidence, impact, remediation, and verification.
 - [ ] P0/P1 findings are specific enough for a fixer to act without rediscovery.
-- [ ] P2/P3 items are not disguised preference unless they affect maintainability, usability, or risk.
+- [ ] Each actionable item has a current trigger and a demonstrated requirement violation or concrete impact. Advisory preferences are labeled, and admission does not confer repair authority.
 - [ ] Stale review comments are explicitly classified as current, stale, superseded, or blocked.
 
 ## Decision integrity
 
 - [ ] Any P0/P1 maps to `REQUEST_CHANGES`.
-- [ ] Complete review with only P2 maps to `COMMENT`.
-- [ ] Complete review with only P3 or no actionable findings maps to `APPROVE`.
+- [ ] Without P0/P1, an unsatisfied applicable mandatory gate maps to `COMMENT`.
+- [ ] With applicable mandatory gates satisfied, complete review with only P2 maps to `COMMENT`, and complete review with only P3 or no actionable findings maps to `APPROVE`.
 - [ ] Partial/blocked review without P0/P1 maps to `COMMENT`.
 - [ ] `APPROVE` is not used for partial, blocked, sampled, truncated, or materially uninspected context.
 - [ ] `COMPLETE` describes review coverage and is not presented as a guarantee that all defects were found.
@@ -55,4 +55,4 @@ Run this before finalizing any `code-review` decision.
 ## Read-only boundary
 
 - [ ] The review did not mutate source, generated files, PR state, branches, or external systems.
-- [ ] If fixes were requested, the response emits the ledger first and hands remediation to `iterative-self-review`.
+- [ ] If fixes were requested, the response emits the ledger first and carries the existing objective and pass history into any eligible repair handoff.

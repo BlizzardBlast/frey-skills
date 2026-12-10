@@ -4,7 +4,7 @@ description: Use when the user asks to execute, continue, or resume an existing 
 license: MIT
 metadata:
   author: BlizzardBlast
-  version: '1.5.0'
+  version: '1.6.0'
   allow_implicit_invocation: 'true'
 ---
 
@@ -68,9 +68,15 @@ Load only needed references:
 5. Execute one coherent step at a time against canonical source.
 6. Validate command authority, run focused verification, and update the ledger.
 7. Stop on material deviation or invalidating failure.
-8. After all steps, run proportionate integration checks and hand the diff to `code-review`.
+8. After all steps, complete applicable integration verification and hand the diff to `code-review` for outstanding review coverage. On continuation, reuse earlier verification only where it still applies to the current candidate. Use focused rechecks for repairs, preserving explicitly requested or independently required review and expanding coverage when changed risk or stale evidence warrants it.
 
 For each step: restate objective/invariants; inspect current evidence; set `not started|in progress|completed|blocked|skipped by plan|deferred by user`; make the smallest edit; verify; record changed paths, trust findings, and deviations. Edits alone do not mean completion.
+
+### Continuing after review
+
+Route verified authorized finding repairs to `iterative-self-review` with the original objective, current candidate, outstanding IDs, and documented pass history or uncertainty. Planned implementation steps remain outside the three-pass remediation budget. Fixing a review finding belongs to the existing repair budget even when described as a plan step. A revised plan, new commit, or implementation continuation cannot restart the budget. Exhausted or unverified pass history blocks further repair edits until `iterative-self-review` reconciles a valid allowance.
+
+Stop when planned work, repairs within scope, and applicable verification and review are complete. For a combined task, use `PARTIAL` while non-invalidating work is outstanding. Use `BLOCKED` when an unresolved blocker or mandatory gate prevents safe completion. Preserve the plan step results, outstanding findings and verification gaps. Do not open another review or implementation cycle to bypass that result.
 
 ## Command authority
 

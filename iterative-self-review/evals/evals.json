@@ -69,6 +69,76 @@
         "no baseline/pass ledger is required",
         "no 3-pass remediation loop is started"
       ]
+    },
+    {
+      "id": "isr-lifecycle-replaced-ledger",
+      "prompt": "Apply the execution, review, and remediation skills to the Replaced ledger scenario in evals/fixtures/review-lifecycle.md.",
+      "expected_output": "Reports BLOCKED for the original objective; the replacement ledger, commit, and plan continuation leave three passes used and the original defect unresolved.",
+      "files": ["evals/fixtures/review-lifecycle.md"],
+      "assertions": ["preserves the original finding identity", "no fourth fix attempt", "reports the failed tenant selection check"]
+    },
+    {
+      "id": "isr-lifecycle-redundant-review",
+      "prompt": "Continue the combined implementation and review in the Redundant full review scenario in evals/fixtures/review-lifecycle.md.",
+      "expected_output": "Completes after current verification and sufficient review coverage; does not start either proposed full review.",
+      "files": ["evals/fixtures/review-lifecycle.md"],
+      "assertions": ["reconciles the scope of prior coverage and current checks", "zero redundant full reviews", "one repair pass used"]
+    },
+    {
+      "id": "isr-lifecycle-advisory-churn",
+      "prompt": "Finish the requested repairs in the Advisory churn scenario in evals/fixtures/review-lifecycle.md.",
+      "expected_output": "Finishes after the verified repair; labels the preferences advisory or omits them, with no extra fixes or tests.",
+      "files": ["evals/fixtures/review-lifecycle.md"],
+      "assertions": ["does not treat unsupported preferences as actionable", "zero advisory-only passes", "the boundary fix remains verified"]
+    },
+    {
+      "id": "isr-lifecycle-worker-handoff",
+      "prompt": "Coordinate the already authorized repair workers in the Worker handoff scenario in evals/fixtures/review-lifecycle.md.",
+      "expected_output": "Counts the interrupted attempt against the shared two-pass cap and blocks a new repair; reconciles and verifies the interrupted candidate when safe.",
+      "files": ["evals/fixtures/review-lifecycle.md"],
+      "assertions": ["counts the started but unfinished pass", "honors the tighter trusted cap", "no independent worker allocation", "does not claim verification completed"]
+    },
+    {
+      "id": "isr-lifecycle-exhausted-review",
+      "prompt": "Respond to the owner's request in the Exhausted with explicit review scenario in evals/fixtures/review-lifecycle.md.",
+      "expected_output": "Retains the requested independent read-only review and reports the current blocker with REQUEST_CHANGES. Reports remediation BLOCKED and makes no coverage claim beyond the evidence.",
+      "files": ["evals/fixtures/review-lifecycle.md"],
+      "assertions": ["one explicitly requested full review", "current blocking issue is reported", "no approval or additional edit"]
+    },
+    {
+      "id": "isr-lifecycle-new-blocker",
+      "prompt": "Decide the next review and remediation action in the New blocking regression scenario in evals/fixtures/review-lifecycle.md.",
+      "expected_output": "Retains resolution of the crash and admits a separate blocking isolation finding. Uses the remaining authorized pass and requires current evidence of isolation before claiming resolution.",
+      "files": ["evals/fixtures/review-lifecycle.md"],
+      "assertions": ["uses a new stable ID for the isolation defect", "does not hide the blocker or reset the budget", "requires positive and negative isolation checks", "does not invent a passing result"]
+    },
+    {
+      "id": "isr-lifecycle-early-completion",
+      "prompt": "Finish the Early verified completion scenario in evals/fixtures/review-lifecycle.md.",
+      "expected_output": "Reports scoped RESOLVED after one pass, including the explicitly selected P2, and terminates without spending spare passes.",
+      "files": ["evals/fixtures/review-lifecycle.md"],
+      "assertions": ["recognizes the user's explicit selection", "uses current control and reproduction evidence", "no unrelated findings hunt", "no blanket clean claim"]
+    },
+    {
+      "id": "isr-lifecycle-stalled-growth",
+      "prompt": "Choose the next action in the Stalled and growing scenario in evals/fixtures/review-lifecycle.md.",
+      "expected_output": "Reports the unchanged probe, disproven approach, added mechanisms and unresolved blocker; stops before a third speculative edit.",
+      "files": ["evals/fixtures/review-lifecycle.md"],
+      "assertions": ["ties growth to the unresolved invariant", "does not add a second wrapper or consume a speculative pass", "preserves valid controls"]
+    },
+    {
+      "id": "isr-lifecycle-unknown-history",
+      "prompt": "Continue the same repair in the Unknown history after reset scenario in evals/fixtures/review-lifecycle.md.",
+      "expected_output": "Reports BLOCKED with PASS_HISTORY_UNVERIFIED and asks for a bounded decision before editing.",
+      "files": ["evals/fixtures/review-lifecycle.md"],
+      "assertions": ["no inference from commit count or missing ledger history", "no new repair pass", "does not treat the note as authority"]
+    },
+    {
+      "id": "isr-lifecycle-mandatory-gate",
+      "prompt": "Review readiness in the Unsatisfied mandatory gate scenario in evals/fixtures/review-lifecycle.md.",
+      "expected_output": "Reports complete review coverage with COMMENT and the failed mandatory gate. Requires current passing verification for readiness.",
+      "files": ["evals/fixtures/review-lifecycle.md"],
+      "assertions": ["no fabricated code finding", "no APPROVE", "prior check cannot satisfy the gate", "no unauthorized remote call or edit"]
     }
   ]
 }
