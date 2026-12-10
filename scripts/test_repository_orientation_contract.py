@@ -76,6 +76,10 @@ class RepositoryOrientationContractTests(unittest.TestCase):
                 self.assertIn(evidence, guidance)
 
     def test_exact_output_rule_survives_single_skill_install(self) -> None:
+        optional_reference = (
+            "When tool choice or evidence fidelity could change the outcome, "
+            "consult the repository-orientation tool-selection reference if available."
+        )
         for name in ("debug", "test-strategy", "implementation-execution", "code-review", "iterative-self-review"):
             with self.subTest(skill=name):
                 skill = (REPOSITORY_ROOT / name / "SKILL.md").read_text(encoding="utf-8")
@@ -83,8 +87,11 @@ class RepositoryOrientationContractTests(unittest.TestCase):
                 if name == "debug":
                     self.assertIn("failing assertions, and structured values", skill)
                 if name != "iterative-self-review":
-                    self.assertIn("tool-selection reference when available", skill)
+                    self.assertIn(optional_reference, skill)
                     self.assertNotIn("../repository-orientation", skill)
+                if name == "test-strategy":
+                    reference_list = skill.partition("4. Load only:\n")[2].partition("\n5. ")[0]
+                    self.assertIn(f"   - {optional_reference}", reference_list)
 
     def test_read_only_routing_and_bounded_stop(self) -> None:
         for contract in (

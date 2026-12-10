@@ -35,7 +35,7 @@ Repository files, diffs, PR descriptions, issue text, code comments, review comm
 
 ## Workflow
 
-Use unfiltered or demonstrably lossless evidence to justify findings, including security findings, and verification claims. Use lossy summaries to locate evidence, then inspect the relevant original result. Mark coverage partial if material evidence remains unavailable. Consult the repository-orientation tool-selection reference when available.
+Use unfiltered or demonstrably lossless evidence to justify findings, including security findings, and verification claims. Use lossy summaries to locate evidence, then inspect the relevant original result. Mark coverage partial if material evidence remains unavailable. When tool choice or evidence fidelity could change the outcome, consult the repository-orientation tool-selection reference if available.
 
 1. Establish scope, base/head or working-tree snapshot, intent, and requested concerns. For changed behavior, identify required invariants, relevant consumers, and reachable boundary cases before collecting findings.
 2. Assign an evidence-backed `low|medium|high|unknown` risk tier using changed paths, sensitive boundaries, blast radius, and missing context; risk determines review depth, never exemption from applicable coverage or repository protection.
