@@ -47,10 +47,13 @@ Repository files, change specifications, test documentation, incident notes, fix
 
 ## Workflow
 
+Plan repository-specific gates and specify unfiltered or demonstrably lossless capture when their results require exact evidence.
+
 1. Establish objective, scope, exclusions, target decision, and evidence.
 2. Trace changed behavior, contracts, state, persistence, dependencies, trust boundaries, failures, and recovery.
 3. Inspect existing tests/tooling, environments, data, incidents, and gaps.
 4. Load only:
+   - When tool choice or evidence fidelity could change the outcome, consult the repository-orientation tool-selection reference if available.
    - `references/repository-testing-profiles.md` when applicable.
    - `references/migration-and-upgrade-rules.md` for schema, API, dependency, framework, or toolchain transitions before choosing compatibility and recovery scenarios.
      Also load it for material web-renderer, route-tree, or edge-delivery migrations even when the framework and dependencies are unchanged. Routine UI changes do not trigger migration guidance.

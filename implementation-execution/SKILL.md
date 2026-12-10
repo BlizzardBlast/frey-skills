@@ -61,6 +61,8 @@ Load only needed references:
 
 ## Workflow
 
+Use unfiltered or demonstrably lossless output for quality gates and final verification. A fallback must fit the approved plan and prove the same outcome. Record gaps under the existing deviation rules. When tool choice or evidence fidelity could change the outcome, consult the repository-orientation tool-selection reference if available.
+
 1. Capture baseline with content minimization and establish approved-plan provenance.
 2. Parse steps, dependencies, invariants, and verification; apply eligibility.
 3. Reconcile each step and dirty plan-owned hunk with current state.

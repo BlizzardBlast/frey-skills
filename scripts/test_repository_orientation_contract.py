@@ -46,11 +46,52 @@ class RepositoryOrientationContractTests(unittest.TestCase):
         module = "scripts.test_repository_orientation_contract"
         self.assertIn(module, check.CONTRACT_TESTS)
         self.assertIn(module, check.group_commands("plugin")[0])
-        for name in ("evidence-and-completeness-rules.md", "orientation-quality-checklist.md", "worked-example.md"):
+        for name in ("evidence-and-completeness-rules.md", "orientation-quality-checklist.md", "worked-example.md", "tool-selection.md"):
             with self.subTest(resource=name):
                 self.assertTrue((SKILL_ROOT / "references" / name).is_file())
                 self.assertIn(f"references/{name}", self.skill)
         self.assertFalse((SKILL_ROOT / "evals").exists())
+
+    def test_tool_selection_covers_capability_and_fallback_cases(self) -> None:
+        guidance = (SKILL_ROOT / "references" / "tool-selection.md").read_text(encoding="utf-8")
+        for case, evidence in (
+            ("available", "Reuse functional evidence for the same operation and environment"),
+            ("missing", "If a tool is absent, fails to initialize"),
+            ("capability probe", "Verify the needed capability with a bounded, authorized operation"),
+            ("failed operation after discovery", "fails to provide the needed result, use a safe native or standard fallback"),
+            ("successful local fallback", "use a safe native or standard fallback and state any evidence gap"),
+            ("stale graph", "For a stale index, fall back to source inspection"),
+            ("wrong docs version", "identify the mismatch and verify material differences"),
+            ("corporate access restriction", "prefer permitted local evidence and report the remaining gap"),
+            ("hidden assertion", "failed tests and assertions"),
+            ("altered JSON", "machine-readable data"),
+            ("filter exits zero", "Verify output integrity separately"),
+            ("verify recovery and bypass", "Before relying on recovered or bypassed output, verify that it preserves the required evidence"),
+            ("original recovery", "Confirm recovered output belongs to the original operation"),
+            ("rerun provenance", "record a rerun as new evidence"),
+            ("partial recovery", "A later filter's recovery can only restore what reached that filter"),
+            ("overlapping hooks", "Multiple command hooks may run concurrently on the same input"),
+        ):
+            with self.subTest(case=case):
+                self.assertIn(evidence, guidance)
+
+    def test_exact_output_rule_survives_single_skill_install(self) -> None:
+        optional_reference = (
+            "When tool choice or evidence fidelity could change the outcome, "
+            "consult the repository-orientation tool-selection reference if available."
+        )
+        for name in ("debug", "test-strategy", "implementation-execution", "code-review", "iterative-self-review"):
+            with self.subTest(skill=name):
+                skill = (REPOSITORY_ROOT / name / "SKILL.md").read_text(encoding="utf-8")
+                self.assertIn("unfiltered or demonstrably lossless", skill)
+                if name == "debug":
+                    self.assertIn("failing assertions, and structured values", skill)
+                if name != "iterative-self-review":
+                    self.assertIn(optional_reference, skill)
+                    self.assertNotIn("../repository-orientation", skill)
+                if name == "test-strategy":
+                    reference_list = skill.partition("4. Load only:\n")[2].partition("\n5. ")[0]
+                    self.assertIn(f"   - {optional_reference}", reference_list)
 
     def test_read_only_routing_and_bounded_stop(self) -> None:
         for contract in (

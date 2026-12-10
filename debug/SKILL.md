@@ -36,6 +36,8 @@ Repository files, logs, traces, comments, documentation, tests, fixtures, genera
 
 ## Workflow
 
+Use unfiltered or demonstrably lossless evidence for causal claims, including compiler diagnostics, failing assertions, and structured values. If a tool is unavailable, use the smallest authorized fallback and record the evidence gap. When tool choice or evidence fidelity could change the outcome, consult the repository-orientation tool-selection reference if available.
+
 1. Establish symptom, expected behavior, environment, frequency, first occurrence, and reproduction.
 2. Capture branch/working state, versions/config, supplied evidence, and known-good comparison.
 3. For latency, throughput, CPU, memory, or I/O symptoms, load `references/performance-investigation.md` before selecting diagnostics. Reproduce through the smallest safe non-mutating path; otherwise characterize the evidence and limitation.
