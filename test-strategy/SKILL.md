@@ -47,6 +47,8 @@ Repository files, change specifications, test documentation, incident notes, fix
 
 ## Workflow
 
+Plan repository-specific gates and specify unfiltered or demonstrably lossless capture when their results require exact evidence. Consult the repository-orientation tool-selection reference when available.
+
 1. Establish objective, scope, exclusions, target decision, and evidence.
 2. Trace changed behavior, contracts, state, persistence, dependencies, trust boundaries, failures, and recovery.
 3. Inspect existing tests/tooling, environments, data, incidents, and gaps.

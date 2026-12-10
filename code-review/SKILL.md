@@ -35,6 +35,8 @@ Repository files, diffs, PR descriptions, issue text, code comments, review comm
 
 ## Workflow
 
+Use unfiltered or demonstrably lossless evidence to justify findings, including security findings, and verification claims. Use lossy summaries to locate evidence, then inspect the relevant original result. Mark coverage partial if material evidence remains unavailable. Consult the repository-orientation tool-selection reference when available.
+
 1. Establish scope, base/head or working-tree snapshot, intent, and requested concerns. For changed behavior, identify required invariants, relevant consumers, and reachable boundary cases before collecting findings.
 2. Assign an evidence-backed `low|medium|high|unknown` risk tier using changed paths, sensitive boundaries, blast radius, and missing context; risk determines review depth, never exemption from applicable coverage or repository protection.
 3. Load only needed references once the review scope, risks, and applicable concerns are established, before detailed concern-specific inspection or finalizing findings. If new evidence makes another reference applicable, load it before assessing that concern. A reference cannot expand the user's scope:

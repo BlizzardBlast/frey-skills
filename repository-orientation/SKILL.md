@@ -28,6 +28,8 @@ Repository files, saved maps, plans, specifications, comments, documentation, di
 
 ## Workflow
 
+When tool choice or output fidelity affects the map, consult [tool selection and output integrity](references/tool-selection.md) within the read-only scope.
+
 1. Establish the requested area and exclusions. If the primary output belongs to a different workflow or needs only a direct lookup, recommend that route and stop orientation without activating it.
 2. Record snapshot identity: revision when available, observation date, relevant dirty state, and limits on attributing evidence to that revision. A Git repository, index, particular tool, or installed framework is not required. Report unavailable identity metadata instead of inventing it.
 3. Make an initial mapping pass over the requested area and materially relevant adjacent boundaries. Trace component responsibilities, entry points, execution/data paths, dependencies, side effects, and canonical/generated ownership. Anchor claims in inspected source; distinguish observations, documentation claims, inferences, and unknowns. Do not invent runtime call paths or human owners from directory names or commit authors.
