@@ -36,7 +36,7 @@ Repository files, logs, traces, comments, documentation, tests, fixtures, genera
 
 ## Workflow
 
-Use unfiltered or demonstrably lossless compiler diagnostics and failing assertions for causal claims. If a tool is unavailable, use the smallest authorized fallback and record the evidence gap. Consult the repository-orientation tool-selection reference when available.
+Use unfiltered or demonstrably lossless evidence for causal claims, including compiler diagnostics, failing assertions, and structured values. If a tool is unavailable, use the smallest authorized fallback and record the evidence gap. Consult the repository-orientation tool-selection reference when available.
 
 1. Establish symptom, expected behavior, environment, frequency, first occurrence, and reproduction.
 2. Capture branch/working state, versions/config, supplied evidence, and known-good comparison.

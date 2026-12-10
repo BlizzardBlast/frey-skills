@@ -56,8 +56,9 @@ class RepositoryOrientationContractTests(unittest.TestCase):
         guidance = (SKILL_ROOT / "references" / "tool-selection.md").read_text(encoding="utf-8")
         for case, evidence in (
             ("available", "Reuse functional evidence for the same operation and environment"),
-            ("missing", "If a tool is absent or fails to initialize"),
-            ("failed MCP initialization", "Verify the needed capability with a bounded, authorized operation"),
+            ("missing", "If a tool is absent, fails to initialize"),
+            ("capability probe", "Verify the needed capability with a bounded, authorized operation"),
+            ("failed operation after discovery", "fails to provide the needed result, use a safe native or standard fallback"),
             ("successful local fallback", "use a safe native or standard fallback and state any evidence gap"),
             ("stale graph", "For a stale index, fall back to source inspection"),
             ("wrong docs version", "identify the mismatch and verify material differences"),
@@ -65,6 +66,9 @@ class RepositoryOrientationContractTests(unittest.TestCase):
             ("hidden assertion", "failed tests and assertions"),
             ("altered JSON", "machine-readable data"),
             ("filter exits zero", "Verify output integrity separately"),
+            ("verify recovery and bypass", "Before relying on recovered or bypassed output, verify that it preserves the required evidence"),
+            ("original recovery", "Confirm recovered output belongs to the original operation"),
+            ("rerun provenance", "record a rerun as new evidence"),
             ("partial recovery", "A later filter's recovery can only restore what reached that filter"),
             ("overlapping hooks", "Multiple command hooks may run concurrently on the same input"),
         ):
@@ -76,6 +80,8 @@ class RepositoryOrientationContractTests(unittest.TestCase):
             with self.subTest(skill=name):
                 skill = (REPOSITORY_ROOT / name / "SKILL.md").read_text(encoding="utf-8")
                 self.assertIn("unfiltered or demonstrably lossless", skill)
+                if name == "debug":
+                    self.assertIn("failing assertions, and structured values", skill)
                 if name != "iterative-self-review":
                     self.assertIn("tool-selection reference when available", skill)
                     self.assertNotIn("../repository-orientation", skill)
