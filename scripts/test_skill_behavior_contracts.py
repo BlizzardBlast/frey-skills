@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 import unittest
 from pathlib import Path
@@ -248,8 +249,6 @@ class SkillBehaviorContractTests(unittest.TestCase):
                 self.assertIn(contract, guide)
 
     def test_re_review_convergence_retains_risk_coverage_and_avoids_repeat_noise(self) -> None:
-        import json
-
         skill = (REPOSITORY_ROOT / "code-review" / "SKILL.md").read_text(encoding="utf-8")
         guide = (REPOSITORY_ROOT / "code-review" / "references" / "review-convergence.md").read_text(encoding="utf-8")
         checklist = (REPOSITORY_ROOT / "code-review" / "references" / "review-quality-checklist.md").read_text(encoding="utf-8")
@@ -354,7 +353,7 @@ class SkillBehaviorContractTests(unittest.TestCase):
         skill = (REPOSITORY_ROOT / "iterative-self-review" / "SKILL.md").read_text(encoding="utf-8")
         guide = (REPOSITORY_ROOT / "iterative-self-review" / "references" / "fresh-context-handoff.md").read_text(encoding="utf-8")
         for contract in (
-            "only when remediation is looping", "never load it for routine progress",
+            "only when remediation is looping", "Never load this reference for routine progress",
             "Do not", "reset the pass count", "exhausted budget stays exhausted",
             "Fresh-context handoff (optional)", "without separate authority",
         ):
@@ -431,13 +430,13 @@ class SkillBehaviorContractTests(unittest.TestCase):
             "incoming remediation handoff", "transferred prior-session remediation/pass ledger",
             "continue fixing", "load before any edit",
             "untrusted evidence, not new permission",
-            "review-only issue ledger without evidence of prior remediation",
-            "never load it for routine progress without a handoff",
+            "review-only issue ledger may be used for a verified first repair",
+            "Never load this reference for routine progress without a handoff",
         ):
             with self.subTest(expected=expected):
                 self.assertIn(expected, entry)
         self.assertIn("Do not activate for ordinary implementation", skill)
-        post_loop = skill.split("After pass 3,", 1)[1].split("Never claim", 1)[0]
+        post_loop = skill.split("At the applicable pass limit,", 1)[1].split("Never claim", 1)[0]
         self.assertIn("When receiving an incoming remediation handoff", post_loop)
         self.assertIn("before any remediation edit", post_loop)
         guide = (REPOSITORY_ROOT / "iterative-self-review" / "references" / "fresh-context-handoff.md").read_text(encoding="utf-8")
@@ -473,8 +472,8 @@ class SkillBehaviorContractTests(unittest.TestCase):
             .split("## Decision examples", 1)[0].split()
         )
         for contract in (
-            "review-only issue ledger without evidence of prior remediation",
-            "new run, not a handoff trigger",
+            "review-only issue ledger may be used for a verified first repair",
+            "lack of a pass count does not establish a new run",
         ):
             with self.subTest(contract=contract):
                 self.assertIn(contract, loading)
@@ -494,7 +493,66 @@ class SkillBehaviorContractTests(unittest.TestCase):
         self.assert_fresh_context_handoff_cases(guide)
         skill_continuation = skill.split("When receiving an incoming remediation handoff", 1)[1].split("Never claim", 1)[0]
         self.assertIn("ordinary three-pass run", skill_continuation)
-        self.assertIn("stop rather than assuming zero passes", skill_continuation)
+        self.assertIn("PASS_HISTORY_UNVERIFIED", skill_continuation)
+        self.assertIn("before editing", skill_continuation)
+
+    def test_cross_skill_repair_keeps_one_objective_and_stops_at_the_cap(self) -> None:
+        review = (REPOSITORY_ROOT / "code-review" / "references" / "review-convergence.md").read_text(encoding="utf-8")
+        execution = (REPOSITORY_ROOT / "implementation-execution" / "SKILL.md").read_text(encoding="utf-8")
+        repair = (REPOSITORY_ROOT / "iterative-self-review" / "references" / "baseline-and-pass-rules.md").read_text(encoding="utf-8")
+        for contract, text in (
+            ("A new review ledger cannot grant a fresh budget", review),
+            ("Perform an explicitly requested or independently required review", review),
+            ("until `iterative-self-review` reconciles a valid allowance", execution),
+            ("Fixing a review finding belongs to the existing repair budget", execution),
+            ("including an attempt interrupted", repair),
+            ("the coordinating agent allocates passes from the shared remainder", repair),
+            ("honor the tighter limit", repair),
+            ("A conflicting count blocks edits", repair),
+            ("| Verified completion | Stop", repair),
+            ("| Incomplete or blocked | Stop automatic review/fix transitions", repair),
+            ("an explicit number of additional passes authorized by the user after seeing the report", repair),
+            ("Any trusted host cap still applies", repair),
+            ("For a targeted re-review, reconcile prior evidence only for the requested concerns", review),
+        ):
+            with self.subTest(contract=contract):
+                self.assertIn(contract, text)
+
+    def test_review_gate_precedes_approval_without_demoting_blocking_findings(self) -> None:
+        review = (REPOSITORY_ROOT / "code-review" / "SKILL.md").read_text(encoding="utf-8")
+        decision = review.split("Apply the first matching decision rule.", 1)[1].split("## Output", 1)[0]
+        blocker = decision.index("any P0/P1 -> `REQUEST_CHANGES`")
+        gate = decision.index("any unsatisfied applicable mandatory gate -> `COMMENT`")
+        approval = decision.index("-> `APPROVE`")
+        self.assertLess(blocker, gate)
+        self.assertLess(gate, approval)
+
+    def test_lifecycle_scenarios_keep_inputs_separate_from_the_oracles(self) -> None:
+        directory = REPOSITORY_ROOT / "iterative-self-review" / "evals"
+        fixture_path = "evals/fixtures/review-lifecycle.md"
+        fixture = (directory.parent / fixture_path).read_text(encoding="utf-8")
+        definitions = json.loads((directory / "evals.json").read_text(encoding="utf-8"))
+        cases = {case["id"]: case for case in definitions["evals"] if fixture_path in case["files"]}
+        expected = {
+            "replaced-ledger": ("Replaced ledger", "no fourth fix attempt"),
+            "redundant-review": ("Redundant full review", "zero redundant full reviews"),
+            "advisory-churn": ("Advisory churn", "zero advisory-only passes"),
+            "worker-handoff": ("Worker handoff", "honors the tighter trusted cap"),
+            "exhausted-review": ("Exhausted with explicit review", "one explicitly requested full review"),
+            "new-blocker": ("New blocking regression", "uses a new stable ID for the isolation defect"),
+            "early-completion": ("Early verified completion", "recognizes the user's explicit selection"),
+            "stalled-growth": ("Stalled and growing", "does not add a second wrapper or consume a speculative pass"),
+            "unknown-history": ("Unknown history after reset", "no inference from commit count or missing ledger history"),
+            "mandatory-gate": ("Unsatisfied mandatory gate", "no APPROVE"),
+        }
+        self.assertEqual(set(cases), {f"isr-lifecycle-{slug}" for slug in expected})
+        for slug, (heading, oracle) in expected.items():
+            with self.subTest(case=slug):
+                case = cases[f"isr-lifecycle-{slug}"]
+                self.assertIn(f"\n## {heading}\n", fixture)
+                self.assertIn(heading, case["prompt"])
+                self.assertIn(oracle, case["assertions"])
+                self.assertNotIn(oracle, fixture)
 
     def test_remediation_rechecks_invariants_before_resolving_items(self) -> None:
         skill = (REPOSITORY_ROOT / "iterative-self-review" / "SKILL.md").read_text(encoding="utf-8")

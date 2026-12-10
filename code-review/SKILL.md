@@ -4,7 +4,7 @@ description: Use when the user asks to review code, a PR, diff, current changes,
 license: MIT
 metadata:
   author: BlizzardBlast
-  version: '1.6.0'
+  version: '1.7.0'
   allow_implicit_invocation: 'true'
 ---
 
@@ -12,7 +12,7 @@ metadata:
 
 ## Boundary and routing
 
-This skill is read-only: inspect but do not mutate repository or GitHub state. If fixes are requested, finish the review, emit the ledger, then hand off to `iterative-self-review`.
+This skill is read-only: inspect but do not mutate repository or GitHub state. If fixes are requested, finish the review and emit the ledger before any eligible handoff to `iterative-self-review`.
 
 Choose one mode:
 
@@ -42,7 +42,7 @@ Use unfiltered or demonstrably lossless evidence to justify findings, including 
 3. Load only needed references once the review scope, risks, and applicable concerns are established, before detailed concern-specific inspection or finalizing findings. If new evidence makes another reference applicable, load it before assessing that concern. A reference cannot expand the user's scope:
    - `references/review-quality-checklist.md` before the final decision.
    - `references/risk-and-pattern-guidance.md` for every diff review, review-comment triage, or requested review-pattern audit.
-   - `references/review-convergence.md` for a repeated PR review when previous findings, reviews, or an earlier reviewed head are available.
+   - `references/review-convergence.md` for repeat review of the same change or for a review-to-repair handoff.
    - `references/repository-review-profiles.md` for applicable concerns.
    - `references/security-finding-validation.md` for a security-focused review explicitly requested by the user or a credible in-scope vulnerability candidate; load before validating security candidates, not only during the final checklist.
    - `references/frontend-interaction-performance.md` for relevant frontend interaction-performance risks (not as a universal benchmark gate).
@@ -78,6 +78,8 @@ Never approve `PARTIAL` or `BLOCKED` work. Risk tier is not finding severity and
 
 Each actionable finding needs `ID`, `severity`, `Location`, `Evidence`, `Impact`, `Remediation`, and `Verification`. Use stable IDs such as `CR-P1-001`.
 
+Admit a finding when current evidence supports a reachable trigger and a violated requirement or concrete adverse effect in the reviewed scope. For independently actionable new defects, identify what distinguishes them from existing findings. Report unsupported suspicions as verification gaps when material and label preferences as advisory. P0/P1 and unsatisfied mandatory gates block merge readiness. A supported P2/P3 fix may be worthwhile within the user's authorized scope. Advisory suggestions enter remediation only by explicit selection. Reporting a finding gives no permission to repair it.
+
 Severity:
 
 - `P0`: critical security, data-loss, outage, or corruption risk.
@@ -85,12 +87,13 @@ Severity:
 - `P2`: worthwhile maintainability, accessibility, performance, or design issue.
 - `P3`: minor clarity, docs, naming, or follow-up.
 
-Decision (advisory skill output only; never submit a GitHub approval or bypass an independent review requirement):
+Apply the first matching decision rule. This is advisory output. Preserve independent review requirements and never submit a GitHub approval.
 
 - any P0/P1 -> `REQUEST_CHANGES`
-- COMPLETE with P2 but no P0/P1 -> `COMMENT`
+- any unsatisfied applicable mandatory gate -> `COMMENT` with the gate and its status
+- PARTIAL/BLOCKED -> `COMMENT`
+- COMPLETE with P2 -> `COMMENT`
 - COMPLETE with only P3 or no findings -> `APPROVE`
-- PARTIAL/BLOCKED without P0/P1 -> `COMMENT`
 
 ## Output
 
@@ -101,6 +104,6 @@ Decision (advisory skill output only; never submit a GitHub approval or bypass a
 5. `Findings` (`No actionable findings` only after evidencing coverage; identify duplicate/stale/superseded comments)
 6. `Decision: APPROVE|COMMENT|REQUEST_CHANGES`
 7. `Pattern candidates` only for a requested cluster audit; distinguish observed recurrence from a verified general rule
-8. `Hand-off for fixes` only when requested; pass finding IDs/severities to `iterative-self-review`.
+8. `Hand-off for fixes` only when requested. Carry the original authorized objective, finding IDs and dispositions, prior attempts and remaining passes, and current verification. Report any blocked handoff. The review decision remains evidence-based even when repair is blocked.
 
 Keep claims evidence-backed and concise. Do not block on preference, invent abstractions, fabricate commands/results, or imply repository-wide coverage from a sample.

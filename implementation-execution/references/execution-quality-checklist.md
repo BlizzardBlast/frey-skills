@@ -58,7 +58,7 @@
 
 ## Handoff and external writes
 
-- [ ] The completed diff is handed to `code-review`.
-- [ ] Known finding-ledger remediation is delegated to `iterative-self-review`.
+- [ ] Outstanding review coverage is handed to `code-review`. Current evidence was reconciled on continuation, and independent review requirements remain in force.
+- [ ] Authorized finding-ledger remediation carries the original objective, prior pass usage or uncertainty, and unresolved IDs to `iterative-self-review`. Further repair requires a valid allowance.
 - [ ] No merge-readiness decision or self-approval was made.
 - [ ] Commits, pushes, PRs, releases, deployments, migrations, and other external writes had explicit authorization.
