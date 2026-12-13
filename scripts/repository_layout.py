@@ -42,7 +42,7 @@ def is_runtime_artifact(relative_path: Path) -> bool:
 
 
 def discover_skill_names(repository_root: Path) -> tuple[str, ...]:
-    """Return canonical top-level skill directory names in stable order."""
+    """Return public skill names, or names immediately below a supplied container."""
     root = repository_root.resolve()
     names = []
     for child in sorted(root.iterdir(), key=lambda path: path.name):
@@ -52,3 +52,23 @@ def discover_skill_names(repository_root: Path) -> tuple[str, ...]:
         validate_source_path(child / "SKILL.md", root)
         names.append(child.name)
     return tuple(names)
+
+
+def authored_skill_dirs(repository_root: Path) -> tuple[Path, ...]:
+    """Validate every authored skill while keeping root discovery public-only."""
+    root = repository_root.resolve()
+    maintainer = root / "maintainer"
+    validate_source_path(maintainer, root)
+    public = discover_skill_names(root)
+    if not public:
+        raise SourcePathError("no canonical skills found at the repository root")
+    paths = tuple(root / name for name in public)
+    if not maintainer.exists():
+        return paths
+    if not maintainer.is_dir() or "maintainer" in public:
+        raise SourcePathError("maintainer must be a directory of separate skills")
+    maintainer_names = discover_skill_names(maintainer)
+    duplicates = set(public).intersection(maintainer_names)
+    if duplicates:
+        raise SourcePathError(f"duplicate public and maintainer skill names: {sorted(duplicates)}")
+    return paths + tuple(maintainer / name for name in maintainer_names)

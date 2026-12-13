@@ -1,7 +1,7 @@
 {
   "name": "frey-skills",
-  "version": "1.16.0",
-  "description": "Reusable Codex agent skills with repository-wide content-trust boundaries for repository orientation, architecture decisions, threat modeling, debugging, change specification, implementation planning, risk-based test strategy, controlled plan execution, rigorous code review, iterative remediation, release readiness, and explicitly authorized GitHub release execution.",
+  "version": "2.0.0",
+  "description": "Ten public skills for repository orientation, architecture decisions, threat modeling, debugging, change specification, implementation planning with risk-based test strategy, controlled execution, code review, remediation and release readiness.",
   "author": {
     "name": "BlizzardBlast",
     "url": "https://github.com/BlizzardBlast"
@@ -25,7 +25,6 @@
     "plan-execution",
     "planning",
     "prompt-injection",
-    "release-execution",
     "release-readiness",
     "repository-orientation",
     "requirements",
@@ -42,14 +41,14 @@
   "interface": {
     "displayName": "Frey Skills",
     "shortDescription": "Map, compare, model threats, specify, plan, execute, and review.",
-    "longDescription": "A curated bundle of agent skills for bounded read-only repository orientation, architecture alternatives and proposed ADRs, scoped defensive threat models, evidence-backed root-cause investigation, implementation-neutral change specification, implementation planning, risk-based test strategy, controlled plan execution, senior code review, bounded iterative remediation, read-only release readiness, and explicitly authorized GitHub release execution with consistent content-trust and command-authority boundaries.",
+    "longDescription": "Map a repository, diagnose failures, specify behavior, compare architecture and model threats. Plan implementation, design a standalone test strategy or combine both. Execute approved plans, review code, repair selected findings in bounded passes and assess release readiness. Each workflow has its own trust and authorization boundaries.",
     "developerName": "BlizzardBlast",
     "category": "Productivity",
     "capabilities": ["Review", "Write"],
     "websiteURL": "https://github.com/BlizzardBlast/frey-skills",
     "defaultPrompt": [
       "Define this change with $change-specification before planning.",
-      "Create a risk-based testing strategy with $test-strategy.",
+      "Use $implementation-plan to design a risk-based test strategy for this change.",
       "Execute this approved plan with $implementation-execution."
     ]
   }

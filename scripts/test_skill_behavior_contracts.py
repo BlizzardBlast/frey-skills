@@ -669,7 +669,7 @@ class SkillBehaviorContractTests(unittest.TestCase):
                 self.assertIn(phrase, skill)
 
     def test_test_strategy_keeps_structured_enum_contracts(self) -> None:
-        content = (REPOSITORY_ROOT / "test-strategy" / "SKILL.md").read_text(
+        content = (REPOSITORY_ROOT / "implementation-plan" / "references" / "test-strategy.md").read_text(
             encoding="utf-8"
         )
         self.assertIn("`Likelihood`: `high|medium|low|unknown`", content)
@@ -782,37 +782,96 @@ class SkillBehaviorContractTests(unittest.TestCase):
         self.assertNotIn("or originates outside the repository boundary", content)
 
     def assert_example_priority_contract(self, content: str) -> None:
-        rules = (REPOSITORY_ROOT / "test-strategy" / "references" / "risk-and-scenario-rules.md").read_text(encoding="utf-8")
+        rules = (REPOSITORY_ROOT / "implementation-plan" / "references" / "risk-and-scenario-rules.md").read_text(encoding="utf-8")
         vocabulary = re.search(r"Use (.+?)\. Explain the reason", rules)
         self.assertIsNotNone(vocabulary)
         allowed = set(re.findall(r"`([^`]+)`", vocabulary.group(1)))
         self.assertEqual(allowed, {"critical", "high", "medium", "low"})
-        header = []
-        risks = {}
-        covered = set()
-        scenarios = 0
-        for row in content.splitlines():
-            if not row.startswith("|"):
-                continue
-            cells = [cell.strip() for cell in row.strip("|").split("|")]
-            if cells[0] in {"Risk", "Scenario"}:
-                header = cells
-            elif cells[0].startswith(("TS-RISK-", "TS-SCENARIO-")):
-                priority = cells[header.index("Priority")]
-                self.assertIn(priority, allowed, cells[0])
-                if cells[0].startswith("TS-RISK-"):
-                    risks[cells[0]] = priority
-                else:
-                    scenarios += 1
-                    covered.update(re.findall(r"TS-RISK-\d+", cells[1]))
-        self.assertTrue(risks)
-        self.assertGreater(scenarios, 0)
-        self.assertTrue(covered.issubset(risks), "Scenario refers to an unknown risk")
-        self.assertTrue({risk for risk, priority in risks.items() if priority in {"critical", "high"}}.issubset(covered))
+        def rows(first_column: str) -> list[list[str]]:
+            tables = [table for table in content.split("\n\n") if " ".join(table.split()).startswith("| " + first_column)]
+            self.assertEqual(len(tables), 1, first_column)
+            lines = tables[0].splitlines()
+            return [[cell.strip() for cell in line.strip("|").split("|")] for line in lines]
+
+        def ids(value: str) -> set[str]:
+            items = [item.strip() for item in value.split(",")]
+            self.assertNotIn("", items)
+            self.assertEqual(len(items), len(set(items)), value)
+            return set(items)
+
+        requirements = {row[0]: ids(row[5]) for row in rows("ID | Description")[2:]}
+        self.assertEqual(set(requirements), {"REQ-001", "REQ-002", "REQ-003"})
+        steps = rows("Step | Objective")[2:]
+        self.assertCountEqual([row[0] for row in steps], ["1", "2", "3"])
+        step_requirements = {row[0]: set(re.findall(r"REQ-\d+", row[5])) for row in steps}
+        # The final integration step verifies every acceptance criterion.
+        step_requirements["3"] = set(requirements)
+
+        risk_table = rows("Risk ")
+        scenario_table = rows("Scenario ")
+        for table in (risk_table, scenario_table):
+            priority_column = table[0].index("Priority")
+            self.assertGreater(len(table), 2)
+            seen = set()
+            for row in table[2:]:
+                self.assertEqual(len(row), len(table[0]))
+                self.assertNotIn(row[0], seen)
+                seen.add(row[0])
+                self.assertIn(row[priority_column], allowed, row[0])
+
+        risks = {row[0]: set(re.findall(r"TS-SCENARIO-\d+", row[-1])) for row in risk_table[2:]}
+        scenarios = {row[0]: set(re.findall(r"TS-RISK-\d+", row[1])) for row in scenario_table[2:]}
+        outcomes = {row[0]: set(re.findall(r"AC-\d+", row[4])) for row in scenario_table[2:]}
+        for scenario, covered in scenarios.items():
+            self.assertTrue(covered and covered.issubset(risks), scenario)
+            self.assertTrue(outcomes[scenario], scenario)
+        for risk, planned in risks.items():
+            self.assertTrue(planned, risk)
+            self.assertEqual(planned, {key for key, covered in scenarios.items() if risk in covered}, risk)
+
+        mapping = rows("Step | Requirement")
+        self.assertEqual(mapping[0], ["Step", "Requirement", "Risk IDs", "Scenario IDs", "Expected evidence"])
+        self.assertCountEqual([row[0] for row in mapping[2:]], step_requirements.keys())
+        mapped = set()
+        for row in mapping[2:]:
+            self.assertEqual(len(row), 5)
+            step, reqs, risk_ids, scenario_ids, evidence = row
+            self.assertTrue(evidence, step)
+            selected = ids(scenario_ids)
+            self.assertTrue(selected.issubset(scenarios), step)
+            self.assertEqual(ids(reqs), step_requirements[step], step)
+            self.assertEqual(ids(risk_ids), set().union(*(scenarios[key] for key in selected)), step)
+            self.assertEqual(set().union(*(requirements[key] for key in ids(reqs))),
+                             set().union(*(outcomes[key] for key in selected)), step)
+            mapped.update(selected)
+        self.assertEqual(mapped, set(scenarios))
 
     def test_worked_example_uses_testing_priorities_and_covers_high_risks(self) -> None:
         example = (REPOSITORY_ROOT / "docs" / "worked-example.md").read_text(encoding="utf-8")
         self.assert_example_priority_contract(example)
+
+    def test_example_rejects_duplicate_unknown_and_incomplete_coverage(self) -> None:
+        example = (REPOSITORY_ROOT / "docs/worked-example.md").read_text(encoding="utf-8")
+        for prefix in ("| TS-RISK-001", "| TS-SCENARIO-001", "| 1 | REQ-001"):
+            row = next(line for line in example.splitlines() if line.startswith(prefix))
+            changes = ["", row + "\n" + row, row.replace("TS-RISK-001", "TS-RISK-999")]
+            if prefix.startswith("| 1"):
+                changes.extend((row.replace("REQ-001", "REQ-999"), row.replace("REQ-001", "REQ-002"),
+                                row.replace("TS-SCENARIO-001", "TS-SCENARIO-999"),
+                                row.replace("TS-RISK-001", "TS-RISK-002"), row.rsplit("|", 2)[0] + "| |"))
+            for changed in changes:
+                with self.subTest(prefix=prefix, change=changed), self.assertRaises(AssertionError):
+                    self.assert_example_priority_contract(example.replace(row, changed, 1))
+
+    def test_combined_mapping_must_match_each_implementation_step(self) -> None:
+        example = (REPOSITORY_ROOT / "docs/worked-example.md").read_text(encoding="utf-8")
+        first, second, third = re.findall(r"^\| [123] \| REQ-.*", example, re.MULTILINE)
+        swapped = example.replace(first, second.replace("| 2 |", "| 1 |", 1))
+        swapped = swapped.replace(second, first.replace("| 1 |", "| 2 |", 1))
+        incomplete = example.replace(third, first.replace("| 1 |", "| 3 |", 1))
+        for mutation in (swapped, incomplete):
+            with self.assertRaises(AssertionError):
+                self.assert_example_priority_contract(mutation)
 
     def test_example_contract_rejects_review_severity_as_testing_priority(self) -> None:
         example = (REPOSITORY_ROOT / "docs" / "worked-example.md").read_text(encoding="utf-8")

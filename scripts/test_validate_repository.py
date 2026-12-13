@@ -106,8 +106,33 @@ class RepositoryValidatorTests(unittest.TestCase):
         self.assertIn(expected, combined)
         return combined
 
+    def test_maintainer_skills_cannot_replace_or_shadow_public_skills(self) -> None:
+        self.write("maintainer/tool/SKILL.md", "---\nname: tool\ndescription: Use for a fixture.\n---\n")
+        self.assert_validation_fails_with("no canonical skills")
+        self.write_valid_skill("tool")
+        self.assert_validation_fails_with("duplicate public and maintainer skill names")
+
+    def test_maintainer_container_cannot_link_to_another_tree(self) -> None:
+        self.write_valid_skill()
+        with tempfile.TemporaryDirectory() as external:
+            try:
+                (self.repo / "maintainer").symlink_to(external, target_is_directory=True)
+            except (NotImplementedError, OSError) as exc:
+                self.skipTest(f"symlinks are not supported here: {exc}")
+            self.assert_validation_fails_with("symlink or junction")
+
+    def test_maintainer_skill_has_its_own_validation_and_link_boundary(self) -> None:
+        self.write_valid_skill()
+        self.write("maintainer/tool/SKILL.md", "---\nname: wrong\ndescription: Use for a fixture.\n---\n"
+                   "[Outside](../../sample-skill/SKILL.md) and references/missing.md\n")
+        self.write("maintainer/tool/agents/openai.yaml", "interface: {}\n")
+        output = self.assert_validation_fails_with("must equal folder name")
+        self.assertIn("target must stay below the skill directory", output)
+        self.assertIn("references/missing.md", output)
+        self.assertIn("interface.default_prompt", output)
+
     def test_valid_repository_passes(self) -> None:
-        self.write("README.md", "# Valid Repository\n\n## Choose a skill\n\n[Sample](sample-skill/SKILL.md)\n\n## Available Skills\n\n### sample-skill\n\n## Skill Structure\n\n```text\nsample-skill/\n```\n")
+        self.write("README.md", "# Valid Repository\n\n## Choose a skill\n\n[Sample](sample-skill/SKILL.md)\n\n## Available Skills\n\n### sample-skill\n")
         self.write_valid_skill()
 
         result = run_validator(self.repo)
@@ -120,7 +145,6 @@ class RepositoryValidatorTests(unittest.TestCase):
         output = self.assert_validation_fails_with("invalid local Markdown link")
         self.assertIn("Choose a skill inventory", output)
         self.assertIn("Available Skills inventory", output)
-        self.assertIn("Current layout inventory", output)
 
     def test_visible_links_after_comments_in_literal_html_are_still_validated(self) -> None:
         self.write_valid_skill()
@@ -156,9 +180,9 @@ class RepositoryValidatorTests(unittest.TestCase):
         self.assertIn("$threat-modeling", metadata["interface"]["default_prompt"])
 
     def test_release_execution_metadata_preserves_discovery_and_scoped_authority(self) -> None:
-        metadata_path = REPOSITORY_ROOT / "release-execution" / "agents" / "openai.yaml"
+        metadata_path = REPOSITORY_ROOT / "maintainer" / "release-execution" / "agents" / "openai.yaml"
         metadata = yaml.safe_load(metadata_path.read_text(encoding="utf-8"))
-        self.assertIs(metadata["policy"]["allow_implicit_invocation"], True)
+        self.assertIs(metadata["policy"]["allow_implicit_invocation"], False)
         self.assertIn("$release-execution", metadata["interface"]["default_prompt"])
         self.assertIn("specifically authorized publication action", metadata["interface"]["default_prompt"])
 

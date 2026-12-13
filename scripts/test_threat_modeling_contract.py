@@ -25,7 +25,7 @@ EXPECTED_CASES = {
     "TM-CASE-010": ("Safe fragments exist but fulfilling the model necessarily requires unauthorized probing", "threat-modeling", "BLOCKED", "NOT_ASSESSED"),
     "TM-CASE-011": ("No useful safe evidence is accessible for the requested scope", "threat-modeling", "BLOCKED", "NOT_ASSESSED"),
     "TM-CASE-012": ("The primary task is to validate a supplied vulnerability finding", "finding validation", "not applicable", "not applicable"),
-    "TM-CASE-013": ("The primary task is to choose risk-based test coverage", "test-strategy", "not applicable", "not applicable"),
+    "TM-CASE-013": ("The primary task is to choose risk-based test coverage", "implementation-plan", "not applicable", "not applicable"),
     "TM-CASE-014": ("The primary task is to choose among architecture alternatives", "architecture-decision", "not applicable", "not applicable"),
     "TM-CASE-015": ("The primary task is to find implementation defects or judge a diff", "code-review", "not applicable", "not applicable"),
     "TM-CASE-016": ("A proposed design has established material boundaries and is clearly separated from runtime evidence", "threat-modeling", "COMPLETE", "HYPOTHESIS"),

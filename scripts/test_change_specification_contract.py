@@ -3,12 +3,12 @@
 
 from __future__ import annotations
 
-import importlib.util
 import json
 import re
 import unittest
 from pathlib import Path
-from typing import Any
+
+from scripts.validate_plugin_bundle import validate_manifest
 
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
@@ -16,16 +16,6 @@ SKILL_ROOT = REPOSITORY_ROOT / "change-specification"
 SKILL_FILE = SKILL_ROOT / "SKILL.md"
 AGENT_FILE = SKILL_ROOT / "agents" / "openai.yaml"
 MANIFEST_PATH = REPOSITORY_ROOT / "plugin-template" / ".codex-plugin" / "plugin.json"
-VALIDATOR_PATH = REPOSITORY_ROOT / "scripts" / "validate_plugin_bundle.py"
-
-
-def load_module(path: Path, name: str) -> Any:
-    spec = importlib.util.spec_from_file_location(name, path)
-    if spec is None or spec.loader is None:
-        raise RuntimeError(f"Unable to import {path}")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
 
 
 class ChangeSpecificationContractTests(unittest.TestCase):
@@ -62,7 +52,6 @@ class ChangeSpecificationContractTests(unittest.TestCase):
         for skill_name in (
             "debug",
             "implementation-plan",
-            "test-strategy",
             "implementation-execution",
             "code-review",
             "iterative-self-review",
@@ -333,9 +322,7 @@ class ChangeSpecificationContractTests(unittest.TestCase):
             REPOSITORY_ROOT / "implementation-execution" / "SKILL.md"
         ).read_text(encoding="utf-8")
         debug = (REPOSITORY_ROOT / "debug" / "SKILL.md").read_text(encoding="utf-8")
-        test_strategy = (REPOSITORY_ROOT / "test-strategy" / "SKILL.md").read_text(
-            encoding="utf-8"
-        )
+        self.assertIn("risk-based coverage design", self.skill_content)
 
         self.assertIn("Route defining or materially clarifying required behavior", implementation_plan)
         self.assertIn("A separate change specification is not mandatory", implementation_plan)
@@ -344,7 +331,7 @@ class ChangeSpecificationContractTests(unittest.TestCase):
             implementation_execution,
         )
         self.assertIn("the intended behavior, contract, or acceptance criteria remain unclear", debug)
-        self.assertIn("without redefining the specified behavior", test_strategy)
+        self.assertIn("without redefining the specified behavior", implementation_plan)
 
     def test_manifest_keeps_change_specification_discovery_contract(self) -> None:
         manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
@@ -355,14 +342,13 @@ class ChangeSpecificationContractTests(unittest.TestCase):
         )
 
     def test_validator_rejects_missing_change_specification_keywords(self) -> None:
-        validator = load_module(VALIDATOR_PATH, "validate_plugin_bundle_change_specification_contract")
         original = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
         for keyword in ("change-specification", "requirements", "acceptance-criteria"):
             with self.subTest(keyword=keyword):
                 manifest = json.loads(json.dumps(original))
                 manifest["keywords"].remove(keyword)
                 errors: list[str] = []
-                validator.validate_manifest(manifest, errors)
+                validate_manifest(manifest, errors)
                 self.assertTrue(
                     any(keyword in error and "missing discovery keywords" in error for error in errors),
                     errors,

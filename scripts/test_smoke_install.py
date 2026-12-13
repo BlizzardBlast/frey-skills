@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import io
 import os
+import shutil
 import signal
 import subprocess
 import sys
@@ -64,7 +65,9 @@ class InstallationSmokeTests(unittest.TestCase):
             smoke_install.verify_install(self.project, {key: value for key, value in self.expected.items() if key.startswith("code-review/")})
 
     def test_environment_isolates_home_and_disables_telemetry_without_mutating_caller(self) -> None:
-        with mock.patch.dict(os.environ, {"HOME": "original", "USERPROFILE": "original", "CODEX_HOME": "original", "GIT_CONFIG_COUNT": "1"}):
+        # Clearing the process environment can lose empty Git config values on Windows.
+        inherited = {"HOME": "original", "USERPROFILE": "original", "CODEX_HOME": "original", "GIT_CONFIG_COUNT": "1"}
+        with mock.patch.object(os, "environ", {**os.environ, **inherited}):
             before = dict(os.environ)
             isolated = smoke_install.isolated_environment(self.root)
             self.assertEqual(dict(os.environ), before)
@@ -89,7 +92,7 @@ class InstallationSmokeTests(unittest.TestCase):
             "NODE_OPTIONS", "PYTHONPATH", "GIT_SSH_COMMAND", "HTTPS_PROXY", "NPM_CONFIG_USERCONFIG",
         )}
         inherited.update({"PATH": "fixture-path", "SYSTEMROOT": "fixture-system", "APPDATA": "real-home"})
-        with mock.patch.dict(os.environ, inherited, clear=True):
+        with mock.patch.object(os, "environ", inherited.copy()):
             environment = smoke_install.isolated_environment(self.root)
             self.assertEqual(dict(os.environ), inherited)
         for key in inherited.keys() - {"PATH", "SYSTEMROOT", "APPDATA"}:
@@ -166,9 +169,8 @@ class InstallationSmokeTests(unittest.TestCase):
 
     def test_macos_process_inspection_ignores_inherited_path_and_credentials(self) -> None:
         completed = subprocess.CompletedProcess(args=["/bin/ps"], returncode=0, stdout="", stderr="")
-        with mock.patch.dict(
-            os.environ, {"PATH": "/untrusted/shadow", "GITHUB_TOKEN": "synthetic-credential"},
-            clear=True,
+        with mock.patch.object(
+            os, "environ", {"PATH": "/untrusted/shadow", "GITHUB_TOKEN": "synthetic-credential"}
         ):
             with mock.patch.object(
                 process_tree.subprocess, "run", return_value=completed
@@ -536,6 +538,50 @@ class InstallationSmokeTests(unittest.TestCase):
         with mock.patch.object(smoke_install, "run", side_effect=check_fresh_project):
             smoke_install.smoke_source(["unused-cli"], "source", self.expected, self.root / "case")
         self.assertEqual(len(set(projects)), 4)
+
+    def test_checkout_smoke_stages_maintainer_but_expects_only_public_skills_by_default(self) -> None:
+        cli = self.root / "cli.mjs"
+        cli.touch()
+        source = self.root / "checkout"
+        for name in ("implementation-plan", "code-review", "maintainer/release-execution"):
+            directory = source / name
+            directory.mkdir(parents=True)
+            (directory / "SKILL.md").write_bytes(b"fixture")
+
+        def inspect(cli, path, files, workspace, selections):
+            self.assertTrue((Path(path) / "maintainer/release-execution/SKILL.md").is_file())
+            self.assertEqual(set(files), {"code-review/SKILL.md", "implementation-plan/SKILL.md"})
+            self.assertEqual(selections, ("code-review", "implementation-plan", "*"))
+
+        with mock.patch.object(smoke_install, "ROOT", source), mock.patch.object(
+            smoke_install, "run", return_value=smoke_install.CLI_VERSION
+        ), mock.patch.object(smoke_install, "smoke_source", side_effect=inspect), mock.patch.object(
+            smoke_install, "smoke_maintainer"
+        ) as maintainer, mock.patch.object(smoke_install.shutil, "which", return_value="node"):
+            self.assertEqual(smoke_install.main(["--cli", str(cli), "--source", "checkout"]), 0)
+        maintainer.assert_called_once()
+
+    def test_reinstall_checks_both_scopes_and_preserves_modified_retired_skills(self) -> None:
+        previous, current = self.root / "v1", self.root / "v2"
+        for source, name in ((previous, "keep"), (previous, "retired"), (current, "keep")):
+            skill = source / name
+            skill.mkdir(parents=True)
+            (skill / "SKILL.md").write_text(source.name, encoding="utf-8")
+
+        def install(command: list[str], cwd: Path, environment: dict[str, str]) -> None:
+            target = Path(environment["HOME"]) if "--global" in command else cwd
+            skills = target / ".agents" / "skills"
+            source = Path(command[2])
+            shutil.copytree(source, skills, dirs_exist_ok=True)
+            if source == current and corrupt:
+                (skills / "retired" / "SKILL.md").write_bytes(b"overwritten")
+
+        with mock.patch.object(smoke_install, "run", side_effect=install), redirect_stdout(io.StringIO()):
+            corrupt = False
+            smoke_install.smoke_upgrade(["inert"], previous, current, self.root / "good")
+            corrupt = True
+            with self.assertRaisesRegex(smoke_install.SmokeError, "changed=.*retired"):
+                smoke_install.smoke_upgrade(["inert"], previous, current, self.root / "bad")
 
     def test_listing_must_not_install_any_files(self) -> None:
         def write_during_listing(command: list[str], cwd: Path, environment: dict[str, str]) -> str:

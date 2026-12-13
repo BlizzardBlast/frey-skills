@@ -51,15 +51,28 @@ def temporary_workspace(prefix: str, *, cleanup_timeout: float = 5) -> Iterator[
         yield Path(temporary.name).resolve()
     finally:
         deadline = time.monotonic() + cleanup_timeout
+        detached = False
         while True:
             try:
-                temporary.cleanup()
+                if detached:
+                    shutil.rmtree(temporary.name)
+                else:
+                    temporary.cleanup()
                 break
-            except PermissionError as exc:
-                # A terminated Windows helper can retain an inherited file
-                # handle briefly after the job reports zero active processes.
-                if os.name != "nt" or exc.winerror != 32 or time.monotonic() >= deadline:
+            except (PermissionError, NotADirectoryError) as exc:
+                # Python 3.9 can mistake a locked file for a directory and
+                # detach the finalizer before cleanup succeeds. Retry the
+                # owned tree directly only for that wrapped sharing violation.
+                if os.name != "nt":
                     raise
+                error = exc
+                if getattr(exc, "winerror", None) == 267 and isinstance(exc.__context__, PermissionError):
+                    error = exc.__context__
+                    detached = True
+                if getattr(error, "winerror", None) != 32:
+                    raise
+                if time.monotonic() >= deadline:
+                    raise error
                 time.sleep(0.05)
 
 
@@ -227,20 +240,24 @@ def verify_metadata(plugin: dict, listing: dict, extracted: Path, project: Path,
         raise CodexSmokeError("installed plugin bytes differ from the verified archive")
 
 
-def smoke_client(cli: list[str], workspace: Path, environment: dict[str, str], previous: Path, current: Path) -> None:
+def smoke_client(cli: list[str], workspace: Path, environment: dict[str, str], previous: Path | None, current: Path) -> None:
     project = workspace / "project with spaces"
     project.mkdir()
     catalog = project / ".agents" / "plugins" / "marketplace.json"
     catalog.parent.mkdir(parents=True)
     plugins = project / "plugins"
     plugins.mkdir()
-    for label, source in (("previous", previous), ("current", current)):
-        shutil.copytree(source, plugins / label)
+    shutil.copytree(current, plugins / "current")
+    phases = (("install", "current", current),)
+    if previous is not None:
+        shutil.copytree(previous, plugins / "previous")
+        phases = (("install", "previous", previous), ("upgrade", "current", current),
+                  ("rollback", "previous", previous))
     sentinel = Path(environment["HOME"]) / ".agents" / "skills" / "frey-preserve" / "SKILL.md"
     sentinel.parent.mkdir(parents=True)
     sentinel_bytes = b"---\nname: frey-preserve\ndescription: Inert preservation fixture.\n---\nDo nothing.\n"
     sentinel.write_bytes(sentinel_bytes)
-    for phase, label, source in (("install", "previous", previous), ("upgrade", "current", current), ("rollback", "previous", previous)):
+    for phase, label, source in phases:
         catalog.write_text(json.dumps({
             "name": MARKETPLACE,
             "plugins": [{"name": "frey-skills", "source": {"source": "local", "path": f"./plugins/{label}"},
@@ -280,9 +297,9 @@ def main(argv: list[str] | None = None) -> int:
                 raise CodexSmokeError(f"expected Codex CLI {CLI_VERSION}")
             sources = tuple(dict.fromkeys(args.source or ("published", "checkout")))
             releases = {}
-            pins = [(PREVIOUS_TAG, PREVIOUS_COMMIT)]
+            pins = [(smoke_release.SOURCE_TAG, smoke_release.SOURCE_COMMIT)]
             if "published" in sources:
-                pins.append((smoke_release.SOURCE_TAG, smoke_release.SOURCE_COMMIT))
+                pins.insert(0, (PREVIOUS_TAG, PREVIOUS_COMMIT))
             for tag, commit in pins:
                 extracted, digest = release_plugin(workspace / tag, environment, tag, commit)
                 releases[tag] = extracted
@@ -296,14 +313,18 @@ def main(argv: list[str] | None = None) -> int:
                         raise CodexSmokeError("invalid checkout candidate: " + "; ".join(errors))
                 else:
                     current = releases[smoke_release.SOURCE_TAG]
-                transition = workspace / source
-                transition.mkdir()
-                transition_home = transition / "home"
-                transition_home.mkdir()
-                transition_environment = client_environment(transition_home)
-                Path(transition_environment["CODEX_HOME"]).mkdir()
-                print(f"Checking {source} transition", flush=True)
-                smoke_client(cli, transition, transition_environment, releases[PREVIOUS_TAG], current)
+                baseline = smoke_release.SOURCE_TAG if source == "checkout" else PREVIOUS_TAG
+                cases = [(source, releases[baseline])]
+                if source == "checkout":
+                    cases.append(("fresh-checkout", None))
+                for label, previous in cases:
+                    transition = workspace / label
+                    transition_home = transition / "home"
+                    transition_home.mkdir(parents=True)
+                    transition_environment = client_environment(transition_home)
+                    Path(transition_environment["CODEX_HOME"]).mkdir()
+                    print(f"Checking {label}", flush=True)
+                    smoke_client(cli, transition, transition_environment, previous, current)
         print("Codex client compatibility passed. Desktop UI and behavioral model evals were not run.")
         return 0
     except (OSError, ValueError, RuntimeError, BuildError, subprocess.SubprocessError, zipfile.BadZipFile, zlib.error) as exc:

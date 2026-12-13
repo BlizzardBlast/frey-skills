@@ -37,7 +37,7 @@ If the user first asks how the unfamiliar CLI and storage fit together,
 limits, and discovered verification entry points. It does not run the tests or
 turn that map into a change plan or review decision. See its
 [fictional map and direct-lookup exclusion](../repository-orientation/references/worked-example.md).
-This unreleased skill is optional; the concrete change below can start directly
+This skill is optional; the concrete change below can start directly
 with specification and does not require orientation.
 
 ## Optional architecture comparison
@@ -48,7 +48,7 @@ ADR before implementation planning. See its
 [fictional local export comparison](../architecture-decision/references/worked-example.md)
 for current-design retention, an excluded behavior-changing option, and missing
 evidence that defers a choice. Recommendations cannot accept themselves or
-authorize implementation. This unreleased workflow is optional; the concrete
+authorize implementation. This workflow is optional; the concrete
 change below does not require an architecture decision.
 
 ## Optional threat model
@@ -59,7 +59,7 @@ ledger. Its [fictional callback example](../threat-modeling/references/worked-ex
 illustrates tenant isolation, logs, control evidence, and preserved privacy holds.
 The model can inform later coverage or design work; it cannot prove a
 vulnerability, accept residual risk, or authorize probes or remediation. This
-unreleased skill is optional and is not required for the small local export below.
+skill is optional and is not required for the small local export below.
 
 ## 1. Define the behavior with change-specification
 
@@ -150,12 +150,17 @@ not ready and requires refinement.
 
 The plan proposes local edits and checks. It does not authorize execution yet.
 
-## 3. Design coverage with test-strategy
+## 3. Add coverage or request testing alone
 
-Example user request:
+The three steps above suffice for an ordinary planning request. For testing
+only, ask `$implementation-plan` to assess coverage of SPEC-001 using synthetic
+records and local tests. Return the risks and scenarios below without steps
+or implementation readiness.
 
-> Use test-strategy to assess coverage for SPEC-001 and PLAN-001. Use synthetic
-> records and local tests only. Do not implement or run the tests.
+For a combined request, reuse the verified requirements and baseline above.
+
+> Use $implementation-plan to refine PLAN-001 with a risk-based test strategy.
+> Use synthetic records and local tests only. Do not implement or run tests.
 
 Scope mode: `change test strategy`. Objective: establish confidence in the
 public export, read-only storage contract, and CLI compatibility.
@@ -195,6 +200,18 @@ Residual risk: these checks do not establish performance at unbounded data
 sizes; no new scale guarantee was requested. Strategy completeness `COMPLETE`;
 test readiness `READY`. This status does not authorize execution or decide
 merge readiness. Incorporate the coverage into the approved plan before edits.
+
+### Verification mapping for the combined plan
+
+| Step | Requirement | Risk IDs | Scenario IDs | Expected evidence |
+| --- | --- | --- | --- | --- |
+| 1 | REQ-001 | TS-RISK-001 | TS-SCENARIO-001 | Public fields only, Unicode and order preserved |
+| 2 | REQ-002, REQ-003 | TS-RISK-002, TS-RISK-003 | TS-SCENARIO-002, TS-SCENARIO-003, TS-SCENARIO-004, TS-SCENARIO-005 | Empty, error, default and unknown-flag paths preserve the contract |
+| 3 | REQ-001, REQ-002, REQ-003 | TS-RISK-001, TS-RISK-002, TS-RISK-003 | TS-SCENARIO-001, TS-SCENARIO-002, TS-SCENARIO-003, TS-SCENARIO-004, TS-SCENARIO-005 | Regression suite covers all five outcomes without stored changes |
+
+The combined plan remains `COMPLETE / READY_TO_IMPLEMENT` with a separate
+`COMPLETE / READY` testing assessment. Checks are `NOT_RUN`. If a required
+isolated store cannot be provisioned, both assessments become `PARTIAL / NOT_READY`.
 
 ## 4. Execute the approved plan and stop on failure
 

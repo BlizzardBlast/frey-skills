@@ -8,7 +8,7 @@ from pathlib import Path
 from unittest import mock
 
 from scripts.documentation import LiteralHTML, inline_text, parse_visible
-from scripts.repository_layout import discover_skill_names
+from scripts.repository_layout import authored_skill_dirs
 from scripts.test_content_trust_contracts import COMMON_PHRASES
 
 
@@ -62,11 +62,9 @@ class ContentTrustProseTests(unittest.TestCase):
             self.assertIn(phrase, prose)
 
     def test_every_canonical_skill_declares_common_trust_contract(self) -> None:
-        names = discover_skill_names(ROOT)
-        self.assertTrue(names)
-        for name in names:
-            with self.subTest(skill=name):
-                self.assert_contract((ROOT / name / "SKILL.md").read_text(encoding="utf-8"))
+        for directory in authored_skill_dirs(ROOT):
+            with self.subTest(skill=directory.name):
+                self.assert_contract((directory / "SKILL.md").read_text(encoding="utf-8"))
 
     def test_example_only_out_of_section_and_duplicate_sections_are_rejected(self) -> None:
         rules = "\n".join(COMMON_PHRASES)

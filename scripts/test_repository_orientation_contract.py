@@ -19,7 +19,7 @@ EXPECTED_CASES = {
     "OR-CASE-004": ("The primary request is to sequence a concrete change", "implementation-plan", "not applicable"),
     "OR-CASE-005": ("The primary request is findings or a merge/review judgment", "code-review", "not applicable"),
     "OR-CASE-006": ("The primary request is to define required behavior or acceptance criteria", "change-specification", "not applicable"),
-    "OR-CASE-007": ("The primary request is to choose risk-based test coverage", "test-strategy", "not applicable"),
+    "OR-CASE-007": ("The primary request is to choose risk-based test coverage", "implementation-plan", "not applicable"),
     "OR-CASE-008": ("The primary request is a candidate-and-target release decision", "release-readiness", "not applicable"),
     "OR-CASE-009": ("A useful safe map lacks access to a relevant material relationship", "repository-orientation", "PARTIAL"),
     "OR-CASE-010": ("A useful map has stale material anchors that were not rechecked", "repository-orientation", "PARTIAL"),
@@ -80,7 +80,7 @@ class RepositoryOrientationContractTests(unittest.TestCase):
             "When tool choice or evidence fidelity could change the outcome, "
             "consult the repository-orientation tool-selection reference if available."
         )
-        for name in ("debug", "test-strategy", "implementation-execution", "code-review", "iterative-self-review"):
+        for name in ("debug", "implementation-plan", "implementation-execution", "code-review", "iterative-self-review"):
             with self.subTest(skill=name):
                 skill = (REPOSITORY_ROOT / name / "SKILL.md").read_text(encoding="utf-8")
                 self.assertIn("unfiltered or demonstrably lossless", skill)
@@ -89,9 +89,9 @@ class RepositoryOrientationContractTests(unittest.TestCase):
                 if name != "iterative-self-review":
                     self.assertIn(optional_reference, skill)
                     self.assertNotIn("../repository-orientation", skill)
-                if name == "test-strategy":
-                    reference_list = skill.partition("4. Load only:\n")[2].partition("\n5. ")[0]
-                    self.assertIn(f"   - {optional_reference}", reference_list)
+                if name == "implementation-plan":
+                    reference_list = skill.partition("### Testing references\n")[2].partition("\n## ")[0]
+                    self.assertIn(f"- {optional_reference}", reference_list)
 
     def test_read_only_routing_and_bounded_stop(self) -> None:
         for contract in (

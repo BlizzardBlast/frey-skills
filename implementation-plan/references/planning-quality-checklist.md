@@ -1,6 +1,6 @@
 # Planning Quality Checklist
 
-Run this before finalizing any `implementation-plan` output.
+Use for the implementation component of a standard or combined plan.
 
 ## Evidence integrity
 
@@ -63,6 +63,11 @@ Apply only when the user requests delivery-handoff planning.
 - [ ] Tables or diagrams are used only when they improve human comprehension; hypothetical visuals are not presented as observed or interactive results.
 - [ ] Proposed experiments distinguish needed evidence from completed measurements and require separately authorized execution.
 - [ ] Plans remain revisable when new facts emerge; they do not authorize future material changes automatically.
+
+## Combined requests
+
+- [ ] Shared facts appear once and each step links to a requirement, risk, scenario and expected evidence or a named blocker.
+- [ ] Both readiness assessments are explicit. A required verification gap blocks implementation.
 
 ## Readiness integrity
 

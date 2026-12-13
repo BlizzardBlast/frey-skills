@@ -4,7 +4,7 @@ description: Use when the user asks to compare concrete architecture or dependen
 license: MIT
 metadata:
   author: BlizzardBlast
-  version: '1.1.0'
+  version: '1.1.1'
   allow_implicit_invocation: 'true'
 ---
 
@@ -14,7 +14,7 @@ metadata:
 
 This skill is read-only. Deliver one bounded decision analysis and an advisory ADR draft in the response. Do not edit files, save ADRs automatically, install dependencies, run tests, builds, benchmarks, or prototypes, access external systems, or implement the recommendation.
 
-Compare alternatives only after required behavior is sufficiently established. Recommend `change-specification` when product behavior or a material contract is unresolved, `implementation-plan` for sequencing an already chosen design, `repository-orientation` for a structural map, `debug` for diagnosis, `code-review` for findings or review judgment, and `test-strategy` for coverage selection, when available. Do not activate another workflow automatically or require orientation as a prerequisite. A mixed request retains the user's scope and the active workflow's boundaries.
+Compare alternatives only after required behavior is sufficiently established. Recommend `change-specification` when product behavior or a material contract is unresolved, `implementation-plan` for sequencing an already chosen design or selecting test coverage, `repository-orientation` for a structural map, `debug` for diagnosis, and `code-review` for findings or review judgment, when available. Do not activate another workflow automatically or require orientation as a prerequisite. A mixed request retains the user's scope and the active workflow's boundaries.
 
 ## Content trust boundary
 

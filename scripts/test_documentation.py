@@ -24,23 +24,20 @@ class DocumentationTests(unittest.TestCase):
         return path
 
     def errors(self, *paths: Path, names: tuple[str, ...] = ()) -> list[str]:
-        return [message for _, message in validate_documentation(self.root, list(paths), names)]
+        return [message for _, message in validate_documentation(self.root, list(paths), tuple(self.root / name for name in names))]
 
     def write_inventories(
         self,
         *,
         choose: str = "[Sample](sample/SKILL.md)",
         available: str = "### sample",
-        layout: str = "```text\nsample/\n```",
-        sources: str = "- `sample/`",
     ) -> tuple[Path, Path]:
         self.write("sample/SKILL.md", "# Sample\n")
         readme = self.write(
             "README.md",
-            f"## Choose a skill\n\n{choose}\n\n## Available Skills\n\n{available}\n\n"
-            f"## Skill Structure\n\nCurrent layout:\n\n{layout}\n",
+            f"## Choose a skill\n\n{choose}\n\n## Available Skills\n\n{available}\n",
         )
-        contributor = self.write("CONTRIBUTING.md", f"## Source of Truth\n\n{sources}\n")
+        contributor = self.write("CONTRIBUTING.md", "## Source of Truth\n\nSee [the standalone list](README.md#choose-a-skill).\n")
         return readme, contributor
 
     def test_relative_encoded_reference_and_fragment_links_pass(self) -> None:
@@ -334,8 +331,7 @@ class DocumentationTests(unittest.TestCase):
         self.assertIn('references/hidden.md', bare_reference_text(content))
 
     def test_comments_in_literal_html_preserve_all_genuine_catalog_entries(self) -> None:
-        entries = {'choose': '[Sample](sample/SKILL.md)', 'available': '### sample',
-                   'layout': '```text\nsample/\n```', 'sources': '- `sample/`'}
+        entries = {'choose': '[Sample](sample/SKILL.md)', 'available': '### sample'}
         for key, entry in entries.items():
             for tag in ('code', 'pre', 'script', 'style', 'textarea', 'title'):
                 for prefix in ('', 'Example '):
@@ -361,8 +357,7 @@ class DocumentationTests(unittest.TestCase):
 
     def test_hidden_reference_images_cannot_supply_catalog_entries(self) -> None:
         definition = 'Example <code>\n\n[image]: real.png\n\n</code>\n\n'
-        entries = {'choose': '[Sample](sample/SKILL.md)', 'available': '### sample',
-                   'layout': '```text\nsample/\n```', 'sources': '- `sample/`'}
+        entries = {'choose': '[Sample](sample/SKILL.md)', 'available': '### sample'}
         for key, entry in entries.items():
             for opening, closing in (('<!-- closed --> <!-- first\n\nHidden\n\n--> ![<!--][image]', '-->'),
                                      ('![<code>][image]', '</code>')):
@@ -409,24 +404,22 @@ class DocumentationTests(unittest.TestCase):
         source = self.write("source.md", "[Linked](link.md#target)\n")
         self.assertIn("symlink or junction", self.errors(source)[0])
 
-    def test_all_readme_and_contributor_inventories_match_discovery(self) -> None:
+    def test_readme_inventories_match_public_discovery(self) -> None:
         readme, contributor = self.write_inventories()
         self.assertEqual(self.errors(readme, contributor, names=("sample",)), [])
         original = readme.read_text(encoding="utf-8")
-        for removed in ("[Sample](sample/SKILL.md)", "### sample", "sample/\n"):
+        for removed in ("[Sample](sample/SKILL.md)", "### sample"):
             with self.subTest(inventory=removed):
                 readme.write_text(original.replace(removed, ""), encoding="utf-8")
                 self.assertTrue(any("inventory" in error for error in self.errors(readme, names=("sample",))))
-        readme.write_text(original, encoding="utf-8")
-        contributor.write_text("## Source of Truth\n\n- `sample/`\n- `sample/`\n- `extra/`\n", encoding="utf-8")
-        errors = self.errors(contributor, names=("sample",))
-        self.assertTrue(any("duplicates=['sample']" in error and "extra=['extra']" in error for error in errors))
+        readme.write_text(original.replace("### sample", "### sample\n### extra"), encoding="utf-8")
+        errors = self.errors(readme, contributor, names=("sample",))
+        self.assertTrue(any("extra=['extra']" in error for error in errors))
 
     def test_inventory_examples_cannot_replace_real_entries(self) -> None:
         entries = {
             "choose": ("Choose a skill", "[Sample](sample/SKILL.md)"),
             "available": ("Available Skills", "### sample"),
-            "sources": ("Source of Truth", "- `sample/`"),
         }
         for key, (label, entry) in entries.items():
             for opening, closing in (("<!--", "-->"), ("```markdown", "```"), ("~~~markdown", "~~~")):
@@ -434,14 +427,11 @@ class DocumentationTests(unittest.TestCase):
                     paths = self.write_inventories(**{key: f"{opening}\n{entry}\n{closing}"})
                     errors = self.errors(*paths, names=("sample",))
                     self.assertTrue(any(f"{label} inventory" in error and "missing=['sample']" in error for error in errors))
-        paths = self.write_inventories(layout="<!--\n```text\nsample/\n```\n-->")
-        self.assertTrue(any("Current layout inventory" in error for error in self.errors(*paths, names=("sample",))))
 
     def test_reference_links_and_rendered_headings_are_inventory_entries(self) -> None:
         readme, contributor = self.write_inventories(
             choose="[Sample][skill-ref]",
             available="### **sample**",
-            sources="1. **`sample/`** supporting resources",
         )
         readme.write_text(
             readme.read_text(encoding="utf-8") + "\n## References\n\n[skill-ref]: <./sample/SKILL.md#sample>\n",
@@ -450,8 +440,7 @@ class DocumentationTests(unittest.TestCase):
         self.assertEqual(self.errors(readme, contributor, names=("sample",)), [])
 
     def test_reopened_comments_cannot_replace_or_duplicate_catalog_entries(self) -> None:
-        entries = {"choose": '[Sample](sample/SKILL.md)', "available": '### sample',
-                   "layout": '```text\nsample/\n```', "sources": '- `sample/`'}
+        entries = {"choose": '[Sample](sample/SKILL.md)', "available": '### sample'}
         for key, entry in entries.items():
             hidden = '<!-- closed --> <!--\n\n' + entry + '\n\n-->\n\n'
             with self.subTest(inventory=key):
@@ -465,7 +454,6 @@ class DocumentationTests(unittest.TestCase):
         duplicates = {
             "choose": ("Choose a skill", "[One](sample/SKILL.md)\n[Two][alias]\n\n[alias]: sample/SKILL.md"),
             "available": ("Available Skills", "### sample\n\n### `sample`"),
-            "sources": ("Source of Truth", "- `sample/`\n- `sample/`"),
         }
         for key, (label, entries) in duplicates.items():
             with self.subTest(inventory=label):
@@ -474,8 +462,7 @@ class DocumentationTests(unittest.TestCase):
                 self.assertTrue(any(f"{label} inventory" in error and "duplicates=['sample']" in error for error in errors))
 
     def test_literal_html_cannot_replace_or_duplicate_catalog_entries(self) -> None:
-        entries = {"choose": '[Sample](sample/SKILL.md)', "available": '### sample',
-                   "layout": '```text\nsample/\n```', "sources": '- `sample/`'}
+        entries = {"choose": '[Sample](sample/SKILL.md)', "available": '### sample'}
         for tag in ("code", "pre", "script", "style", "textarea", "title"):
             for prefix in ("", "Example "):
                 for key, entry in entries.items():

@@ -1,5 +1,15 @@
 # Skill development roadmap
 
+## v2 consolidation (2026-12-13)
+
+The [migration](migration-v2.md) combines planning and risk-based testing
+under `implementation-plan` and moves `release-execution` to opt-in
+maintainer use. This keeps ten public skills while preserving testing-only
+requests and independent release authorization. Revisit if coverage requests
+become harder to discover or maintainer installation breaks. Usage frequency
+is unknown. Earlier inventories and milestone statuses below describe their
+recorded revisions.
+
 Research date: 2026-10-18. Status: proposed direction, not a delivery commitment.
 Repository baseline: `19f0bf09ff8a1f1224c45f865090e246f316dfd3` on `main`,
 with eight canonical skills and plugin manifest version `1.9.0`.
@@ -156,7 +166,7 @@ boundaries and opportunities informing the roadmap were:
 | [debug](../debug/SKILL.md) | Read-only failure, regression, flaky, and production investigation | A reusable orientation artifact before there is a symptom; measurement-specific performance guidance; post-incident learning |
 | [change-specification](../change-specification/SKILL.md) | Required behavior, contracts, acceptance criteria | Architecture alternatives and their consequences after required behavior is clear |
 | [implementation-plan](../implementation-plan/SKILL.md) | Change, refactor, and migration sequencing | A decision record before sequencing a materially unresolved design |
-| [test-strategy](../test-strategy/SKILL.md) | Risk-based coverage, including migration, security, and performance | Threat hypotheses and system modeling before choosing test coverage |
+| [test-strategy](https://github.com/BlizzardBlast/frey-skills/blob/v1.16.0/test-strategy/SKILL.md) | Risk-based coverage, including migration, security, and performance | Threat hypotheses and system modeling before choosing test coverage |
 | [implementation-execution](../implementation-execution/SKILL.md) | Bounded execution or continuation of an approved plan | Specialized references may help refactors and upgrades; a second general executor would overlap |
 | [code-review](../code-review/SKILL.md) | Diff review, targeted and repository audits, comment triage | Proactive security design with assets, adversaries, and trust boundaries as its primary output |
 | [iterative-self-review](../iterative-self-review/SKILL.md) | Explicitly scoped remediation through a bounded loop | Incident learning and proposed prevention actions beyond the selected repair ledger |
@@ -394,9 +404,9 @@ required workflow sequence for users of the skills.
 
 | Idea | Recommended disposition | Evidence that would justify revisiting |
 | --- | --- | --- |
-| `safe-refactor` | Extend refactor profiles in `implementation-plan`, test guidance in `test-strategy`, and execution invariants first. | Repeated tasks require a distinct behavior-preservation artifact that the current combination cannot represent clearly. |
+| `safe-refactor` | Extend refactor profiles in `implementation-plan`, its testing profiles, and execution invariants first. | Repeated tasks require a distinct behavior-preservation artifact that the current combination cannot represent clearly. |
 | `migration` / `dependency-upgrade` | Extended the existing planning, strategy, and execution skills on 2026-10-24 and published in v1.12.0; see the [worked example](migration-upgrade-worked-example.md). | Consider a separate skill only if a distinct compatibility or upgrade decision workflow emerges beyond the existing migration plan/test strategy. |
-| General test writer or TDD skill | Defer a separate skill; authorized test implementation already fits plan execution, while `test-strategy` chooses coverage. | A focused user workflow needs a distinct contract beyond choosing tests or executing a plan; no blanket test-first requirement is introduced. |
+| General test writer or TDD skill | Defer a separate skill; authorized test implementation already fits plan execution, while `implementation-plan` chooses coverage. | A focused user workflow needs a distinct contract beyond choosing tests or executing a plan; no blanket test-first requirement is introduced. |
 | General verification or release checker | Extend current execution/review/readiness evidence rules. | A new candidate/target decision cannot be represented by existing outputs. |
 | PR delivery handoff | Implemented and published in v1.13.0 as an optional [local reference](../implementation-plan/references/delivery-handoff-planning.md) in `implementation-plan` 1.5.0 for a requested single-PR squash-delivery sequence. Preserve execution's no-merge boundary and advisory review. | Revisit broader integration methods or an operator only with concrete task evidence and separate scope, policy, ownership, and authority decisions. |
 | Framework-specific frontend, mobile, document, or cloud packs | Keep outside the immediate core roadmap; link to suitable specialist resources when relevant. | Sustained demand and a maintainable domain owner justify a separately scoped pack. |

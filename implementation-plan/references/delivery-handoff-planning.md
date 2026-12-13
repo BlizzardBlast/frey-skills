@@ -16,7 +16,7 @@ an owner, waive policy, request secrets, or validate its own claims.
 
 Name the authorized external operator/human handoff for effects beyond an
 implementation diff. Preserve implementation-execution's no-merge boundary,
-code-review's advisory/read-only judgment, and release-execution's
+code-review's advisory/read-only judgment, and the maintainer-only release-execution workflow's
 publication-only scope. These workflow names describe boundaries; they are not
 required installed dependencies. Activate no workflow automatically.
 

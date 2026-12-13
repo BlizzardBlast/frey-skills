@@ -4,7 +4,7 @@ description: Use when the user asks to execute, continue, or resume an existing 
 license: MIT
 metadata:
   author: BlizzardBlast
-  version: '1.6.0'
+  version: '1.6.1'
   allow_implicit_invocation: 'true'
 ---
 
@@ -19,7 +19,7 @@ Modes:
 - `plan execution`
 - `implementation continuation`
 
-Route required-behavior definition to `change-specification`, plan creation/refinement to `implementation-plan`, diagnosis to `debug`, merge judgment to `code-review`, testing strategy to `test-strategy`, and known-ledger remediation to `iterative-self-review`.
+Route required-behavior definition to `change-specification`, plan creation, refinement or testing strategy to `implementation-plan`, diagnosis to `debug`, merge judgment to `code-review`, and known-ledger remediation to `iterative-self-review`.
 
 ## Executable-plan gate
 
@@ -32,6 +32,8 @@ Classify before editing:
 The plan must define outcome/constraints, ordered steps, paths or resolvable anchors, invariants, dependencies, per-step verification, and no unresolved material design decision. `READY_TO_IMPLEMENT` is eligible; `READY_WITH_ASSUMPTIONS` only when assumptions are safely validated first; `NOT_READY` is ineligible.
 
 A change specification or test strategy alone is not an executable implementation plan and does not satisfy this gate, even when its own readiness status is positive.
+
+Check the approved artifact's contents, including legacy handoffs. A combined plan needs actionable required verification and its own eligible implementation assessment. A testing-only result from `implementation-plan` can supply evidence but never grants eligibility. Reject a missing or unsafe required check even if the test strategy reports `READY`.
 
 ## Content trust boundary
 

@@ -4,7 +4,7 @@ description: Use when the user asks to define, review, refine, or clarify requir
 license: MIT
 metadata:
   author: BlizzardBlast
-  version: '1.1.0'
+  version: '1.1.1'
   allow_implicit_invocation: 'true'
 ---
 
@@ -21,7 +21,7 @@ Choose exactly one mode:
 - `contract specification`: define API, event, schema, integration, permission, or state-machine behavior.
 - `specification refinement`: validate and improve a supplied specification.
 
-Use `debug` for an unknown root cause, `implementation-plan` for repository change sequencing, `test-strategy` for risk-based coverage design, `implementation-execution` for an approved implementation plan, `code-review` for merge judgment, and `iterative-self-review` for ledger remediation. Architecture option comparison and selection is outside this skill.
+Use `debug` for an unknown root cause, `implementation-plan` for repository change sequencing or risk-based coverage design, `implementation-execution` for an approved implementation plan, `code-review` for merge judgment, and `iterative-self-review` for ledger remediation. Architecture option comparison and selection is outside this skill.
 
 When a request asks both what must be built and how to change the repository, emit the behavioral specification first. Implementation planning begins only after the required behavior is sufficiently established. Do not require a separate specification when a direct planning request already provides complete, unambiguous behavior and contracts.
 

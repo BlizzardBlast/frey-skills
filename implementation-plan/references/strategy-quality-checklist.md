@@ -1,6 +1,6 @@
 # Test Strategy Quality Checklist
 
-Run this before finalizing a `test-strategy` output.
+Use before finalizing testing-only or combined coverage.
 
 ## Evidence integrity
 
@@ -20,7 +20,7 @@ Run this before finalizing a `test-strategy` output.
 
 ## Scope and routing integrity
 
-- [ ] The artifact is a testing strategy rather than an implementation plan, code review, debug report, or release go/no-go decision.
+- [ ] Testing-only output excludes implementation steps. Combined output separates test and implementation readiness. Neither decides merge or release.
 - [ ] The strategy remains read-only and stops before test implementation or execution.
 - [ ] Unrelated systems and low-risk permutations are not added opportunistically.
 

@@ -70,27 +70,36 @@ class ClientSmokeTests(unittest.TestCase):
         transitions = []
         homes = []
 
+        previous_release = self.root / "older-release"
+        previous_release.mkdir()
+
+        def release(workspace: Path, environment: dict, tag: str, commit: str) -> tuple[Path, str]:
+            return (previous_release if tag == smoke.PREVIOUS_TAG else self.extracted), "inert-digest"
+
         def build_candidate(output: Path) -> None:
             shutil.copytree(self.extracted, output)
             added = output / "skills" / "candidate-only" / "SKILL.md"
             added.parent.mkdir(parents=True)
             added.write_bytes(b"---\nname: candidate-only\n---\n")
 
-        def inspect_transition(cli: list[str], workspace: Path, environment: dict, previous: Path, current: Path) -> None:
+        def inspect_transition(cli: list[str], workspace: Path, environment: dict, previous: Path | None, current: Path) -> None:
+            self.assertEqual(previous, {"published": previous_release, "checkout": self.extracted,
+                                        "fresh-checkout": None}[workspace.name])
             transitions.append((workspace.name, set(smoke.discover_skill_names(current / "skills"))))
             homes.append(environment["CODEX_HOME"])
 
         with mock.patch.object(smoke, "native_cli", return_value=["inert"]), mock.patch.object(
             smoke, "run", return_value=f"codex-cli {smoke.CLI_VERSION}"
-        ), mock.patch.object(smoke, "release_plugin", return_value=(self.extracted, "inert-digest")), mock.patch.object(
+        ), mock.patch.object(smoke, "release_plugin", side_effect=release), mock.patch.object(
             smoke, "build_bundle", side_effect=build_candidate
         ) as builder, mock.patch.object(smoke, "validate_bundle", return_value=[]) as validator, mock.patch.object(
             smoke, "smoke_client", side_effect=inspect_transition
         ), redirect_stdout(io.StringIO()):
             self.assertEqual(smoke.main(["--cli", str(entry)]), 0)
         self.assertEqual(transitions, [("published", {"debug", "code-review"}),
-                                       ("checkout", {"debug", "code-review", "candidate-only"})])
-        self.assertEqual(len(set(homes)), 2, "Each transition must have a fresh cache even when versions match")
+                                       ("checkout", {"debug", "code-review", "candidate-only"}),
+                                       ("fresh-checkout", {"debug", "code-review", "candidate-only"})])
+        self.assertEqual(len(set(homes)), 3, "Each transition must have a fresh cache even when versions match")
         builder.assert_called_once()
         validator.assert_called_once_with(builder.call_args.args[0])
 
@@ -184,7 +193,7 @@ class ClientSmokeTests(unittest.TestCase):
         inherited = {"OPENAI_API_KEY": "inert", "GH_TOKEN": "inert", "CODEX_HOME": "/real-home",
                      "CODEX_API_KEY": "inert", "NODE_OPTIONS": "inert", "HTTPS_PROXY": "inert",
                      "GIT_CONFIG_COUNT": "1", "APPDATA": "/real-appdata"}
-        with mock.patch.dict(os.environ, inherited):
+        with mock.patch.object(os, "environ", {**os.environ, **inherited}):
             before = dict(os.environ)
             environment = smoke.client_environment(self.root / "isolated")
             self.assertEqual(dict(os.environ), before)

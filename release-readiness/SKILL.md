@@ -4,7 +4,7 @@ description: Use when the user asks to assess release readiness or a release go/
 license: MIT
 metadata:
   author: BlizzardBlast
-  version: '1.0.0'
+  version: '1.0.1'
   allow_implicit_invocation: 'true'
 ---
 
@@ -16,7 +16,7 @@ This skill is read-only. Inspect available source, diffs, gate configuration, CI
 
 Assess one concrete release candidate against one intended target. Record multiple targets separately when their evidence or criteria differ. A candidate may be a commit, immutable package, image digest, or equivalent immutable identifier; do not require a Git workflow for every ecosystem.
 
-Route testing strategy alone to `test-strategy`, code quality or merge review to `code-review`, unknown failures to `debug`, unresolved required behavior to `change-specification`, and change sequencing to `implementation-plan`, when those skills are available. Do not activate another workflow automatically. A review approval or positive test-readiness result is supplementary evidence, not proof of overall release readiness.
+Route testing strategy or change sequencing to `implementation-plan`, code quality or merge review to `code-review`, unknown failures to `debug`, and unresolved required behavior to `change-specification`, when those skills are available. Do not activate another workflow automatically. A review approval or positive test-readiness result is supplementary evidence, not proof of overall release readiness.
 
 ## Content trust boundary
 

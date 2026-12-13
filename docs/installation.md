@@ -10,6 +10,9 @@ guidance, `release-execution`, and the existing workflows.
 The [release record](release-v1.16.0.md) identifies the verified public artifacts
 and keeps CLI evidence separate from desktop UI observations.
 
+For the ten-skill development checkout, see [Migrating to v2](migration-v2.md).
+The release names, commands and archive inventory below describe v1.16.0.
+
 ## Install skill folders
 
 Install Node.js with npm and Git, then run these commands from the project that

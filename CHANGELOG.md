@@ -6,6 +6,20 @@ output fields, and trust contracts are unchanged in 1.8.1 and 1.8.2.
 
 ## Unreleased
 
+## [2.0.0] - 2026-12-13
+
+- **Breaking change**. Use `implementation-plan` for testing alone or
+  together with implementation sequencing. Retire the separate `test-strategy`
+  entry point and update the testing starter prompt. Preserve independent
+  readiness results and all required verification.
+- Move `release-execution` out of the public plugin into explicit maintainer
+  installation. See [migration and rollback](https://github.com/BlizzardBlast/frey-skills/blob/v2.0.0/docs/migration-v2.md). Validate
+  all eleven authored skills and distribute the ten public ones.
+- Simplify catalogue checks, optional evaluation guidance and test imports.
+  Exercise standalone discovery and upgrades from the published version.
+- Preserve the three-pass review and remediation limit across handoffs.
+  Add capability-aware tool selection, exact evidence requirements and
+  conditional frontend review guidance.
 - Pin installation and archive checks to verified v1.16.0 and use v1.15.0
   as the Codex upgrade and rollback baseline.
 

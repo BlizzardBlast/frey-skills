@@ -3,7 +3,6 @@
 
 from __future__ import annotations
 
-import importlib.util
 import json
 import os
 import shutil
@@ -11,11 +10,11 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from contextlib import contextmanager
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any
 from unittest import mock
 
+from scripts import build_plugin, validate_plugin_bundle
 from scripts.repository_layout import discover_skill_names, is_runtime_artifact
 
 
@@ -25,30 +24,38 @@ VALIDATE_SCRIPT = REPOSITORY_ROOT / "scripts" / "validate_plugin_bundle.py"
 EXPECTED_SKILLS = discover_skill_names(REPOSITORY_ROOT)
 
 
-def load_module(path: Path, name: str) -> Any:
-    spec = importlib.util.spec_from_file_location(name, path)
-    if spec is None or spec.loader is None:
-        raise RuntimeError(f"Unable to import {path}")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
 def relative_files(root: Path) -> list[Path]:
     return sorted(path.relative_to(root) for path in root.rglob("*") if path.is_file() and not is_runtime_artifact(path.relative_to(root)))
 
 
-@contextmanager
-def module_attr(module: Any, name: str, value: Any) -> Iterator[None]:
-    previous = getattr(module, name)
-    setattr(module, name, value)
-    try:
-        yield
-    finally:
-        setattr(module, name, previous)
-
-
 class PluginBundleTests(unittest.TestCase):
+    def test_v2_public_catalogue_and_starter_prompts(self) -> None:
+        expected = {
+            "architecture-decision", "change-specification", "code-review", "debug",
+            "implementation-execution", "implementation-plan", "iterative-self-review",
+            "release-readiness", "repository-orientation", "threat-modeling",
+        }
+        self.assertEqual(set(EXPECTED_SKILLS), expected)
+        for prompt in ("$test-strategy", "$frey-skills:release-execution", "$bogus",
+                       "$debug:test-strategy", "$frey-skills:debug:release-execution"):
+            with self.subTest(prompt=prompt):
+                errors = []
+                manifest = {"interface": {"defaultPrompt": [f"Use $debug and {prompt}."]}}
+                validate_plugin_bundle.validate_public_prompts(manifest, EXPECTED_SKILLS, errors)
+                self.assertTrue(any("unavailable skill" in error for error in errors))
+
+    def test_qualified_and_unqualified_public_prompts_resolve(self) -> None:
+        errors = []
+        manifest = {"interface": {"defaultPrompt": ["Use $debug.", "Use $frey-skills:implementation-plan."]}}
+        validate_plugin_bundle.validate_public_prompts(manifest, EXPECTED_SKILLS, errors)
+        self.assertEqual(errors, [])
+
+    def test_starter_prompt_needs_a_public_skill_reference(self) -> None:
+        errors = []
+        manifest = {"interface": {"defaultPrompt": ["Design coverage."]}}
+        validate_plugin_bundle.validate_public_prompts(manifest, EXPECTED_SKILLS, errors)
+        self.assertIn("starter prompt must reference a public skill", errors)
+
     def test_canonical_manifest_respects_client_starter_prompt_limit(self) -> None:
         manifest_path = REPOSITORY_ROOT / "plugin-template" / ".codex-plugin" / "plugin.json"
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -67,7 +74,7 @@ class PluginBundleTests(unittest.TestCase):
             with self.subTest(version=version):
                 manifest["version"] = version
                 errors: list[str] = []
-                self.validate_plugin_bundle.validate_manifest(manifest, errors)
+                validate_plugin_bundle.validate_manifest(manifest, errors)
                 if version in valid_versions:
                     self.assertEqual(errors, [])
                 else:
@@ -83,24 +90,22 @@ class PluginBundleTests(unittest.TestCase):
                 with self.subTest(version=version):
                     manifest["version"] = version
                     errors: list[str] = []
-                    self.validate_plugin_bundle.validate_manifest(manifest, errors)
+                    validate_plugin_bundle.validate_manifest(manifest, errors)
                     self.assertTrue(any("strict semantic versioning" in error for error in errors), errors)
 
     def setUp(self) -> None:
         self.temp_dir = tempfile.TemporaryDirectory()
         self.temp_root = Path(self.temp_dir.name).resolve()
         self.output = self.temp_root / "frey-skills"
-        self.build_plugin = load_module(BUILD_SCRIPT, "build_plugin")
-        self.validate_plugin_bundle = load_module(VALIDATE_SCRIPT, "validate_plugin_bundle")
 
     def tearDown(self) -> None:
         self.temp_dir.cleanup()
 
     def build(self, *extra_args: str) -> int:
-        return self.build_plugin.main([str(self.output), *extra_args])
+        return build_plugin.main([str(self.output), *extra_args])
 
     def validate(self) -> int:
-        return self.validate_plugin_bundle.main([str(self.output)])
+        return validate_plugin_bundle.main([str(self.output)])
 
     def make_symlink_or_skip(self, target: Path, link: Path, *, target_is_directory: bool = False) -> None:
         try:
@@ -207,7 +212,7 @@ class PluginBundleTests(unittest.TestCase):
         self.assertTrue((self.output / ".codex-plugin" / "plugin.json").is_file())
 
     def test_nonforced_build_preserves_destinations_populated_during_staging(self) -> None:
-        original_write = self.build_plugin.write_bundle
+        original_write = build_plugin.write_bundle
         for initial, created in (("missing", "directory"), ("empty", "directory"), ("missing", "file")):
             with self.subTest(initial=initial, created=created):
                 output = self.temp_root / f"race-{initial}-{created}"
@@ -221,16 +226,16 @@ class PluginBundleTests(unittest.TestCase):
                         output.mkdir(exist_ok=True)
                     sentinel.write_bytes(b"preserve concurrent work\n")
 
-                with mock.patch.object(self.build_plugin, "write_bundle", side_effect=stage_then_write):
-                    with self.assertRaises(self.build_plugin.BuildError):
-                        self.build_plugin.build_bundle(output, force=False)
+                with mock.patch.object(build_plugin, "write_bundle", side_effect=stage_then_write):
+                    with self.assertRaises(build_plugin.BuildError):
+                        build_plugin.build_bundle(output, force=False)
                 self.assertEqual(sentinel.read_bytes(), b"preserve concurrent work\n")
                 if created == "directory":
                     self.assertEqual({path.name for path in output.iterdir()}, {"concurrent.txt"})
                 self.assertEqual(list(self.temp_root.glob(f".{output.name}.tmp-*")), [])
 
     def test_forced_build_restores_previous_bundle_when_publication_fails(self) -> None:
-        self.build_plugin.build_bundle(self.output)
+        build_plugin.build_bundle(self.output)
         before = {path: (self.output / path).read_bytes() for path in relative_files(self.output)}
         original = Path.rename
 
@@ -240,13 +245,13 @@ class PluginBundleTests(unittest.TestCase):
             return original(source, destination)
 
         with mock.patch.object(Path, "rename", fail_staged_publication):
-            with self.assertRaisesRegex(self.build_plugin.BuildError, "could not publish"):
-                self.build_plugin.build_bundle(self.output, force=True)
+            with self.assertRaisesRegex(build_plugin.BuildError, "could not publish"):
+                build_plugin.build_bundle(self.output, force=True)
         self.assertEqual({path: (self.output / path).read_bytes() for path in relative_files(self.output)}, before)
 
     def test_reserved_recovery_directory_is_reported_as_a_build_error(self) -> None:
         output = self.temp_root / ".frey-publish"
-        self.assertEqual(self.build_plugin.main([str(output)]), 1)
+        self.assertEqual(build_plugin.main([str(output)]), 1)
         self.assertFalse(output.exists())
 
     def test_nonforced_build_accepts_empty_output_and_lexical_parent_segments(self) -> None:
@@ -254,17 +259,17 @@ class PluginBundleTests(unittest.TestCase):
         sibling = self.temp_root / "sibling"
         sibling.mkdir()
         requested = sibling / ".." / self.output.name
-        self.assertEqual(self.build_plugin.main([str(requested)]), 0)
+        self.assertEqual(build_plugin.main([str(requested)]), 0)
         self.assertEqual(self.validate(), 0)
-        self.build_plugin.build_bundle(requested, force=True)
+        build_plugin.build_bundle(requested, force=True)
         self.assertEqual(self.validate(), 0)
 
     def test_validator_accepts_safe_parent_segments_through_api_and_cli(self) -> None:
-        self.build_plugin.build_bundle(self.output)
+        build_plugin.build_bundle(self.output)
         sibling = self.temp_root / "existing"
         sibling.mkdir()
         requested = sibling / ".." / self.output.name
-        self.assertEqual(self.validate_plugin_bundle.validate_bundle(requested), [])
+        self.assertEqual(validate_plugin_bundle.validate_bundle(requested), [])
         for argument in (requested, requested.relative_to(self.temp_root)):
             with self.subTest(argument=argument):
                 result = subprocess.run(
@@ -291,7 +296,7 @@ class PluginBundleTests(unittest.TestCase):
             for entrypoint in ("cli", "relative-cli", "api"):
                 with self.subTest(case=case, entrypoint=entrypoint):
                     if entrypoint == "cli":
-                        self.assertEqual(self.build_plugin.main([str(requested), "--force"]), 1)
+                        self.assertEqual(build_plugin.main([str(requested), "--force"]), 1)
                     elif entrypoint == "relative-cli":
                         result = subprocess.run(
                             [sys.executable, str(BUILD_SCRIPT), str(Path("link") / ".." / "bundle"), "--force"],
@@ -300,8 +305,8 @@ class PluginBundleTests(unittest.TestCase):
                         self.assertEqual(result.returncode, 1, result.stderr)
                         self.assertIn("symlink or junction", result.stderr)
                     else:
-                        with self.assertRaisesRegex(self.build_plugin.BuildError, "symlink or junction"):
-                            self.build_plugin.build_bundle(requested, force=True)
+                        with self.assertRaisesRegex(build_plugin.BuildError, "symlink or junction"):
+                            build_plugin.build_bundle(requested, force=True)
                     self.assertEqual({path: path.read_bytes() for path in before}, before)
                     for destination in destinations:
                         self.assertEqual({path.name for path in destination.iterdir()}, {"keep.txt"})
@@ -323,9 +328,9 @@ class PluginBundleTests(unittest.TestCase):
             self.make_symlink_or_skip(target, link, target_is_directory=True)
         for destination in (link, link / "child", link / ".." / "bundle"):
             with self.subTest(destination=destination):
-                self.assertEqual(self.build_plugin.main([str(destination), "--force"]), 1)
-                with self.assertRaisesRegex(self.build_plugin.BuildError, "symlink or junction"):
-                    self.build_plugin.build_bundle(destination, force=True)
+                self.assertEqual(build_plugin.main([str(destination), "--force"]), 1)
+                with self.assertRaisesRegex(build_plugin.BuildError, "symlink or junction"):
+                    build_plugin.build_bundle(destination, force=True)
                 self.assertEqual(sentinel.read_bytes(), b"preserve linked target\n")
                 self.assertEqual({path.name for path in target.iterdir()}, {"child"})
                 self.assertEqual({path.name for path in child.iterdir()}, {"keep.txt"})
@@ -345,19 +350,19 @@ class PluginBundleTests(unittest.TestCase):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(b"local runtime cache")
         output = fake_root / "dist" / "frey-skills"
-        with module_attr(self.build_plugin, "REPOSITORY_ROOT", fake_root), module_attr(
-            self.build_plugin, "PLUGIN_TEMPLATE", fake_root / "plugin-template"
+        with mock.patch.object(build_plugin, "REPOSITORY_ROOT", fake_root), mock.patch.object(
+            build_plugin, "PLUGIN_TEMPLATE", fake_root / "plugin-template"
         ):
-            self.assertEqual(self.build_plugin.main([str(output)]), 0)
+            self.assertEqual(build_plugin.main([str(output)]), 0)
         generated = output / "skills" / "code-review"
         self.assertFalse((generated / "scripts" / "__pycache__").exists())
         self.assertFalse((generated / ".pytest_cache").exists())
         self.assertFalse((generated / "scripts" / "helper.pyc").exists())
         errors: list[str] = []
-        self.validate_plugin_bundle.compare_trees(skill, generated, "code-review", errors)
+        validate_plugin_bundle.compare_trees(skill, generated, "code-review", errors)
         self.assertEqual(errors, [])
         (generated / "scripts" / "helper.pyc").write_bytes(b"unexpected cache")
-        self.validate_plugin_bundle.compare_trees(skill, generated, "code-review", errors)
+        validate_plugin_bundle.compare_trees(skill, generated, "code-review", errors)
         self.assertTrue(any("extra files" in error for error in errors))
 
     def test_build_discovers_new_canonical_skill_without_hardcoded_list(self) -> None:
@@ -367,10 +372,10 @@ class PluginBundleTests(unittest.TestCase):
         (extra_skill / "SKILL.md").write_text("extra skill\n", encoding="utf-8")
         output = fake_root / "dist" / "frey-skills"
 
-        with module_attr(self.build_plugin, "REPOSITORY_ROOT", fake_root), module_attr(
-            self.build_plugin, "PLUGIN_TEMPLATE", fake_root / "plugin-template"
+        with mock.patch.object(build_plugin, "REPOSITORY_ROOT", fake_root), mock.patch.object(
+            build_plugin, "PLUGIN_TEMPLATE", fake_root / "plugin-template"
         ):
-            self.assertEqual(self.build_plugin.main([str(output), "--force"]), 0)
+            self.assertEqual(build_plugin.main([str(output), "--force"]), 0)
 
         self.assertTrue((output / "skills" / "extra-skill" / "SKILL.md").is_file())
 
@@ -395,7 +400,7 @@ class PluginBundleTests(unittest.TestCase):
         symlink_root = self.temp_root / "bundle-link"
         self.make_symlink_or_skip(self.output, symlink_root, target_is_directory=True)
 
-        self.assertEqual(self.validate_plugin_bundle.main([str(symlink_root)]), 1)
+        self.assertEqual(validate_plugin_bundle.main([str(symlink_root)]), 1)
 
     def assert_bundle_links_are_rejected_before_reads(self, *, junction: bool = False) -> None:
         self.assertEqual(self.build(), 0)
@@ -426,7 +431,7 @@ class PluginBundleTests(unittest.TestCase):
                     with mock.patch.object(Path, "read_text", side_effect=AssertionError("linked bundle files must not be read")), mock.patch.object(
                         Path, "read_bytes", side_effect=AssertionError("linked bundle files must not be compared")
                     ):
-                        errors = self.validate_plugin_bundle.validate_bundle(candidate)
+                        errors = validate_plugin_bundle.validate_bundle(candidate)
                     self.assertTrue(any("symlink" in error for error in errors), errors)
                 finally:
                     if junction:
@@ -485,10 +490,10 @@ class PluginBundleTests(unittest.TestCase):
         fake_root = self.create_fake_repository()
         fake_code_review = fake_root / "code-review"
 
-        with module_attr(self.build_plugin, "REPOSITORY_ROOT", fake_root), module_attr(
-            self.build_plugin, "PLUGIN_TEMPLATE", fake_root / "plugin-template"
+        with mock.patch.object(build_plugin, "REPOSITORY_ROOT", fake_root), mock.patch.object(
+            build_plugin, "PLUGIN_TEMPLATE", fake_root / "plugin-template"
         ):
-            self.assertEqual(self.build_plugin.main([str(fake_code_review), "--force"]), 1)
+            self.assertEqual(build_plugin.main([str(fake_code_review), "--force"]), 1)
 
         self.assertTrue((fake_code_review / "SKILL.md").is_file())
         self.assertEqual((fake_code_review / "SKILL.md").read_text(encoding="utf-8"), "code review skill\n")
@@ -500,13 +505,13 @@ class PluginBundleTests(unittest.TestCase):
         sentinel.write_bytes(b"preserve sibling\n")
         original = {path: (fake_root / path).read_bytes() for path in relative_files(fake_root)}
 
-        with module_attr(self.build_plugin, "REPOSITORY_ROOT", fake_root), module_attr(
-            self.build_plugin, "PLUGIN_TEMPLATE", fake_root / "plugin-template"
+        with mock.patch.object(build_plugin, "REPOSITORY_ROOT", fake_root), mock.patch.object(
+            build_plugin, "PLUGIN_TEMPLATE", fake_root / "plugin-template"
         ):
             for force in (False, True):
-                with self.subTest(force=force), self.assertRaisesRegex(self.build_plugin.BuildError, "must not contain"):
-                    self.build_plugin.build_bundle(output, force=force)
-            self.assertEqual(self.build_plugin.main([str(output), "--force"]), 1)
+                with self.subTest(force=force), self.assertRaisesRegex(build_plugin.BuildError, "must not contain"):
+                    build_plugin.build_bundle(output, force=force)
+            self.assertEqual(build_plugin.main([str(output), "--force"]), 1)
 
         self.assertEqual(sentinel.read_bytes(), b"preserve sibling\n")
         self.assertEqual({path: (fake_root / path).read_bytes() for path in relative_files(fake_root)}, original)
@@ -515,18 +520,18 @@ class PluginBundleTests(unittest.TestCase):
     def test_build_rejects_force_output_inside_source_root_unless_it_is_dist(self) -> None:
         fake_root = self.create_fake_repository()
 
-        with module_attr(self.build_plugin, "REPOSITORY_ROOT", fake_root), module_attr(
-            self.build_plugin, "PLUGIN_TEMPLATE", fake_root / "plugin-template"
+        with mock.patch.object(build_plugin, "REPOSITORY_ROOT", fake_root), mock.patch.object(
+            build_plugin, "PLUGIN_TEMPLATE", fake_root / "plugin-template"
         ):
             unsafe_inside_source = fake_root / "scratch-output"
-            self.assertEqual(self.build_plugin.main([str(unsafe_inside_source), "--force"]), 1)
+            self.assertEqual(build_plugin.main([str(unsafe_inside_source), "--force"]), 1)
 
             default_dist_output = fake_root / "dist" / "frey-skills"
-            self.assertEqual(self.build_plugin.main([str(default_dist_output), "--force"]), 0)
+            self.assertEqual(build_plugin.main([str(default_dist_output), "--force"]), 0)
             self.assertTrue((default_dist_output / ".codex-plugin" / "plugin.json").is_file())
 
             outside_source = self.temp_root / "outside-source-output"
-            self.assertEqual(self.build_plugin.main([str(outside_source), "--force"]), 0)
+            self.assertEqual(build_plugin.main([str(outside_source), "--force"]), 0)
         self.assertTrue((outside_source / ".codex-plugin" / "plugin.json").is_file())
 
 

@@ -127,9 +127,28 @@ def validate_bundle(bundle: Path) -> list[str]:
     manifest = load_manifest(bundle, errors)
     if manifest is not None:
         validate_manifest(manifest, errors)
+        validate_public_prompts(manifest, discover_skill_names(REPOSITORY_ROOT), errors)
     validate_skill_layout(bundle, errors)
     validate_skill_parity(bundle, errors)
     return errors
+
+
+def validate_public_prompts(manifest: dict[str, Any], names: tuple[str, ...], errors: list[str]) -> None:
+    """Check the development bundle against its source. Historical ZIPs use their own manifest."""
+    interface = manifest.get("interface")
+    prompts = interface.get("defaultPrompt") if isinstance(interface, dict) else None
+    if not isinstance(prompts, list):
+        return  # Structural diagnostics belong to validate_manifest.
+    if len(prompts) > 3:
+        errors.append("plugin.json exceeds the three starter prompt limit")
+    for prompt in prompts:
+        if isinstance(prompt, str):
+            references = re.findall(r"\$([\w-]+(?::[\w-]+)*)", prompt)
+            if not references:
+                errors.append("starter prompt must reference a public skill")
+            for reference in references:
+                if reference.removeprefix("frey-skills:") not in names:
+                    errors.append(f"starter prompt references unavailable skill: {reference}")
 
 
 def validate_root_layout(bundle: Path, errors: list[str]) -> None:
