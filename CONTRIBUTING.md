@@ -290,14 +290,16 @@ python scripts/smoke_install.py --cli dist/smoke-tools/node_modules/skills/bin/c
 
 Use Node.js 24 and Python 3.11+ for this command. The runner verifies the CLI
 version, stages the checkout's canonical skills without local runtime caches,
-and separately installs the documented `v1.16.0` GitHub source pin. That tag must
+and separately installs the documented `v2.0.0` GitHub source pin. That tag must
 still resolve to its recorded commit. Each source is checked with default and
 explicit `--copy` installation for individual skills and the complete public
 set in separate empty projects. The checkout also exercises recursive discovery
 and explicit installation of the maintainer release executor. With both sources,
-the checker reinstalls the checkout over the verified pin in disposable project
-and global scopes. It verifies the new files, retained legacy folders, a local
-edit in a retired skill, and unrelated skills in both scopes.
+the checker tests two reinstalls in separate disposable project and global
+scopes, first v1.16.0 to v2.0.0, then v2.0.0 to the checkout. It verifies
+new files, retained legacy folders, a local edit in a retired skill and
+unrelated skills in both scopes. `scripts/smoke_install.py` owns both release
+pins and checks each tag against its recorded commit before use.
 
 `--list` must report exactly the expected skill names
 without duplicates and leave the project empty. CLI 1.7.2 rejects `--list --json`,
@@ -377,21 +379,22 @@ python scripts/smoke_codex.py --cli ./dist/codex-smoke-cli/node_modules/@openai/
 ```
 
 The checker verifies the npm package and native executable version, then directly
-supervises that executable. It downloads v1.15.0 and v1.16.0, checks each tag/commit,
+supervises that executable. It downloads v1.16.0 and v2.0.0, checks each tag/commit,
 checksum, and canonical archive bytes through the release checker, and installs
 those verified plugins into a disposable marketplace. It checks initial
 installation, upgrade, and rollback with a fresh app-server for each phase.
 Plugin ownership, enabled state, exact unique skill names, version-specific
 cache paths, and all installed bytes must match. The current release must retain
 its three starter prompts, and the previous release's prompts must also survive
-installation and rollback. Both releases contain twelve skills, so the checker
-uses version-specific cache paths and exact supporting-file bytes to distinguish
-the upgrade and rollback. Update both release pins and the compatibility record
-when intentionally changing the tested release pair.
+installation and rollback. The enabled plugin inventory must change from
+twelve skills to ten and back to twelve. Update both release pins and the
+compatibility record when intentionally changing the tested release pair.
 
 The default also builds and validates the current checkout bundle, then runs the
-same install/upgrade/rollback assertions starting from v1.16.0. It also checks
-a fresh installation of the checkout without a previous plugin cache.
+same install/upgrade/rollback assertions starting from the latest pinned
+release. If the checkout shares that version, the checker starts from the
+previous release to avoid reusing a versioned cache. It also checks a fresh
+installation of the checkout without a previous plugin cache.
 Published and candidate transitions have separate projects, homes, and caches,
 including when a candidate retains a published version number. Use repeatable
 `--source published` or `--source checkout` to select a transition; the checkout

@@ -105,9 +105,10 @@ in `scripts/smoke_install.py`, not an unpublished checkout or an arbitrary new
 tag; update that pin and installation documentation together after an authorized
 release. The separate [Codex client smoke check](CONTRIBUTING.md#codex-client-compatibility-smoke-check)
 checks CLI discovery, upgrade, and rollback against its pinned release pair and
-a freshly built checkout candidate in separate disposable projects. The
-candidate transition uses the pinned previous release as its baseline, avoiding
-reuse of an installed candidate cache when development retains a version number.
+a freshly built checkout candidate in separate disposable projects. Update
+both release pins in `scripts/smoke_install.py`. The candidate transition
+starts from the latest release unless it shares the candidate's version.
+In that case it starts from the previous release to avoid cache reuse.
 Desktop discovery and rollback remain a separate optional
 [manual compatibility check](docs/installation.md#manual-plugin-compatibility-check).
 

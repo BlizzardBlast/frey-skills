@@ -24,12 +24,12 @@ from pathlib import Path
 try:
     from scripts.build_plugin import BuildError, iter_files, reject_symlinks
     from scripts.repository_layout import discover_skill_names, validate_source_path
-    from scripts.smoke_install import REPOSITORY_URL, SOURCE_COMMIT, SOURCE_TAG, isolated_environment, run
+    from scripts.smoke_install import REPOSITORY_URL, SOURCE_COMMIT, SOURCE_TAG, clone_source, isolated_environment
     from scripts.validate_plugin_bundle import validate_manifest
 except ModuleNotFoundError:
     from build_plugin import BuildError, iter_files, reject_symlinks
     from repository_layout import discover_skill_names, validate_source_path
-    from smoke_install import REPOSITORY_URL, SOURCE_COMMIT, SOURCE_TAG, isolated_environment, run
+    from smoke_install import REPOSITORY_URL, SOURCE_COMMIT, SOURCE_TAG, clone_source, isolated_environment
     from validate_plugin_bundle import validate_manifest
 
 
@@ -157,18 +157,6 @@ def expected_files(source: Path, *, tag: str | None = None) -> dict[str, bytes]:
     return expected
 
 
-def clone_source(workspace: Path, environment: dict[str, str], *, tag: str | None = None, commit: str | None = None) -> Path:
-    source = workspace / "source"
-    # text=auto otherwise uses native CRLF on Windows even with autocrlf=false.
-    run([
-        "git", "-c", "core.autocrlf=false", "-c", "core.eol=lf", "clone", "--depth", "1", "--branch", tag or SOURCE_TAG,
-        REPOSITORY_URL, str(source),
-    ], workspace, environment)
-    if run(["git", "rev-parse", "HEAD"], source, environment) != (commit or SOURCE_COMMIT):
-        raise ReleaseSmokeError("release tag no longer matches its pinned commit")
-    return source
-
-
 def verify_archive(archive: Path, checksums: Path, source: Path, destination: Path, *, tag: str | None = None) -> str:
     """Validate all entries before writing only expected regular files."""
     if archive.stat().st_size > MAX_ARCHIVE_BYTES or checksums.stat().st_size > MAX_CHECKSUM_BYTES:
@@ -226,7 +214,8 @@ def main(argv: list[str] | None = None) -> int:
             home_dir = workspace / "home"
             home_dir.mkdir()
             environment = isolated_environment(home_dir)
-            source = clone_source(workspace, environment)
+            source = workspace / "source"
+            clone_source(source, environment, tag=SOURCE_TAG, commit=SOURCE_COMMIT)
             archive, checksums = workspace / ARCHIVE_NAME, workspace / "SHA256SUMS"
             download(f"{RELEASE_URL}/SHA256SUMS", checksums, MAX_CHECKSUM_BYTES)
             download(f"{RELEASE_URL}/{ARCHIVE_NAME}", archive, MAX_ARCHIVE_BYTES)

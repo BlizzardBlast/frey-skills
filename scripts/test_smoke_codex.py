@@ -83,14 +83,14 @@ class ClientSmokeTests(unittest.TestCase):
             added.write_bytes(b"---\nname: candidate-only\n---\n")
 
         def inspect_transition(cli: list[str], workspace: Path, environment: dict, previous: Path | None, current: Path) -> None:
-            self.assertEqual(previous, {"published": previous_release, "checkout": self.extracted,
+            self.assertEqual(previous, {"published": previous_release, "checkout": previous_release,
                                         "fresh-checkout": None}[workspace.name])
             transitions.append((workspace.name, set(smoke.discover_skill_names(current / "skills"))))
             homes.append(environment["CODEX_HOME"])
 
         with mock.patch.object(smoke, "native_cli", return_value=["inert"]), mock.patch.object(
             smoke, "run", return_value=f"codex-cli {smoke.CLI_VERSION}"
-        ), mock.patch.object(smoke, "release_plugin", side_effect=release), mock.patch.object(
+        ), mock.patch.object(smoke, "release_plugin", side_effect=release) as download, mock.patch.object(
             smoke, "build_bundle", side_effect=build_candidate
         ) as builder, mock.patch.object(smoke, "validate_bundle", return_value=[]) as validator, mock.patch.object(
             smoke, "smoke_client", side_effect=inspect_transition
@@ -100,8 +100,33 @@ class ClientSmokeTests(unittest.TestCase):
                                        ("checkout", {"debug", "code-review", "candidate-only"}),
                                        ("fresh-checkout", {"debug", "code-review", "candidate-only"})])
         self.assertEqual(len(set(homes)), 3, "Each transition must have a fresh cache even when versions match")
+        self.assertCountEqual([call.args[2:] for call in download.call_args_list], [
+            (smoke.smoke_release.SOURCE_TAG, smoke.smoke_release.SOURCE_COMMIT),
+            (smoke.PREVIOUS_TAG, smoke.PREVIOUS_COMMIT),
+        ])
         builder.assert_called_once()
         validator.assert_called_once_with(builder.call_args.args[0])
+
+    def test_new_checkout_version_uses_latest_published_baseline(self) -> None:
+        entry = self.root / "cli.js"
+        entry.touch()
+
+        def build_candidate(output: Path) -> None:
+            shutil.copytree(self.extracted, output)
+            path = output / ".codex-plugin" / "plugin.json"
+            path.write_text(json.dumps({**self.manifest, "version": "99.0.0"}), encoding="utf-8")
+
+        with mock.patch.object(smoke, "native_cli", return_value=["inert"]), mock.patch.object(
+            smoke, "run", return_value=f"codex-cli {smoke.CLI_VERSION}"
+        ), mock.patch.object(smoke, "release_plugin", return_value=(self.extracted, "inert")) as release, mock.patch.object(
+            smoke, "build_bundle", side_effect=build_candidate
+        ), mock.patch.object(smoke, "validate_bundle", return_value=[]), mock.patch.object(
+            smoke, "smoke_client"
+        ) as client, redirect_stdout(io.StringIO()):
+            self.assertEqual(smoke.main(["--cli", str(entry), "--source", "checkout"]), 0)
+        self.assertEqual(release.call_count, 1)
+        self.assertEqual(release.call_args.args[2:], (smoke.smoke_release.SOURCE_TAG, smoke.smoke_release.SOURCE_COMMIT))
+        self.assertEqual([call.args[3] for call in client.call_args_list], [self.extracted, None])
 
     def test_invalid_candidate_stops_before_client_installation(self) -> None:
         entry = self.root / "cli.js"
@@ -115,7 +140,7 @@ class ClientSmokeTests(unittest.TestCase):
         ) as client, redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
             self.assertEqual(smoke.main(["--cli", str(entry), "--source", "checkout"]), 1)
         client.assert_not_called()
-        self.assertEqual(release.call_count, 1, "Candidate checks need only the pinned baseline")
+        release.assert_not_called()
 
     def test_wrong_version_disabled_uninstalled_and_missing_owner_fail(self) -> None:
         for key, value in (("localVersion", "1.8.1"), ("enabled", False), ("installed", False), ("id", None)):

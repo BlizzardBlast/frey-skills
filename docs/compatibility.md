@@ -1,25 +1,38 @@
 # Recorded plugin compatibility
 
+## v2.0.0 verification
+
+The [release record](release-v2.0.0.md) identifies the verified archive and
+tagged sources. The installation and archive checks pin v2.0.0. The previous
+release for upgrade and rollback is v1.16.0. See the [migration guide](migration-v2.md)
+for the two retired public entry points and cleanup precautions.
+
+Local Windows results on 2026-12-13 used Python 3.12.14 and Node.js 24.23.0.
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Published ZIP | PASS | The checksum and all 147 files matched the release record and tagged source. |
+| Skills CLI 1.7.2 | PASS | The pinned source and checkout listed ten public skills. Individual planning and review installs and wildcard installs matched source bytes in default and copy modes. The checkout also passed recursive discovery of eleven skills and explicit maintainer installation. |
+| Standalone reinstalls | PASS | In project and global scopes, v1.16.0 to v2.0.0 retained both retired folders, including a local edit. Reinstalling the checkout over v2.0.0 also passed. Unrelated skills and the other scope were preserved. |
+| Codex CLI 0.150.1 | PASS | Both published and checkout transitions went from twelve enabled skills on v1.16.0 to ten on v2.0.0 and back to twelve on rollback. Ownership, starter prompts and cached bytes matched. A separate fresh checkout install passed. |
+| Desktop UI | NOT_TESTED | No desktop session was exercised. CLI checks do not establish desktop behavior or certify model activation. |
+
 ## v2 candidate
 
-The checkout targets ten public skills with planning and testing in one skill.
-Check the [migration procedure](migration-v2.md) against v1.16.0, including
-standalone selection, default and recursive discovery, maintainer opt-in,
-plugin ownership, three prompts, exact bytes and rollback to twelve skills.
-The following results are local Windows observations from 2026-12-13 for the
-unpublished working tree based on `382edb8`. They do not certify a release.
+These earlier Windows observations from 2026-12-13 cover the unpublished
+working tree based on `382edb8`.
 
 | Check | Observed result |
 | --- | --- |
 | Skills CLI 1.7.2, Node.js 24 | Default checkout listing and wildcard install found ten public skills. Individual planning and review installs and explicit maintainer installation matched source bytes in default and copy modes. Recursive discovery found eleven. |
 | Standalone project and global reinstalls | Installing the checkout over v1.16.0 left both retired public folders in place, including a local edit. Unrelated skills and the other scope were preserved. |
 | Codex CLI 0.150.1 | Fresh v2 install, v1.16.0 to v2 upgrade and rollback passed. The enabled plugin set changed from twelve to ten and back to twelve. Metadata, starter prompts, ownership and cached bytes matched each source. |
-| Other clients and platforms | Linux, macOS and desktop UI behavior remain unverified for this candidate. CLI and static checks cannot measure adoption or model routing reliability. |
+| Other clients and platforms | This local check did not cover Linux, macOS or desktop UI behavior. CLI and static checks cannot measure adoption or model routing reliability. |
 
 ## Historical coverage
 
-See the [v1.16.0 verification](#v1160-verification) for the current published
-release. Desktop observations for earlier versions have their own records below.
+See [v1.16.0 verification](#v1160-verification) for the previous release.
+Desktop observations for earlier versions have their own records below.
 
 Historical v1.8.1/v1.8.2 checks were recorded on 2026-10-17 with Windows 11
 build 26300 and Codex CLI 0.150.1.
@@ -43,6 +56,7 @@ and restart persistence remain **NOT_TESTED**.
 | [v1.14.0](https://github.com/BlizzardBlast/frey-skills/releases/tag/v1.14.0) | `45ac0b73ed2fe05f849e919beec78225d84e3266` | `5c614d04428b6a03dd7f608b0d5db935dedebcbf6a8177ae03faedf6c1acb6aa` |
 | [v1.15.0](https://github.com/BlizzardBlast/frey-skills/releases/tag/v1.15.0) | `3d0bcb4264b17ae91be755c46c04ef7ba65536bd` | `6af0bc5dc26ccb11e1bda4be3a64373e232087cffdc19bafb7e869e596f4cf63` |
 | [v1.16.0](https://github.com/BlizzardBlast/frey-skills/releases/tag/v1.16.0) | `d749f4e7527cd562f70d5b61500e83aa5cd08691` | `76a85a132107665d6c968591efdad22b53eca041ff9d0d14d9f63cbc6468c213` |
+| [v2.0.0](https://github.com/BlizzardBlast/frey-skills/releases/tag/v2.0.0) | `8ddede9e925fb726b644183ec1d89d2ad8bde241` | `7f26c58400c4459b8c955fca9a9b7582f5b39dc10a3a52b0942899b54cf0ede7` |
 
 Each ZIP matches its published `SHA256SUMS` and the tagged manifest, license,
 skill set, and supporting-file bytes. The client checks use the downloaded
@@ -104,7 +118,7 @@ the client surface you use.
 ## Automated CLI compatibility
 
 The initial `scripts/smoke_codex.py` checks used the v1.8.1/v1.8.2 pair below
-and pinned Codex CLI 0.150.1. Current pins are recorded in the v1.16.0 section.
+and pinned Codex CLI 0.150.1. See [v2.0.0 verification](#v200-verification) for current pins.
 Those checks verified each archive before installation and compared installed
 bytes, enabled skill ownership, unique names, versioned cache paths, and v1.8.2
 starter prompts. Every phase used a fresh metadata-only app-server in the same
@@ -353,9 +367,9 @@ Local Windows checks on 2026-12-04 used Python 3.12.14 and Node.js 24.23.0.
 | Codex CLI 0.150.1 | PASS | The published archive and checkout candidate each passed v1.15.0 installation, v1.16.0 upgrade, and v1.15.0 rollback with twelve enabled skills and cache byte parity. |
 | v1.16.0 desktop UI | NOT_TESTED | No desktop session was exercised for this release. |
 
-The shared source and archive pin is v1.16.0 at
+At that check, the shared source and archive pin was v1.16.0 at
 `d749f4e7527cd562f70d5b61500e83aa5cd08691`. The Codex upgrade and rollback
-baseline is v1.15.0 at `3d0bcb4264b17ae91be755c46c04ef7ba65536bd`.
+baseline was v1.15.0 at `3d0bcb4264b17ae91be755c46c04ef7ba65536bd`.
 
 ## v1.15.0 verification
 

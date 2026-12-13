@@ -25,8 +25,10 @@ except ModuleNotFoundError:
 
 ROOT = Path(__file__).resolve().parents[1]
 CLI_VERSION = "1.7.2"
-SOURCE_TAG = "v1.16.0"
-SOURCE_COMMIT = "d749f4e7527cd562f70d5b61500e83aa5cd08691"
+SOURCE_TAG = "v2.0.0"
+SOURCE_COMMIT = "8ddede9e925fb726b644183ec1d89d2ad8bde241"
+PREVIOUS_TAG = "v1.16.0"
+PREVIOUS_COMMIT = "d749f4e7527cd562f70d5b61500e83aa5cd08691"
 REPOSITORY_URL = "https://github.com/BlizzardBlast/frey-skills"
 SOURCE_URL = f"{REPOSITORY_URL}/tree/{SOURCE_TAG}"
 MAX_OUTPUT_BYTES = 2 * 1024 * 1024
@@ -94,6 +96,16 @@ def isolated_environment(home_dir: Path) -> dict[str, str]:
         "NO_COLOR": "1",
     })
     return environment
+
+
+def clone_source(source: Path, environment: dict[str, str], *, tag: str, commit: str) -> None:
+    # text=auto otherwise uses native CRLF on Windows even with autocrlf=false.
+    run([
+        "git", "-c", "core.autocrlf=false", "-c", "core.eol=lf", "clone", "--depth", "1", "--branch", tag,
+        REPOSITORY_URL, str(source),
+    ], source.parent, environment)
+    if run(["git", "rev-parse", "HEAD"], source, environment) != commit:
+        raise SmokeError(f"release tag no longer matches its pinned commit: {tag}")
 
 
 def skill_files(root: Path, names: tuple[str, ...]) -> dict[str, bytes]:
@@ -254,9 +266,7 @@ def main(argv: list[str] | None = None) -> int:
                 else:
                     if not shutil.which("git"):
                         raise SmokeError("Git is required for the pinned source check")
-                    run(["git", "clone", "--depth", "1", "--branch", SOURCE_TAG, REPOSITORY_URL, str(source_root)], workspace, environment)
-                    if run(["git", "rev-parse", "HEAD"], source_root, environment) != SOURCE_COMMIT:
-                        raise SmokeError("documented release tag no longer matches its expected commit")
+                    clone_source(source_root, environment, tag=SOURCE_TAG, commit=SOURCE_COMMIT)
                     source = SOURCE_URL
                 names = discover_skill_names(source_root)
                 if not names:
@@ -266,7 +276,11 @@ def main(argv: list[str] | None = None) -> int:
                 if source_kind == "checkout":
                     smoke_maintainer(cli, source_root, workspace / "maintainer")
             if "checkout" in sources and "pinned" in sources:
-                smoke_upgrade(cli, workspace / "pinned-source", workspace / "checkout-source", workspace / "upgrade")
+                previous = workspace / "previous-source"
+                pinned = workspace / "pinned-source"
+                clone_source(previous, environment, tag=PREVIOUS_TAG, commit=PREVIOUS_COMMIT)
+                smoke_upgrade(cli, previous, pinned, workspace / "published-upgrade")
+                smoke_upgrade(cli, pinned, workspace / "checkout-source", workspace / "checkout-upgrade")
         print("Installation smoke checks passed. Behavioral model evals were not run.")
         return 0
     except (OSError, ValueError, BuildError, SourcePathError, subprocess.SubprocessError) as exc:

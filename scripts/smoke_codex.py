@@ -14,6 +14,7 @@ import time
 import zipfile
 import zlib
 from contextlib import contextmanager
+from functools import cache
 from pathlib import Path
 from typing import BinaryIO, Iterator
 
@@ -22,20 +23,18 @@ try:
     from scripts.build_plugin import BuildError, build_bundle, reject_symlinks
     from scripts.validate_plugin_bundle import validate_bundle
     from scripts.repository_layout import discover_skill_names
-    from scripts.smoke_install import isolated_environment, run
+    from scripts.smoke_install import PREVIOUS_COMMIT, PREVIOUS_TAG, clone_source, isolated_environment, run
     from scripts.process_tree import owned_process as server_process
 except ModuleNotFoundError:
     import smoke_release
     from build_plugin import BuildError, build_bundle, reject_symlinks
     from validate_plugin_bundle import validate_bundle
     from repository_layout import discover_skill_names
-    from smoke_install import isolated_environment, run
+    from smoke_install import PREVIOUS_COMMIT, PREVIOUS_TAG, clone_source, isolated_environment, run
     from process_tree import owned_process as server_process
 
 
 CLI_VERSION = "0.150.1"
-PREVIOUS_TAG = "v1.15.0"
-PREVIOUS_COMMIT = "3d0bcb4264b17ae91be755c46c04ef7ba65536bd"
 MARKETPLACE = "frey-smoke"
 MAX_OUTPUT_BYTES = 2 * 1024 * 1024
 
@@ -110,7 +109,8 @@ def client_environment(home_dir: Path) -> dict[str, str]:
 
 def release_plugin(workspace: Path, environment: dict[str, str], tag: str, commit: str) -> tuple[Path, str]:
     workspace.mkdir()
-    source = smoke_release.clone_source(workspace, environment, tag=tag, commit=commit)
+    source = workspace / "source"
+    clone_source(source, environment, tag=tag, commit=commit)
     archive_name = f"frey-skills-{tag.removeprefix('v')}.zip"
     base = f"{smoke_release.REPOSITORY_URL}/releases/download/{tag}"
     archive, checksums = workspace / archive_name, workspace / "SHA256SUMS"
@@ -296,25 +296,29 @@ def main(argv: list[str] | None = None) -> int:
             if run([*cli, "--version"], workspace, environment) != f"codex-cli {CLI_VERSION}":
                 raise CodexSmokeError(f"expected Codex CLI {CLI_VERSION}")
             sources = tuple(dict.fromkeys(args.source or ("published", "checkout")))
-            releases = {}
-            pins = [(smoke_release.SOURCE_TAG, smoke_release.SOURCE_COMMIT)]
-            if "published" in sources:
-                pins.insert(0, (PREVIOUS_TAG, PREVIOUS_COMMIT))
-            for tag, commit in pins:
+
+            @cache
+            def verified_release(tag: str, commit: str) -> Path:
                 extracted, digest = release_plugin(workspace / tag, environment, tag, commit)
-                releases[tag] = extracted
                 print(f"Verified {tag} at {commit}; SHA256: {digest}", flush=True)
+                return extracted
+
+            latest = (smoke_release.SOURCE_TAG, smoke_release.SOURCE_COMMIT)
             for source in sources:
+                baseline = (PREVIOUS_TAG, PREVIOUS_COMMIT)
                 if source == "checkout":
                     current = workspace / "candidate"
                     build_bundle(current)
                     errors = validate_bundle(current)
                     if errors:
                         raise CodexSmokeError("invalid checkout candidate: " + "; ".join(errors))
+                    # Never test an upgrade against the candidate's own versioned cache.
+                    manifest = json.loads((current / ".codex-plugin" / "plugin.json").read_bytes())
+                    if manifest["version"] != smoke_release.SOURCE_TAG.removeprefix("v"):
+                        baseline = latest
                 else:
-                    current = releases[smoke_release.SOURCE_TAG]
-                baseline = smoke_release.SOURCE_TAG if source == "checkout" else PREVIOUS_TAG
-                cases = [(source, releases[baseline])]
+                    current = verified_release(*latest)
+                cases = [(source, verified_release(*baseline))]
                 if source == "checkout":
                     cases.append(("fresh-checkout", None))
                 for label, previous in cases:
