@@ -32,10 +32,10 @@ handoff sequence, see the [worked example](docs/worked-example.md).
 For researched future skill priorities and delivery gates, see the
 [skill development roadmap](docs/roadmap.md).
 
-This checkout targets **v2.0.0** with ten public skills. See the
-[migration guide](docs/migration-v2.md) for saved prompts, standalone upgrades
-and the opt-in maintainer workflow. The installation examples still pin
-[v1.16.0](docs/release-v1.16.0.md), the published twelve-skill release.
+The installation examples pin [v2.0.0](docs/release-v2.0.0.md), which ships
+ten public skills. Use `$implementation-plan` for test strategy requests.
+Before upgrading, see the [migration guide](docs/migration-v2.md) for saved
+prompts, retained standalone copies and the opt-in maintainer workflow.
 CLI checks do not establish desktop compatibility or certify model behavior.
 
 ## Content-trust invariant
@@ -109,7 +109,7 @@ system symptom.
   review, or remediation.
 
 The performance reference first shipped in v1.10.0 and is included in the pinned
-v1.16.0 release.
+v2.0.0 release.
 
 ### change-specification
 
@@ -343,7 +343,7 @@ remain separate.
 `threat-modeling` is optional when a scoped defensive model is the requested
 output, including after a trust-boundary change. It can inform specification,
 architecture, test strategy, and review without executing those workflows or
-certifying security. All three skills are included in pinned v1.16.0.
+certifying security. All three skills are included in pinned v2.0.0.
 
 ```text
 symptom or failing test
@@ -384,7 +384,7 @@ behavioral model eval evidence.
 Install the versioned skill sources with the Skills CLI:
 
 ```bash
-npx skills add https://github.com/BlizzardBlast/frey-skills/tree/v1.16.0
+npx skills add https://github.com/BlizzardBlast/frey-skills/tree/v2.0.0
 ```
 
 Choose the skills, agent, and project or user scope in the installer. To follow

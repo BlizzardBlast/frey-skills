@@ -6,6 +6,10 @@ output fields, and trust contracts are unchanged in 1.8.1 and 1.8.2.
 
 ## Unreleased
 
+- Pin installation and archive checks to verified v2.0.0. Keep v1.16.0 as
+  the upgrade and rollback baseline. Check standalone migration across both
+  releases and avoid reusing the candidate version's cache in Codex checks.
+
 ## [2.0.0] - 2026-12-13
 
 - **Breaking change**. Use `implementation-plan` for testing alone or

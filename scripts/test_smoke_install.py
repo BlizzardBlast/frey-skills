@@ -561,6 +561,35 @@ class InstallationSmokeTests(unittest.TestCase):
             self.assertEqual(smoke_install.main(["--cli", str(cli), "--source", "checkout"]), 0)
         maintainer.assert_called_once()
 
+    def test_default_reinstalls_cover_previous_to_pinned_and_pinned_to_checkout(self) -> None:
+        entry = self.root / "cli.mjs"
+        entry.touch()
+        clones = {}
+
+        def clone(source, environment, *, tag, commit):
+            clones[tag] = (commit, source)
+            shutil.copytree(self.skills, source)
+
+        with mock.patch.object(smoke_install, "ROOT", self.skills), mock.patch.object(
+            smoke_install.shutil, "which", return_value="tool"
+        ), mock.patch.object(smoke_install, "run", return_value=smoke_install.CLI_VERSION), mock.patch.object(
+            smoke_install, "clone_source", side_effect=clone
+        ), mock.patch.object(smoke_install, "smoke_source"), mock.patch.object(
+            smoke_install, "smoke_maintainer"
+        ), mock.patch.object(smoke_install, "smoke_upgrade") as upgrade, redirect_stdout(io.StringIO()):
+            self.assertEqual(smoke_install.main(["--cli", str(entry)]), 0)
+
+        self.assertNotEqual(smoke_install.PREVIOUS_TAG, smoke_install.SOURCE_TAG)
+        self.assertNotEqual(smoke_install.PREVIOUS_COMMIT, smoke_install.SOURCE_COMMIT)
+        self.assertEqual(upgrade.call_count, 2)
+        previous, pinned = upgrade.call_args_list[0].args[1:3]
+        self.assertEqual(clones, {
+            smoke_install.PREVIOUS_TAG: (smoke_install.PREVIOUS_COMMIT, previous),
+            smoke_install.SOURCE_TAG: (smoke_install.SOURCE_COMMIT, pinned),
+        })
+        self.assertEqual(upgrade.call_args_list[1].args[1:3], (pinned, pinned.parent / "checkout-source"))
+        self.assertNotEqual(upgrade.call_args_list[0].args[3], upgrade.call_args_list[1].args[3])
+
     def test_reinstall_checks_both_scopes_and_preserves_modified_retired_skills(self) -> None:
         previous, current = self.root / "v1", self.root / "v2"
         for source, name in ((previous, "keep"), (previous, "retired"), (current, "keep")):

@@ -28,7 +28,7 @@ from pathlib import Path
 from typing import Iterator
 from unittest import mock
 
-from scripts import check, smoke_release
+from scripts import check, smoke_install, smoke_release
 
 
 # Older supported runtimes do not recognize HTTP 308 redirects.
@@ -296,7 +296,7 @@ class ReleaseArchiveTests(unittest.TestCase):
             shutil.copyfile(self.root / name, destination)
 
         with mock.patch.object(smoke_release.shutil, "which", return_value="git"), mock.patch.object(
-            smoke_release, "run", side_effect=run
+            smoke_install, "run", side_effect=run
         ), mock.patch.object(smoke_release, "download", side_effect=download) as downloads, redirect_stdout(io.StringIO()) as output:
             self.assertEqual(smoke_release.main([]), 0)
         self.assertEqual(downloads.call_count, 2)
@@ -322,10 +322,9 @@ class ReleaseArchiveTests(unittest.TestCase):
         workspace = self.root / "clone workspace"
         workspace.mkdir()
         environment.update({"GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "core.eol", "GIT_CONFIG_VALUE_0": "crlf"})
-        with mock.patch.object(smoke_release, "REPOSITORY_URL", str(self.source)), mock.patch.object(
-            smoke_release, "SOURCE_TAG", "vfixture"
-        ), mock.patch.object(smoke_release, "SOURCE_COMMIT", commit), redirect_stdout(io.StringIO()):
-            cloned = smoke_release.clone_source(workspace, environment)
+        cloned = workspace / "source"
+        with mock.patch.object(smoke_install, "REPOSITORY_URL", str(self.source)), redirect_stdout(io.StringIO()):
+            smoke_install.clone_source(cloned, environment, tag="vfixture", commit=commit)
         self.assertEqual((cloned / "LICENSE").read_bytes(), self.files["LICENSE"])
         self.assertEqual((cloned / "second" / "references" / "café.md").read_bytes(), self.files["frey-skills/skills/second/references/café.md"])
 
@@ -547,7 +546,7 @@ class DownloadAndRunnerTests(unittest.TestCase):
 
     def test_tag_mismatch_stops_before_download_and_never_claims_success(self) -> None:
         with mock.patch.object(smoke_release.shutil, "which", return_value="git"), mock.patch.object(
-            smoke_release, "run", side_effect=["cloned", "wrong commit"]
+            smoke_install, "run", side_effect=["cloned", "wrong commit"]
         ), mock.patch.object(smoke_release, "download") as download, redirect_stdout(io.StringIO()) as output, redirect_stderr(io.StringIO()) as errors:
             result = smoke_release.main([])
         self.assertEqual(result, 1)
@@ -558,7 +557,7 @@ class DownloadAndRunnerTests(unittest.TestCase):
     def test_network_and_archive_failures_return_failure_without_a_success_claim(self) -> None:
         for failure in (urllib.error.URLError("offline"), TimeoutError("timed out"), zipfile.BadZipFile("corrupt")):
             with self.subTest(failure=failure), mock.patch.object(smoke_release.shutil, "which", return_value="git"), mock.patch.object(
-                smoke_release, "run", side_effect=["cloned", smoke_release.SOURCE_COMMIT]
+                smoke_install, "run", side_effect=["cloned", smoke_release.SOURCE_COMMIT]
             ), mock.patch.object(smoke_release, "download", side_effect=failure), redirect_stdout(io.StringIO()) as output, redirect_stderr(io.StringIO()) as errors:
                 self.assertEqual(smoke_release.main([]), 1)
             self.assertNotIn("passed", output.getvalue())

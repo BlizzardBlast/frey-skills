@@ -1,8 +1,8 @@
 # Migrating Frey Skills from v1.16.0 to v2
 
-The v2 checkout contains ten public skills and a separate maintainer skill.
-The [installation guide](installation.md) still pins twelve skills at v1.16.0.
-Use a reviewed checkout while evaluating v2. No v2 publication is implied.
+[v2.0.0](release-v2.0.0.md) ships ten public skills. The maintainer skill is
+available separately from the tagged source. The [installation guide](installation.md)
+covers the public source and plugin ZIP.
 
 ## Change saved prompts
 
@@ -33,18 +33,17 @@ across the plugin, project and user folders. Use one route for a given skill.
   and all three prompts. The testing prompt must invoke `$implementation-plan`.
   The plugin has no maintainer tools. Do not edit its cache.
 - **Standalone**. From the intended project, inspect the new source first.
-  Replace `<checkout>` below with an absolute path to the reviewed source.
   Use the original agent and scope. Add `--global` only for a user installation,
   and retain `--copy` if used before.
 
 ```sh
-npx skills@1.7.2 add "<checkout>" --list
-npx skills@1.7.2 add "<checkout>" --skill implementation-plan --agent codex
+npx skills@1.7.2 add https://github.com/BlizzardBlast/frey-skills/tree/v2.0.0 --list
+npx skills@1.7.2 add https://github.com/BlizzardBlast/frey-skills/tree/v2.0.0 --skill implementation-plan --agent codex
 ```
 
 Verify the new planning folder includes its testing references and the default
 list contains ten skills. Reinstall other selected skills from the same revision.
-Check project and global lists separately. In [Windows CLI checks](compatibility.md#v2-candidate),
+Check project and global lists separately. In [Windows CLI checks](compatibility.md#v200-verification),
 reinstalling all public skills over v1.16.0 left both retired folders in place
 in each scope. Other update methods may also rediscover a moved skill.
 Remove obsolete copies of `test-strategy` and public `release-execution` only
@@ -54,7 +53,9 @@ modified copies untouched until reconciled. Never remove an entire skills folder
 
 ## Maintainer installation
 
-Use an explicit local source for this opt-in workflow.
+Use a local checkout of the [v2.0.0 source](https://github.com/BlizzardBlast/frey-skills/tree/v2.0.0)
+at `8ddede9e925fb726b644183ec1d89d2ad8bde241`. The plugin ZIP excludes this skill.
+Replace `<checkout>` with the absolute path to that source tree.
 
 ```sh
 npx skills@1.7.2 add "<checkout>/maintainer/release-execution" --agent codex
