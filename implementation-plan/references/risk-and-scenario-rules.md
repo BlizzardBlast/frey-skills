@@ -108,7 +108,7 @@ research.
 | Routine visual fix with no material usability risk | Use ordinary risk-based verification; participant research is not required |
 
 Research basis: [Loop11 — Figma prototype usability testing](https://www.loop11.com/figma-prototype-usability-testing/).
-This is test-strategy guidance, not permission to execute research or change
+This is test strategy guidance, not permission to execute research or change
 the approved specification.
 
 ## Data and environments

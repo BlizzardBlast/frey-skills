@@ -1,5 +1,23 @@
 # Recorded plugin compatibility
 
+## v2 candidate
+
+The checkout targets ten public skills with planning and testing in one skill.
+Check the [migration procedure](migration-v2.md) against v1.16.0, including
+standalone selection, default and recursive discovery, maintainer opt-in,
+plugin ownership, three prompts, exact bytes and rollback to twelve skills.
+The following results are local Windows observations from 2026-12-13 for the
+unpublished working tree based on `382edb8`. They do not certify a release.
+
+| Check | Observed result |
+| --- | --- |
+| Skills CLI 1.7.2, Node.js 24 | Default checkout listing and wildcard install found ten public skills. Individual planning and review installs and explicit maintainer installation matched source bytes in default and copy modes. Recursive discovery found eleven. |
+| Standalone project and global reinstalls | Installing the checkout over v1.16.0 left both retired public folders in place, including a local edit. Unrelated skills and the other scope were preserved. |
+| Codex CLI 0.150.1 | Fresh v2 install, v1.16.0 to v2 upgrade and rollback passed. The enabled plugin set changed from twelve to ten and back to twelve. Metadata, starter prompts, ownership and cached bytes matched each source. |
+| Other clients and platforms | Linux, macOS and desktop UI behavior remain unverified for this candidate. CLI and static checks cannot measure adoption or model routing reliability. |
+
+## Historical coverage
+
 See the [v1.16.0 verification](#v1160-verification) for the current published
 release. Desktop observations for earlier versions have their own records below.
 

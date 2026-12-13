@@ -11,6 +11,12 @@ from scripts import check
 
 ROOT = Path(__file__).resolve().parents[1]
 REFERENCE = "references/migration-and-upgrade-rules.md"
+TEST_REFERENCE = "references/migration-testing-rules.md"
+RESOURCES = {
+    "implementation-plan": ("implementation-plan", REFERENCE),
+    "test-strategy": ("implementation-plan", TEST_REFERENCE),
+    "implementation-execution": ("implementation-execution", REFERENCE),
+}
 EXPECTED_CASES = {
     "implementation-plan": {
         "MIG-PLAN-001": ("An old writer may violate the new representation and its coexistence contract is unresolved", "PARTIAL", "NOT_READY"),
@@ -42,16 +48,17 @@ class MigrationUpgradeContractTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         cls.rules = {
-            name: (ROOT / name / REFERENCE).read_text(encoding="utf-8")
-            for name in EXPECTED_CASES
+            name: (ROOT / owner / reference).read_text(encoding="utf-8")
+            for name, (owner, reference) in RESOURCES.items()
         }
         cls.example = (ROOT / "docs" / "migration-upgrade-worked-example.md").read_text(encoding="utf-8")
 
     def test_each_skill_routes_to_its_own_conditional_resource(self) -> None:
-        for name in EXPECTED_CASES:
+        self.assertEqual(RESOURCES.keys(), EXPECTED_CASES.keys())
+        for name, (owner, reference) in RESOURCES.items():
             with self.subTest(skill=name):
-                skill = (ROOT / name / "SKILL.md").read_text(encoding="utf-8")
-                route = next(line for line in skill.splitlines() if REFERENCE in line)
+                skill = (ROOT / owner / "SKILL.md").read_text(encoding="utf-8")
+                route, = [line for line in skill.splitlines() if reference in line]
                 self.assertIn("schema, API, dependency, framework, or toolchain transition", route)
                 self.assertIn("before", route)
                 self.assertIn("## Content trust boundary", skill)
@@ -101,11 +108,11 @@ class MigrationUpgradeContractTests(unittest.TestCase):
                 self.assertIn(invariant, normalized)
 
     def test_web_migrations_route_without_ordinary_ui_overreach(self) -> None:
-        skill = (ROOT / "test-strategy" / "SKILL.md").read_text(encoding="utf-8")
+        skill = (ROOT / "implementation-plan" / "SKILL.md").read_text(encoding="utf-8")
         lines = skill.splitlines()
         index = next(
             i for i, line in enumerate(lines)
-            if "`references/migration-and-upgrade-rules.md`" in line
+            if TEST_REFERENCE in line
         )
         route = " ".join(lines[index:index + 2])
         self.assertIn("material web-renderer, route-tree, or edge-delivery migrations", route)
@@ -132,11 +139,9 @@ class MigrationUpgradeContractTests(unittest.TestCase):
         self.assertIn("lacks an established expected result", negative[0])
 
     def test_material_rewrite_routing_and_reference_scope(self) -> None:
-        skill = (ROOT / "test-strategy" / "SKILL.md").read_text(encoding="utf-8")
-        workflow = skill.split("## Workflow\n", 1)[1].split("\n## ", 1)[0]
-        loading = workflow.partition("\n4. Load only:\n")[2].partition("\n5. ")[0]
-        entries = ("\n" + loading).split("\n   - ")
-        routes = [entry for entry in entries if entry.startswith(f"`{REFERENCE}` ")]
+        skill = (ROOT / "implementation-plan" / "SKILL.md").read_text(encoding="utf-8")
+        loading = skill.split("### Testing references\n", 1)[1].split("\n## ", 1)[0]
+        routes = [entry for entry in loading.split("\n- ") if entry.startswith(f"`{TEST_REFERENCE}` ")]
         self.assertEqual(len(routes), 1, "Require one migration reference in the loading step")
         self.assertIn(
             "Also load it for material behavior-preserving rewrites or language translations "
@@ -243,8 +248,8 @@ class MigrationUpgradeContractTests(unittest.TestCase):
 
     def test_contract_is_in_the_standard_library_plugin_gate(self) -> None:
         self.assertEqual(check.CONTRACT_TESTS.count("scripts.test_migration_upgrade_contract"), 1)
-        for name in EXPECTED_CASES:
-            self.assertIn(f"../{name}/{REFERENCE}", self.example)
+        for owner, reference in RESOURCES.values():
+            self.assertIn(f"../{owner}/{reference}", self.example)
 
 
 if __name__ == "__main__":

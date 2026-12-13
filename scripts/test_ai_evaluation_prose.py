@@ -9,7 +9,7 @@ from typing import Any
 from scripts.documentation import inline_text, parse_visible, section_tokens
 
 
-SKILL_ROOT = Path(__file__).resolve().parents[1] / "test-strategy"
+SKILL_ROOT = Path(__file__).resolve().parents[1] / "implementation-plan"
 
 
 EXPECTED_AI_CASES = {

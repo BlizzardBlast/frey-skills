@@ -426,6 +426,7 @@ class ReleaseIntegrationTests(unittest.TestCase):
         (template / ".codex-plugin").mkdir(parents=True)
         manifest = json.loads((build_plugin.PLUGIN_TEMPLATE / ".codex-plugin" / "plugin.json").read_text(encoding="utf-8"))
         manifest["version"] = "1.2.3"
+        manifest["interface"]["defaultPrompt"] = ["Use $sample for this packaging fixture."]
         (template / ".codex-plugin" / "plugin.json").write_text(json.dumps(manifest), encoding="utf-8")
         skill = self.root / "sample"
         skill.mkdir()
@@ -451,6 +452,18 @@ class ReleaseIntegrationTests(unittest.TestCase):
             patcher.start()
             self.addCleanup(patcher.stop)
         self.assertEqual(validate_plugin_bundle.validate_bundle(self.bundle), [])
+
+    def test_retired_prompt_blocks_release_even_when_manifest_bytes_match(self) -> None:
+        canonical = self.root / "plugin-template/.codex-plugin/plugin.json"
+        manifest = json.loads(canonical.read_bytes())
+        manifest["interface"]["defaultPrompt"] = ["Use $test-strategy for coverage."]
+        payload = json.dumps(manifest).encode("utf-8")
+        canonical.write_bytes(payload)
+        (self.bundle / ".codex-plugin/plugin.json").write_bytes(payload)
+
+        with self.assertRaisesRegex(ValueError, "unavailable skill: test-strategy"):
+            prepare_release.prepare_release("v1.2.3")
+        self.assertFalse(self.output.exists())
 
     def test_real_validated_bundle_packages_regular_license(self) -> None:
         archive, _, _ = prepare_release.prepare_release("v1.2.3")

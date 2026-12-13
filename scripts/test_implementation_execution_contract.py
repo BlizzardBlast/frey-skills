@@ -3,19 +3,18 @@
 
 from __future__ import annotations
 
-import importlib.util
 import json
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
-from typing import Any
+
+from scripts.validate_plugin_bundle import validate_manifest
 
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 MANIFEST_PATH = REPOSITORY_ROOT / "plugin-template" / ".codex-plugin" / "plugin.json"
-VALIDATOR_PATH = REPOSITORY_ROOT / "scripts" / "validate_plugin_bundle.py"
 README_PATH = REPOSITORY_ROOT / "README.md"
 SKILL_PATH = REPOSITORY_ROOT / "implementation-execution" / "SKILL.md"
 BASELINE_RULES_PATH = (
@@ -59,15 +58,6 @@ EXPECTED_SITUATED_CASES = {
 }
 
 
-def load_module(path: Path, name: str) -> Any:
-    spec = importlib.util.spec_from_file_location(name, path)
-    if spec is None or spec.loader is None:
-        raise RuntimeError(f"Unable to import {path}")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
 class ImplementationExecutionContractTests(unittest.TestCase):
     def test_manifest_keeps_execution_discovery_contract(self) -> None:
         manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
@@ -81,13 +71,18 @@ class ImplementationExecutionContractTests(unittest.TestCase):
     def test_validator_rejects_missing_execution_keyword(self) -> None:
         manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
         manifest["keywords"].remove("implementation-execution")
-        validator = load_module(VALIDATOR_PATH, "validate_plugin_bundle_execution_contract")
         errors: list[str] = []
-        validator.validate_manifest(manifest, errors)
+        validate_manifest(manifest, errors)
         self.assertTrue(
             any("implementation-execution" in error and "missing discovery keywords" in error for error in errors),
             errors,
         )
+
+    def test_testing_origin_cannot_make_an_artifact_executable(self) -> None:
+        gate = SKILL_PATH.read_text(encoding="utf-8").split("## Executable-plan gate")[1].split("\n## ")[0]
+        for phrase in ("including legacy handoffs", "actionable required verification",
+                       "testing-only result", "never grants eligibility", "missing or unsafe required check"):
+            self.assertIn(phrase, gate)
 
     def test_skill_defines_untrusted_content_authority_boundary(self) -> None:
         skill = SKILL_PATH.read_text(encoding="utf-8")

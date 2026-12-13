@@ -99,7 +99,7 @@ result misses the intended outcome. Do not add a universal re-evaluation stage.
 2. **Classify only supported defects or explicitly requested changes:**
    - **Existing criterion not met:** report the evidenced
      verification/implementation failure and route investigation to `debug`,
-     `test-strategy`, or `code-review` as appropriate. Do not edit the
+     `implementation-plan` for test coverage, or `code-review` as appropriate. Do not edit the
      specification to hide it.
    - **Authorized goal omitted from criteria:** propose the smallest
      observable criterion/requirement addition, including a relevant negative

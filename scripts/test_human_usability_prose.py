@@ -8,7 +8,7 @@ from pathlib import Path
 from scripts.documentation import inline_text, parse_visible, section_tokens
 
 
-SKILL_ROOT = Path(__file__).resolve().parents[1] / "test-strategy"
+SKILL_ROOT = Path(__file__).resolve().parents[1] / "implementation-plan"
 
 
 class HumanUsabilityProseTests(unittest.TestCase):

@@ -1,17 +1,18 @@
 ---
 name: release-execution
-description: Use when the user asks to publish, verify, or resume a specific Frey Skills Codex plugin release on GitHub Releases. Coordinates explicitly authorized native release actions and independently verifies the public artifacts. Do not use for release-readiness assessment alone, merging, deployment, or general release automation.
+description: Use only when explicitly invoked by a maintainer to publish, verify, or resume a specific Frey Skills Codex plugin release on GitHub Releases. Coordinates explicitly authorized native release actions and independently verifies the public artifacts. Do not use for release-readiness assessment alone, merging, deployment, or general release automation.
 license: MIT
 metadata:
   author: BlizzardBlast
-  version: '1.0.0'
-  allow_implicit_invocation: 'true'
+  version: '2.0.0'
+  allow_implicit_invocation: 'false'
 ---
 
 # Release Execution
 
 ## Scope and authority
 
+Require explicit invocation of this maintainer workflow.
 Support GitHub Releases for the Frey Skills Codex plugin only. Reuse the target
 checkout's inspected native preparation, annotated-tag, publication workflow,
 and archive verification capabilities. Do not create another release runner.

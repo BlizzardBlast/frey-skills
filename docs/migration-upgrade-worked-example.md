@@ -61,8 +61,8 @@ That status does not authorize deployment or data mutation.
 
 ## Testing handoff
 
-Use [test-strategy](../test-strategy/SKILL.md) and its
-[testing reference](../test-strategy/references/migration-and-upgrade-rules.md).
+Use [implementation-plan](../implementation-plan/SKILL.md) for the testing component and its
+[testing reference](../implementation-plan/references/migration-testing-rules.md).
 The normal risk matrix and scenario catalogue include these abbreviated links:
 
 | Risk | Scenario and expected observation | Layer / phase | Automation / execution |

@@ -168,10 +168,12 @@ class CheckTests(unittest.TestCase):
         self.assertIn("Behavioral model evals were not run", output.getvalue())
 
     def test_spec_validates_every_discovered_skill_with_selected_interpreter(self) -> None:
-        with mock.patch.object(check, "discover_skill_names", return_value=("existing", "new-skill")):
+        with mock.patch.object(check, "authored_skill_dirs", return_value=(
+            check.REPOSITORY_ROOT / "existing", check.REPOSITORY_ROOT / "maintainer" / "new-skill",
+        )):
             commands = check.group_commands("spec")
         self.assertEqual([command[-1] for command in commands], [
-            str(check.REPOSITORY_ROOT / "existing"), str(check.REPOSITORY_ROOT / "new-skill")
+            str(check.REPOSITORY_ROOT / "existing"), str(check.REPOSITORY_ROOT / "maintainer" / "new-skill")
         ])
         for command in commands:
             self.assertEqual(command[:6], [sys.executable, "-X", "utf8", "-m", "skills_ref.cli", "validate"])
@@ -184,7 +186,7 @@ class CheckTests(unittest.TestCase):
 
     def test_empty_skill_discovery_is_a_failure(self) -> None:
         with mock.patch.object(check, "preflight", return_value=[]), mock.patch.object(
-            check, "discover_skill_names", return_value=()
+            check, "authored_skill_dirs", return_value=()
         ), mock.patch.object(check.subprocess, "run") as run, redirect_stderr(io.StringIO()) as errors:
             result = check.main(["--group", "spec"])
         self.assertEqual(result, 2)
@@ -193,7 +195,7 @@ class CheckTests(unittest.TestCase):
 
     def test_unsafe_skill_source_fails_before_running_commands(self) -> None:
         with mock.patch.object(check, "preflight", return_value=[]), mock.patch.object(
-            check, "discover_skill_names", side_effect=check.SourcePathError("linked canonical source")
+            check, "authored_skill_dirs", side_effect=check.SourcePathError("linked canonical source")
         ), mock.patch.object(check.subprocess, "run") as run, redirect_stderr(io.StringIO()) as errors:
             result = check.main(["--group", "spec"])
         self.assertEqual(result, 2)

@@ -16,11 +16,11 @@ from pathlib import Path
 try:
     from scripts.process_tree import owned_process, stop_process_tree
     from scripts.build_plugin import BuildError, copy_tree_bytes, iter_files, reject_symlinks
-    from scripts.repository_layout import SourcePathError, discover_skill_names
+    from scripts.repository_layout import SourcePathError, authored_skill_dirs, discover_skill_names
 except ModuleNotFoundError:
     from process_tree import owned_process, stop_process_tree
     from build_plugin import BuildError, copy_tree_bytes, iter_files, reject_symlinks
-    from repository_layout import SourcePathError, discover_skill_names
+    from repository_layout import SourcePathError, authored_skill_dirs, discover_skill_names
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -34,8 +34,6 @@ MAX_OUTPUT_BYTES = 2 * 1024 * 1024
 
 class SmokeError(ValueError):
     """An installer command or installed-file assertion failed."""
-
-
 
 
 def run(command: list[str], cwd: Path, environment: dict[str, str], *, timeout: float = 180) -> str:
@@ -137,14 +135,20 @@ def verify_listing(output: str, expected: set[str]) -> None:
         raise SmokeError(f"discovery differs: expected {sorted(expected)}, got {sorted(names)}")
 
 
-def smoke_source(cli: list[str], source: str, expected: dict[str, bytes], workspace: Path) -> None:
-    selected = {path: data for path, data in expected.items() if path.startswith("code-review/")}
-    if not selected:
-        raise SmokeError("the documented code-review selection is absent from the source")
+def smoke_source(
+    cli: list[str], source: str, expected: dict[str, bytes], workspace: Path,
+    selections: tuple[str, ...] = ("code-review", "*"),
+) -> None:
     names = {path.split("/", 1)[0] for path in expected}
     for mode in ("default", "copy"):
         options = ["--agent", "codex", "--yes"] + (["--copy"] if mode == "copy" else [])
-        for label, selection, wanted in (("selected", "code-review", selected), ("complete", "*", expected)):
+        for selection in selections:
+            label = "complete" if selection == "*" else selection
+            wanted = expected if selection == "*" else {
+                path: data for path, data in expected.items() if path.startswith(selection + "/")
+            }
+            if not wanted:
+                raise SmokeError(f"missing selection: {selection}")
             case = workspace / mode / label
             project = case / "project with spaces"
             home_dir = case / "home"
@@ -164,7 +168,58 @@ def smoke_source(cli: list[str], source: str, expected: dict[str, bytes], worksp
             home_after = {path.relative_to(home_dir): path.read_bytes() for path in home_dir.rglob("*") if path.is_file()}
             if home_before != home_after:
                 raise SmokeError("project installation changed the disposable user's files")
-        print(f"Verified {mode} installation: {len(expected)} files; selected skill and complete skill set.", flush=True)
+        print(f"Verified {mode} installation: {len(expected)} files; selections {selections}.", flush=True)
+
+
+def smoke_maintainer(cli: list[str], source_root: Path, workspace: Path) -> None:
+    """Exercise the opt-in routes on the same staged source used for default discovery."""
+    home = workspace / "home"
+    project = workspace / "listing"
+    home.mkdir(parents=True)
+    project.mkdir()
+    listing = run([*cli, "add", str(source_root), "--list", "--full-depth"], project, isolated_environment(home))
+    verify_listing(listing, {directory.name for directory in authored_skill_dirs(source_root)})
+    if any(project.iterdir()) or any(home.iterdir()):
+        raise SmokeError("recursive listing wrote to the disposable project or home")
+    maintainer = source_root / "maintainer"
+    name = "release-execution"
+    smoke_source(cli, str(maintainer / name), skill_files(maintainer, (name,)), workspace, (name,))
+
+
+def smoke_upgrade(cli: list[str], previous: Path, current: Path, workspace: Path) -> None:
+    """Reinstall locally from both verified trees without deleting legacy user files."""
+    old_names = discover_skill_names(previous)
+    new_names = discover_skill_names(current)
+    old = skill_files(previous, old_names)
+    new = skill_files(current, new_names)
+    retired = sorted(set(old_names) - set(new_names))
+    preserved = {path: data for path, data in old.items() if path.split("/", 1)[0] in retired}
+    sentinel = {"frey-preserve/SKILL.md": b"Unrelated disposable skill.\n"}
+    for scope in ("project", "global"):
+        project = workspace / scope / "project"
+        home = workspace / scope / "home"
+        target, other = (home, project) if scope == "global" else (project, home)
+        for root in (target, other):
+            for path, data in sentinel.items():
+                file = root / ".agents" / "skills" / path
+                file.parent.mkdir(parents=True)
+                file.write_bytes(data)
+        environment = isolated_environment(home)
+        options = ["--skill", "*", "--agent", "codex", "--yes"]
+        if scope == "global":
+            options.append("--global")
+        run([*cli, "add", str(previous), *options], project, environment)
+        verify_install(target, {**old, **sentinel})
+        verify_install(other, sentinel)
+        legacy = preserved.copy()
+        if retired:
+            path = f"{retired[0]}/SKILL.md"
+            legacy[path] += b"\nLocal edit to a retired entry point.\n"
+            (target / ".agents" / "skills" / path).write_bytes(legacy[path])
+        run([*cli, "add", str(current), *options], project, environment)
+        verify_install(target, {**new, **legacy, **sentinel})
+        verify_install(other, sentinel)
+        print(f"Verified {scope} reinstall. Legacy folders retained: {retired}.", flush=True)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -187,13 +242,14 @@ def main(argv: list[str] | None = None) -> int:
             environment = isolated_environment(home_dir)
             if run([*cli, "--version"], workspace, environment) != CLI_VERSION:
                 raise SmokeError(f"expected Skills CLI {CLI_VERSION}")
-            for source_kind in dict.fromkeys(args.source or ("checkout", "pinned")):
+            sources = dict.fromkeys(args.source or ("checkout", "pinned"))
+            for source_kind in sources:
                 source_root = workspace / f"{source_kind}-source"
                 if source_kind == "checkout":
                     source_root.mkdir()
-                    for name in discover_skill_names(ROOT):
-                        reject_symlinks(ROOT / name)
-                        copy_tree_bytes(ROOT / name, source_root / name)
+                    for directory in authored_skill_dirs(ROOT):
+                        reject_symlinks(directory)
+                        copy_tree_bytes(directory, source_root / directory.relative_to(ROOT))
                     source = str(source_root)
                 else:
                     if not shutil.which("git"):
@@ -205,7 +261,12 @@ def main(argv: list[str] | None = None) -> int:
                 names = discover_skill_names(source_root)
                 if not names:
                     raise SmokeError(f"no canonical skills found in {source_kind}")
-                smoke_source(cli, source, skill_files(source_root, names), workspace / source_kind)
+                smoke_source(cli, source, skill_files(source_root, names), workspace / source_kind,
+                             ("code-review", "implementation-plan", "*"))
+                if source_kind == "checkout":
+                    smoke_maintainer(cli, source_root, workspace / "maintainer")
+            if "checkout" in sources and "pinned" in sources:
+                smoke_upgrade(cli, workspace / "pinned-source", workspace / "checkout-source", workspace / "upgrade")
         print("Installation smoke checks passed. Behavioral model evals were not run.")
         return 0
     except (OSError, ValueError, BuildError, SourcePathError, subprocess.SubprocessError) as exc:

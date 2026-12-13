@@ -28,7 +28,7 @@ Current skill examples:
 - `debug/SKILL.md`
 - `change-specification/SKILL.md`
 - `implementation-plan/SKILL.md`
-- `test-strategy/SKILL.md`
+- `maintainer/release-execution/SKILL.md` (separate maintainer installation)
 - `implementation-execution/SKILL.md`
 - `code-review/SKILL.md`
 - `iterative-self-review/SKILL.md`
@@ -133,6 +133,6 @@ When opening a PR, include:
 ## Conventions Specific to This Repo
 
 - Keep folder names lowercase kebab-case.
-- Keep the README skill list in sync when adding or removing skills.
+- Keep the public README catalogue in sync with root skill folders. Validate maintainer skills separately from public distribution.
 - Keep skill instructions tool-agnostic unless a tool dependency is essential.
 - Keep product-specific metadata in `agents/` instead of the core skill instructions.

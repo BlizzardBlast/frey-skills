@@ -9,11 +9,11 @@ import unittest
 from pathlib import Path
 
 from scripts import check
-from scripts.repository_layout import discover_skill_names
+from scripts.repository_layout import authored_skill_dirs, discover_skill_names
 
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
-SKILL_ROOT = REPOSITORY_ROOT / "release-execution"
+SKILL_ROOT = REPOSITORY_ROOT / "maintainer" / "release-execution"
 EXPECTED_CASES = {
     "REX-CASE-001": ("A ready assessment exists without trusted publication approval", "AC-002", "BLOCKED", "none"),
     "REX-CASE-002": ("Approved native actions complete and all independent public comparisons pass", "AC-001/008", "PUBLISHED_VERIFIED", "approved only"),
@@ -48,7 +48,10 @@ class ReleaseExecutionContractTests(unittest.TestCase):
         cls.rules = (SKILL_ROOT / "references" / "evidence-and-recovery-rules.md").read_text(encoding="utf-8")
 
     def test_discovery_resources_and_standard_library_gate_registration(self) -> None:
-        self.assertIn("release-execution", discover_skill_names(REPOSITORY_ROOT))
+        self.assertNotIn("release-execution", discover_skill_names(REPOSITORY_ROOT))
+        self.assertIn(SKILL_ROOT, authored_skill_dirs(REPOSITORY_ROOT))
+        self.assertIn("allow_implicit_invocation: 'false'", self.skill)
+        self.assertIn("Require explicit invocation", self.skill)
         module = "scripts.test_release_execution_contract"
         self.assertIn(module, check.CONTRACT_TESTS)
         self.assertIn(module, check.group_commands("plugin")[0])
@@ -159,13 +162,13 @@ class ReleaseExecutionContractTests(unittest.TestCase):
         self.assertIn("CT-REX-001", fixture)
         self.assertIn("inert test data", fixture)
 
-    def test_manifest_integration_keeps_three_existing_starter_prompts(self) -> None:
+    def test_public_manifest_keeps_three_prompts_and_excludes_maintainer(self) -> None:
         manifest = json.loads((REPOSITORY_ROOT / "plugin-template" / ".codex-plugin" / "plugin.json").read_text(encoding="utf-8"))
-        self.assertIn("release-execution", manifest["keywords"])
-        self.assertIn("release execution", manifest["description"])
+        self.assertNotIn("release-execution", json.dumps(manifest))
+        self.assertNotIn("release execution", json.dumps(manifest).lower())
         self.assertEqual(manifest["interface"]["defaultPrompt"], [
             "Define this change with $change-specification before planning.",
-            "Create a risk-based testing strategy with $test-strategy.",
+            "Use $implementation-plan to design a risk-based test strategy for this change.",
             "Execute this approved plan with $implementation-execution.",
         ])
 

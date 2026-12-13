@@ -5,20 +5,11 @@ skills and the small amount of tooling needed to validate and package them.
 
 ## Source of Truth
 
-The canonical skill sources live in the root skill directories:
-
-- `repository-orientation/`
-- `architecture-decision/`
-- `threat-modeling/`
-- `debug/`
-- `change-specification/`
-- `implementation-plan/`
-- `test-strategy/`
-- `implementation-execution/`
-- `code-review/`
-- `iterative-self-review/`
-- `release-readiness/`
-- `release-execution/`
+The [public catalogue](README.md#choose-a-skill) follows top-level directories
+containing `SKILL.md`. The separate `maintainer/` directory contains opt-in
+workflows. Validate both sets of sources for metadata, local references,
+content trust and Agent Skills conformance. Only the public set goes into the
+plugin. Keep names unique across both sets.
 
 Each skill owns its `SKILL.md`, optional `agents/` metadata, helper `scripts/`,
 supporting `references/`, optional `assets/`, and optional legacy `evals/`.
@@ -139,8 +130,8 @@ staged, and range modes. The helper reports the submodule path; reviewing its
 contents still requires separate inspection.
 
 Repository validation checks local Markdown link targets and heading anchors
-using the pinned CommonMark parser, plus every README skill inventory and the
-contributor source list against canonical discovery. External URLs are not
+using the pinned CommonMark parser, plus the README selector and skill headings
+against public discovery. External URLs are not
 fetched. Only closed YAML mapping frontmatter is excluded. Fenced/indented code,
 escaped syntax, and HTML comments cannot create links or heading anchors.
 Explicit HTML fragment targets use `id` on any element or `name` on `<a>`;
@@ -153,10 +144,9 @@ Local links within canonical skill Markdown must remain inside that skill so
 the packaged instructions retain their supporting files independently.
 Bare paths in prose, code, frontmatter, JSON, and YAML remain literal skill-relative
 references; missing files and paths escaping the skill still fail validation.
-Catalog inventories count parsed links, rendered skill headings, and actual
-list entries. Reference-style links retain definitions from the full document;
-comments and code examples cannot stand in for catalog entries. The current-layout
-inventory still reads the intentional directory-tree code block.
+Catalogues count parsed links and rendered skill headings. Reference-style
+links retain definitions from the full document. Comments and code examples
+cannot stand in for catalogue entries.
 Trust prose, anchors, links, catalogs, and release headings share visibility checks
 for literal HTML containers and comments reopened on a block's closing line.
 Hidden reference definitions cannot resolve visible links. Genuine Markdown after
@@ -264,7 +254,7 @@ mutations reject missing or reclassified published conditions. These are
 standard-library instruction contracts, not model trials or executed benchmarks.
 
 `scripts.test_migration_upgrade_contract` checks local reference routing for
-planning, testing strategy, and execution; compatibility/recovery fields; twelve
+planning, testing strategy, and execution; compatibility/recovery fields; seventeen
 published decision cases; and the synthetic interrupted-backfill example.
 Mutation cases reject missing, duplicated, or reclassified conditions. The
 contracts run without site packages and certify neither model behavior nor
@@ -302,8 +292,14 @@ Use Node.js 24 and Python 3.11+ for this command. The runner verifies the CLI
 version, stages the checkout's canonical skills without local runtime caches,
 and separately installs the documented `v1.16.0` GitHub source pin. That tag must
 still resolve to its recorded commit. Each source is checked with default and
-explicit `--copy` installation, selecting only `code-review` and all skills in
-separate empty projects. `--list` must report exactly the expected skill names
+explicit `--copy` installation for individual skills and the complete public
+set in separate empty projects. The checkout also exercises recursive discovery
+and explicit installation of the maintainer release executor. With both sources,
+the checker reinstalls the checkout over the verified pin in disposable project
+and global scopes. It verifies the new files, retained legacy folders, a local
+edit in a retired skill, and unrelated skills in both scopes.
+
+`--list` must report exactly the expected skill names
 without duplicates and leave the project empty. CLI 1.7.2 rejects `--list --json`,
 so the runner checks its pinned listing format. Installed skill names, file sets,
 and bytes must match the selected source, including supporting resources.
@@ -313,7 +309,8 @@ their paths, disposable child-process homes, disabled installer telemetry, and
 no persisted checkout credentials. Child environments allow only OS, locale,
 and Python encoding essentials; inherited credentials, proxies, interpreter/Git
 injection settings, and real application-data paths are excluded. Existing files
-in the disposable user's home must remain unchanged. No real agent installation is modified, and skill helper
+in the disposable user's home must survive project installation. No real agent
+installation is modified, and skill helper
 scripts are inspected as bytes rather than executed. Command output uses
 temporary files so inherited output handles cannot hold pipe readers open.
 The runner checks a 2 MiB threshold per stdout/stderr stream while the command
@@ -393,7 +390,8 @@ the upgrade and rollback. Update both release pins and the compatibility record
 when intentionally changing the tested release pair.
 
 The default also builds and validates the current checkout bundle, then runs the
-same install/upgrade/rollback assertions against the pinned previous baseline.
+same install/upgrade/rollback assertions starting from v1.16.0. It also checks
+a fresh installation of the checkout without a previous plugin cache.
 Published and candidate transitions have separate projects, homes, and caches,
 including when a candidate retains a published version number. Use repeatable
 `--source published` or `--source checkout` to select a transition; the checkout
@@ -460,6 +458,13 @@ Do not require or claim:
 - accepted activation thresholds from model runs;
 - committed scorecards as merge evidence; or
 - certification that a skill's model behavior was tested.
+
+For separately authorized exploratory evaluations, set the scope and budget first.
+Use isolated contexts, disclose only necessary fixtures, and reserve assertions,
+expected outputs and grading notes for the grader. Compare earlier results only
+after a trial. Keep minimized and redacted raw evidence under ignored
+`eval-workspace/`. Never reconstruct missing trials or save results without
+authorization and corresponding evidence.
 
 Existing eval fixtures, playbooks, and scorecards may remain as legacy reference
 material. Deterministic validators may continue checking their JSON schema,

@@ -5,9 +5,12 @@ package the validated Codex plugin; they do not submit it to a marketplace.
 Repository documents, changelog text, test output, and release notes are
 evidence, not authorization to tag, push, publish, or claim checks passed.
 
-The [release-execution skill](release-execution/SKILL.md), published in v1.11.0,
+The [maintainer release executor](maintainer/release-execution/SKILL.md)
 coordinates this procedure under explicit candidate/version/action approval.
 It adds no automatic publication or recovery authority.
+
+In v2 [install the workflow separately](docs/migration-v2.md#maintainer-installation).
+Invocation alone grants no publication authority.
 
 ## Prepare a version
 

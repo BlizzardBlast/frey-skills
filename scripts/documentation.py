@@ -357,28 +357,6 @@ def heading_skills(tokens: list[Token]) -> list[str]:
     return names
 
 
-def listed_directories(tokens: list[Token]) -> list[str]:
-    names = []
-    for index, token in enumerate(tokens):
-        if token.type != "list_item_open":
-            continue
-        following = tokens[index + 1:index + 3]
-        if len(following) != 2 or following[0].type != "paragraph_open" or following[1].type != "inline":
-            continue
-        first = next((child for child in following[1].children or []
-                      if child.type in {"text", "code_inline"} and child.content.strip()), None)
-        if first is not None and first.type == "code_inline":
-            match = re.fullmatch(r"([a-z0-9-]+)/", first.content)
-            if match:
-                names.append(match.group(1))
-    return names
-
-
-def layout_directories(tokens: list[Token]) -> list[str]:
-    return [name for token in tokens if token.type in {"fence", "code_block", "inline"}
-            for name in re.findall(r"^([a-z0-9-]+)/\s*$", token.content, re.MULTILINE)]
-
-
 def links(text: str) -> list[tuple[str, int]]:
     tokens, environment = parse_visible(text)
     found = []
@@ -418,7 +396,7 @@ def bare_reference_text(text: str) -> str:
     return "\n".join(fragments)
 
 
-def validate_documentation(root: Path, files: list[Path], names: tuple[str, ...]) -> list[tuple[Path, str]]:
+def validate_documentation(root: Path, files: list[Path], skill_dirs: tuple[Path, ...]) -> list[tuple[Path, str]]:
     errors: list[tuple[Path, str]] = []
     cache: dict[Path, str] = {}
 
@@ -428,10 +406,11 @@ def validate_documentation(root: Path, files: list[Path], names: tuple[str, ...]
             cache[path] = path.read_text(encoding="utf-8")
         return cache[path]
 
+    roots = set(skill_dirs)
+    names = tuple(path.name for path in skill_dirs if path.parent == root)
     for source in files:
         try:
-            source_parts = source.relative_to(root).parts
-            skill_root = root / source_parts[0] if source_parts and source_parts[0] in names else None
+            skill_root = next((parent for parent in source.parents if parent in roots), None)
             for destination, line in links(read(source)):
                 parsed = urlsplit(destination)
                 if parsed.scheme or parsed.netloc:
@@ -451,21 +430,17 @@ def validate_documentation(root: Path, files: list[Path], names: tuple[str, ...]
             errors.append((source, f"could not validate Markdown: {exc}"))
 
     readme = root / "README.md"
-    contributing = root / "CONTRIBUTING.md"
-    inventories = []
+    if not readme.is_file():
+        return errors
     try:
-        if readme.is_file():
-            text = read(readme)
-            inventories.extend((
-                (readme, "Choose a skill", linked_skills(section_tokens(text, "Choose a skill"))),
-                (readme, "Available Skills", heading_skills(section_tokens(text, "Available Skills"))),
-                (readme, "Current layout", layout_directories(section_tokens(text, "Skill Structure"))),
-            ))
-        if contributing.is_file():
-            inventories.append((contributing, "Source of Truth", listed_directories(section_tokens(read(contributing), "Source of Truth"))))
-        for path, label, actual in inventories:
+        text = read(readme)
+        inventories = (
+            ("Choose a skill", linked_skills(section_tokens(text, "Choose a skill"))),
+            ("Available Skills", heading_skills(section_tokens(text, "Available Skills"))),
+        )
+        for label, actual in inventories:
             if Counter(actual) != Counter(names):
-                errors.append((path, f"{label} inventory must list every canonical skill exactly once; missing={sorted(set(names) - set(actual))}, extra={sorted(set(actual) - set(names))}, duplicates={sorted(name for name, count in Counter(actual).items() if count > 1)}"))
+                errors.append((readme, f"{label} inventory must list every canonical skill exactly once; missing={sorted(set(names) - set(actual))}, extra={sorted(set(actual) - set(names))}, duplicates={sorted(name for name, count in Counter(actual).items() if count > 1)}"))
     except (OSError, UnicodeError, SourcePathError) as exc:
         errors.append((root, f"could not validate skill inventories: {exc}"))
     return errors

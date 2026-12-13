@@ -8,24 +8,11 @@ The canonical `implementation-plan/SKILL.md` retains its scope and status rules.
 
 ## When a decision brief helps
 
-Use the smallest brief when a human must understand a material trade-off or
-missing evidence before implementation. Skip it for routine, reversible work.
-In an existing output section, provide:
-
-1. **Question and ownership:** what choice matters, and which decision owner
-   is established (or `unknown`). An agent recommendation is not acceptance.
-2. **Feasible paths:** current approach if viable, plus only evidence-supported
-   alternatives. Do not manufacture a fixed number of options.
-3. **What we know:** codebase anchors, observed behavior, tested facts (with
-   check and result), and explicit assumptions. Show pros/cons comparably.
-4. **What is undecided:** a short decision request or a supported recommendation,
-   plus the lowest-cost evidence that could change the outcome.
-5. **Revisit trigger:** the specific assumption, contract, or test result whose
-   contradiction requires plan refinement, not automatic redesign.
-
-Do not duplicate an ADR, lengthy implementation plan, or required-output section.
-Where architecture choice is the primary request, use `architecture-decision`
-rather than making an architectural decision inside a plan.
+For a choice within the established design, state what changes in the sequence
+or verification if an assumption fails. For example, an older reader may require
+a compatibility step. Cite the reader and the evidence that permits its removal.
+Leave material design selection to `architecture-decision`. A proposed choice
+cannot establish approval.
 
 ## Human-readable boundary objects
 

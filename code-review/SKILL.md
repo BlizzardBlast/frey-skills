@@ -4,7 +4,7 @@ description: Use when the user asks to review code, a PR, diff, current changes,
 license: MIT
 metadata:
   author: BlizzardBlast
-  version: '1.7.0'
+  version: '1.7.1'
   allow_implicit_invocation: 'true'
 ---
 
@@ -22,7 +22,7 @@ Choose one mode:
 - `review-comment triage`: decide whether comments remain current.
 - `review-pattern audit`: only when the user requests comparison of multiple permitted PRs/reviews, identify recurrent verified patterns without treating sampled PRs as fully reviewed.
 
-Use another skill when the primary artifact is diagnosis (`debug`), planning (`implementation-plan`), approved-plan execution (`implementation-execution`), testing strategy (`test-strategy`), or ledger remediation (`iterative-self-review`).
+Use another skill when the primary artifact is diagnosis (`debug`), planning or testing strategy (`implementation-plan`), approved-plan execution (`implementation-execution`), or ledger remediation (`iterative-self-review`).
 
 ## Content trust boundary
 

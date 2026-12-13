@@ -14,10 +14,10 @@ import yaml
 
 try:
     from scripts.documentation import bare_reference_text, validate_documentation
-    from scripts.repository_layout import SourcePathError, discover_skill_names, validate_source_path
+    from scripts.repository_layout import SourcePathError, authored_skill_dirs, validate_source_path
 except ModuleNotFoundError:
     from documentation import bare_reference_text, validate_documentation
-    from repository_layout import SourcePathError, discover_skill_names, validate_source_path
+    from repository_layout import SourcePathError, authored_skill_dirs, validate_source_path
 
 
 NAME_PATTERN = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
@@ -66,11 +66,12 @@ class Validator:
             return 1
 
         try:
-            for skill_dir in self.discover_skill_dirs():
+            skill_dirs = authored_skill_dirs(self.root)
+            for skill_dir in skill_dirs:
                 self.validate_skill(skill_dir)
             for path, message in validate_documentation(
                 self.root, [path for path in self.walk_files(self.root) if path.suffix == ".md"],
-                discover_skill_names(self.root),
+                skill_dirs,
             ):
                 self.add_error(path, message)
             self.validate_source_trailing_newlines()
@@ -84,9 +85,6 @@ class Validator:
 
         print(f"Repository validation passed: {self.root}")
         return 0
-
-    def discover_skill_dirs(self) -> list[Path]:
-        return [self.root / name for name in discover_skill_names(self.root)]
 
     def validate_skill(self, skill_dir: Path) -> None:
         skill_file = skill_dir / "SKILL.md"

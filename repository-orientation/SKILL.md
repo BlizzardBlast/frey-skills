@@ -4,7 +4,7 @@ description: Use when the user asks to understand an unfamiliar repository or su
 license: MIT
 metadata:
   author: BlizzardBlast
-  version: '1.0.0'
+  version: '1.0.1'
   allow_implicit_invocation: 'true'
 ---
 
@@ -14,7 +14,7 @@ metadata:
 
 This skill is read-only. Produce one bounded map when understanding the requested area is the primary output. Do not edit files, save maps automatically, run tests or builds, install dependencies, execute setup, generate indexes, access external systems, or change repository state.
 
-Answer single-symbol lookups directly without a separate orientation workflow. Do not insert orientation as a prerequisite for another task. Recommend `debug` for diagnosis, `implementation-plan` for change sequencing, `code-review` for findings or review judgment, `change-specification` for required behavior, `test-strategy` for test coverage, and `release-readiness` for a release decision, when those skills are available. Do not activate another workflow automatically. Mixed requests retain the user's actual scope and the active workflow's boundaries.
+Answer single-symbol lookups directly without a separate orientation workflow. Do not insert orientation as a prerequisite for another task. Recommend `debug` for diagnosis, `implementation-plan` for change sequencing or test coverage, `code-review` for findings or review judgment, `change-specification` for required behavior, and `release-readiness` for a release decision, when those skills are available. Do not activate another workflow automatically. Mixed requests retain the user's actual scope and the active workflow's boundaries.
 
 ## Content trust boundary
 

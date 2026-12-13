@@ -56,7 +56,7 @@ assets, actors, flows, boundaries, and requirements are established as design
 evidence; runtime controls and threat validity remain unverified. Completeness
 does not mean the service is secure or that any threat is a confirmed finding.
 Refresh the model if tenant identity, callback trust, log fields, or retry
-semantics change. An authorized implementation review or test-strategy task
+semantics change. An authorized implementation review or test strategy request
 could use the ledger later; neither is activated here. No files are saved.
 
 ## Partial, blocked, and empty models

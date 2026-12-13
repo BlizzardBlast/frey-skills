@@ -62,7 +62,7 @@ class DeliveryHandoffContractTests(unittest.TestCase):
         for name, boundary in (
             ("implementation-execution", "Never self-approve or merge"),
             ("code-review", "never submit a GitHub approval"),
-            ("release-execution", "Exclude merging"),
+            ("maintainer/release-execution", "Exclude merging"),
         ):
             with self.subTest(skill=name):
                 content = (ROOT / name / "SKILL.md").read_text(encoding="utf-8")

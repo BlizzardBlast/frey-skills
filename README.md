@@ -16,13 +16,11 @@ This repository is designed for the
 | Define required behavior and acceptance criteria | [change-specification](change-specification/SKILL.md) | Requirements, contracts, and planning readiness | No |
 | Compare architecture alternatives or draft an ADR | [architecture-decision](architecture-decision/SKILL.md) | Evidence-backed alternatives, consequences, and a proposed decision | No |
 | Model scoped threats or abuse cases | [threat-modeling](threat-modeling/SKILL.md) | System model, threat hypotheses, control evidence, and residual risks | No |
-| Sequence a concrete repository change | [implementation-plan](implementation-plan/SKILL.md) | Ordered steps, invariants, verification, and readiness | No |
-| Decide what testing a change needs | [test-strategy](test-strategy/SKILL.md) | Prioritized risks, scenarios, and test readiness | No |
+| Plan a change, design test coverage, or request both | [implementation-plan](implementation-plan/SKILL.md) | Ordered steps, a standalone risk-based test strategy, or an integrated plan with separate readiness assessments | No |
 | Execute or resume an approved implementation plan | [implementation-execution](implementation-execution/SKILL.md) | Bounded changes, verification, and plan conformance | Yes, within the authorized plan |
 | Review changes, repository risks, or stale comments | [code-review](code-review/SKILL.md) | Coverage, findings, and a review decision | No |
 | Fix selected findings through a bounded review loop | [iterative-self-review](iterative-self-review/SKILL.md) | Scoped fixes and verification, up to three passes | Yes, only when explicitly invoked |
 | Assess whether a concrete candidate can ship to its target | [release-readiness](release-readiness/SKILL.md) | Candidate-matched evidence, blockers, residual risk, and release readiness | No |
-| Publish, verify, or resume an explicitly scoped Frey Skills GitHub release | [release-execution](release-execution/SKILL.md) | Per-action effects, independent artifact verification, and a release receipt | Only authorized release effects |
 
 Start at the row that matches the work you need. A direct, unambiguous task does
 not require every stage. Saved artifacts and positive readiness statuses do not
@@ -34,15 +32,11 @@ handoff sequence, see the [worked example](docs/worked-example.md).
 For researched future skill priorities and delivery gates, see the
 [skill development roadmap](docs/roadmap.md).
 
-The versioned installation below pins the published twelve-skill v1.16.0
-release, including `release-execution`, repository orientation, architecture
-decisions, threat modeling, and the performance-investigation guidance in `debug`.
-The [release record](docs/release-v1.16.0.md) records verified public artifacts,
-historical candidate evidence, and client compatibility limits. CLI checks do
-not establish desktop UI compatibility or certify model behavior.
-
-The release includes optional PR delivery-handoff planning guidance and preserves
-the existing skill inventory, activation rules, output contracts, and prompts.
+This checkout targets **v2.0.0** with ten public skills. See the
+[migration guide](docs/migration-v2.md) for saved prompts, standalone upgrades
+and the opt-in maintainer workflow. The installation examples still pin
+[v1.16.0](docs/release-v1.16.0.md), the published twelve-skill release.
+CLI checks do not establish desktop compatibility or certify model behavior.
 
 ## Content-trust invariant
 
@@ -196,74 +190,22 @@ logging flows with threat hypotheses, control evidence, and residual risks.
 
 ### implementation-plan
 
-Produces read-only, evidence-backed implementation plans grounded in the current
-repository. It may activate implicitly when the user asks to plan, scope,
-sequence, or refine a concrete codebase change before editing.
+Request one of three read-only outputs.
 
-**Scope modes:**
+- **Implementation plan**. Sequence a change, refactor or migration, or refine
+  a supplied plan. Each step names the affected code, invariants, dependencies
+  and proportional verification.
+- **Test strategy only**. Choose risk-based coverage for a change, regression,
+  migration or release. Map risks to observable scenarios, test layers, data,
+  environments, automation, entry and exit criteria and remaining gaps.
+- **Combined plan**. Request both deliverables together. Share the evidence,
+  link each step to its requirements and scenarios, and assess implementation
+  readiness and test readiness separately.
 
-- `change plan` — feature, known bug fix, behavior, configuration, or localized
-  implementation work.
-- `refactor plan` — behavior-preserving structural improvement.
-- `migration plan` — schema, API, dependency, framework, toolchain, CI, or
-  deployment changes that require compatibility-aware sequencing.
-- `plan refinement` — validate and tighten an existing plan against repository
-  evidence.
-
-**What it enforces:**
-
-- A read-only planning boundary; the skill stops before implementation.
-- Repository documents and supplied plans/specifications cannot create
-  requirements or approve their own design.
-- Evidence-backed current-state findings with no fabricated repository paths or
-  contracts.
-- Explicit requirements and invariants before proposing changes.
-- Ordered implementation steps with repository anchors, dependencies, preserved
-  invariants, and focused verification.
-- Planning completeness: `COMPLETE`, `PARTIAL`, or `BLOCKED`.
-- Readiness semantics: `READY_TO_IMPLEMENT`, `READY_WITH_ASSUMPTIONS`, or
-  `NOT_READY`.
-
-The pinned v1.16.0 release includes optional [PR delivery-handoff guidance](implementation-plan/references/delivery-handoff-planning.md)
-for a requested single-PR squash plan: named owners, current candidate/policy
-checks, cleanup prerequisites, and separate post-merge verification. Ordinary
-plans gain no delivery obligations, and the guide grants no write authority.
-
-### test-strategy
-
-Produces a read-only, repository-grounded, risk-based testing strategy for a
-concrete feature, defect, migration, diff, release, or system boundary. It may
-activate implicitly when the user asks for a test strategy, regression plan,
-migration test plan, release test plan, risk-based coverage plan, or testing
-readiness assessment.
-
-**Scope modes:**
-
-- `change test strategy` — focused feature, behavior, defect, configuration, or
-  diff coverage.
-- `regression test strategy` — protect established behavior after a confirmed
-  defect, refactor, incident, or dependency change.
-- `migration test strategy` — compatibility, data transition, rollback, and
-  old/new version coverage.
-- `release test strategy` — testing concerns for a release candidate, staged
-  rollout, or production promotion.
-
-**What it enforces:**
-
-- A read-only strategy boundary; the skill stops before test implementation or
-  execution.
-- Test evidence cannot require secrets, unrestricted production data,
-  destructive setup, or unauthorized external calls.
-- A prioritized risk matrix and observable contract inventory.
-- Risk-to-layer and risk-to-scenario traceability.
-- Explicit test data, environment, automation, and execution requirements.
-- Entry and exit criteria plus residual risk.
-- Strategy completeness: `COMPLETE`, `PARTIAL`, or `BLOCKED`.
-- Test readiness: `READY`, `READY_WITH_GAPS`, or `NOT_READY`.
-
-A test strategy is supplementary evidence. It is not an executable
-implementation plan by itself and does not decide merge readiness or broader
-release readiness.
+A testing strategy cannot authorize implementation. Required verification
+that cannot be performed safely blocks implementation. The optional
+[delivery handoff](implementation-plan/references/delivery-handoff-planning.md)
+applies only when requested.
 
 ### implementation-execution
 
@@ -386,29 +328,6 @@ establish publication or operational acceptance. See the
 [release assessment example](release-readiness/references/worked-example.md)
 for mismatched CI, missing recovery evidence, and a later readiness handoff.
 
-### release-execution
-
-Coordinates explicitly authorized GitHub Releases for the Frey Skills Codex
-plugin using existing native preparation, annotated-tag, workflow, and archive
-verification capabilities. Discovery and invocation do not authorize publication.
-
-It binds named effects to a maintainer-approved repository, immutable commit,
-and version; rechecks required evidence and holds before writes; preserves
-existing versions; and reports observed or possible effects after partial failure.
-It stops within finite action/verification bounds without automatic retries,
-workflow reruns, overwriting, cleanup, or credential procurement. Existing
-publications are independently verified rather than blindly repeated.
-
-Outputs distinguish `PUBLISHED_VERIFIED`, `ALREADY_PUBLISHED_VERIFIED`, `PARTIAL`,
-and `BLOCKED`. Local candidate evidence, public bytes, and desktop compatibility
-remain separate. See the [specification](docs/release-execution-scope.md) and
-[development plan](docs/release-execution-implementation-plan.md).
-
-```text
-Use $release-execution to verify this identified Frey Skills GitHub release;
-report its public artifacts and any incomplete effects without publication writes.
-```
-
 ## Workflow
 
 The primary implementation lifecycle is:
@@ -446,16 +365,14 @@ release-readiness
 
 `debug` is optional when there is no unknown cause. `change-specification` is
 optional when required behavior and contracts are already complete.
-`test-strategy` is an optional specialist workflow that can inform planning,
-test implementation, review of test sufficiency, migration confidence, and
-release testing. It is not a mandatory stage for every change.
+Ask `implementation-plan` for testing alone or include a detailed strategy
+with the plan when scenario-level traceability is useful.
 
 `release-readiness` is optional when a release decision is needed. It considers
 applicable evidence beyond testing and code review without executing the release.
 
-`release-execution` is a separate workflow for specifically authorized
-publication or verification. A readiness result cannot activate it or grant
-permission to tag, push, publish, or recover a partial release.
+Maintainers can [install the release executor separately](docs/migration-v2.md#maintainer-installation).
+Readiness never grants permission to publish.
 
 See the [worked example](docs/worked-example.md) for a complete JSON-export
 change, including user approvals, artifact handoffs, a failed verification,
@@ -512,7 +429,7 @@ Use implementation-plan to tighten this migration plan and preserve backward com
 ```
 
 ```text
-Create a change test strategy for this feature.
+Use $implementation-plan for a test strategy only. Prioritize risks for this feature.
 ```
 
 ```text
@@ -520,7 +437,7 @@ Design regression coverage for this confirmed defect.
 ```
 
 ```text
-Create a migration test strategy covering old/new compatibility and rollback.
+Use $implementation-plan for both migration steps and a test strategy covering compatibility and rollback.
 ```
 
 ```text
@@ -574,27 +491,9 @@ Each skill directory can include:
 - `assets/` — optional templates/resources
 - `evals/` — optional legacy behavioral fixtures and scorecards
 
-Current layout:
-
-```text
-change-specification/
-code-review/
-debug/
-implementation-plan/
-test-strategy/
-implementation-execution/
-iterative-self-review/
-release-readiness/
-release-execution/
-repository-orientation/
-architecture-decision/
-threat-modeling/
-```
-
-Each canonical skill contains a `SKILL.md`; individual skills may additionally
-contain `agents/`, `evals/`, `references/`, or `scripts/` according to their
-workflow. The `change-specification`, `test-strategy`, and `release-readiness`
-skills intentionally ship without an `evals/` directory.
+The [selector](#choose-a-skill) lists the public folders. Each supports
+independent installation. See [source ownership](CONTRIBUTING.md#source-of-truth)
+for the separate maintainer workflow.
 
 ## Quality Gates
 

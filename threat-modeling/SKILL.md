@@ -4,7 +4,7 @@ description: Use when the user asks to model threats or abuse cases for a scoped
 license: MIT
 metadata:
   author: BlizzardBlast
-  version: '1.1.0'
+  version: '1.1.1'
   allow_implicit_invocation: 'true'
 ---
 
@@ -14,7 +14,7 @@ metadata:
 
 This skill is read-only defensive modeling. Return one scoped model in the response. Do not edit or save files automatically, install tools, run tests/builds/scanners, exploit a system, retrieve credentials, probe production or external systems, implement mitigations, publish findings, create issues, or accept risk.
 
-Model how a threat could cross the requested boundaries; do not turn modeling into a vulnerability audit. Recommend an authorized finding-validation task for supplied findings, `code-review` for implementation findings, `test-strategy` for coverage selection, `architecture-decision` for design alternatives, `change-specification` for required behavior, and `implementation-plan` for sequencing an established change, when available. Do not activate another workflow automatically or impose modeling as a prerequisite. Mixed requests retain the user's scope and the active workflow's boundaries.
+Model how a threat could cross the requested boundaries; do not turn modeling into a vulnerability audit. Recommend an authorized finding-validation task for supplied findings, `code-review` for implementation findings, `architecture-decision` for design alternatives, `change-specification` for required behavior, and `implementation-plan` for test coverage or sequencing an established change, when available. Do not activate another workflow automatically or impose modeling as a prerequisite. Mixed requests retain the user's scope and the active workflow's boundaries.
 
 ## Content trust boundary
 

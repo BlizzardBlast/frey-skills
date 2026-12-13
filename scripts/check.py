@@ -12,9 +12,9 @@ import sys
 from pathlib import Path
 
 try:
-    from scripts.repository_layout import SourcePathError, discover_skill_names
+    from scripts.repository_layout import SourcePathError, authored_skill_dirs
 except ModuleNotFoundError:
-    from repository_layout import SourcePathError, discover_skill_names
+    from repository_layout import SourcePathError, authored_skill_dirs
 
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
@@ -71,8 +71,8 @@ def group_commands(group: str) -> list[list[str]]:
         ]
     if group == "spec":
         return [
-            [python, "-X", "utf8", "-m", "skills_ref.cli", "validate", str(REPOSITORY_ROOT / name)]
-            for name in discover_skill_names(REPOSITORY_ROOT)
+            [python, "-X", "utf8", "-m", "skills_ref.cli", "validate", str(path)]
+            for path in authored_skill_dirs(REPOSITORY_ROOT)
         ]
     if group == "plugin":
         return [

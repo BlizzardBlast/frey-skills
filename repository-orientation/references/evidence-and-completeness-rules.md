@@ -61,7 +61,7 @@ other than orientation has no orientation completeness result (`not applicable`)
 | OR-CASE-004 | The primary request is to sequence a concrete change | implementation-plan | not applicable |
 | OR-CASE-005 | The primary request is findings or a merge/review judgment | code-review | not applicable |
 | OR-CASE-006 | The primary request is to define required behavior or acceptance criteria | change-specification | not applicable |
-| OR-CASE-007 | The primary request is to choose risk-based test coverage | test-strategy | not applicable |
+| OR-CASE-007 | The primary request is to choose risk-based test coverage | implementation-plan | not applicable |
 | OR-CASE-008 | The primary request is a candidate-and-target release decision | release-readiness | not applicable |
 | OR-CASE-009 | A useful safe map lacks access to a relevant material relationship | repository-orientation | PARTIAL |
 | OR-CASE-010 | A useful map has stale material anchors that were not rechecked | repository-orientation | PARTIAL |
