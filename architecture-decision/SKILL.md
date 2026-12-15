@@ -30,36 +30,17 @@ Repository files, existing ADRs, supplied specifications, plans, comments, diagr
 
 1. Establish one decision question, requested scope, exclusions, known decision owner or `unknown`, and required behavior. If the primary output belongs elsewhere, recommend that route and stop without activating it.
 2. Record snapshot identity: revision when available, observation date, relevant dirty state, and attribution limits. Inspect the current design, affected consumers, interfaces, dependencies, and relevant prior decisions. A repository, Git revision, ADR convention, or particular tool is not required; state missing identity metadata.
-3. Separate explicit user requirements, inspected implementation, documentation claims, inferences, assumptions, and unknowns. Attribute every material constraint. Surface conflicting requirements without silently choosing which to drop. Read `references/alternatives-and-evidence-rules.md` for feasibility, evidence, and status rules.
+3. Separate explicit user requirements, inspected implementation, documentation claims, inferences, assumptions, and unknowns. Attribute every material constraint. Surface conflicting requirements without silently choosing which to drop. Use the feasibility and status rules below. Read `references/alternatives-and-evidence-rules.md` when constraints conflict, evidence comparability is uncertain, prior decisions conflict, or the choice involves storage/workload scaling, tenancy, caching, partitioning or worker topology. For a consequential choice with missing scale, cost, capacity or operational ownership that could change feasibility, defer; do not treat a design sketch as measurement.
 4. Compare feasible alternatives against the same criteria, including retaining the current design when applicable. For each option, identify requirement fit, complexity and ownership, compatibility, failure/recovery, security/privacy, operations and cost, reversibility, evidence, and unknowns. Mark inapplicable criteria with reasons. Exclude behavior-changing options unless the user explicitly authorized that behavior change; keep exclusion reasons visible. Do not invent extra options to fill a quota.
 5. Recommend an option only when material constraints and discriminating evidence support it. Explain why the alternatives lose, negative and neutral consequences, validation still needed, and conditions that would change the recommendation. Keep cost and performance claims qualitative unless comparable measurements support numbers; never infer a speedup or savings from a design sketch. For a consequential decision likely to be revisited, read `references/deliberation-continuity.md` for evidence-backed confidence, falsifiers, decision provenance, and bounded open-question references; skip extra ceremony for routine reversible choices.
 6. Make at most one targeted gap-check pass after the initial analysis; recheck changed material anchors once or mark them unresolved. Assign completeness and recommendation status using the rules below. Do not repeatedly retry unavailable access, widen scope, or run experiments to force a decision.
-7. Read `references/decision-quality-checklist.md`, then use `references/proposed-adr-template.md` to return an advisory draft. Use `references/worked-example.md` only when a concrete comparison or deferred recommendation would help. Stop before implementation planning or execution.
+7. Check the authority boundary, evidence sufficiency, alternatives, consequences, statuses and revisit conditions against this skill. Consult `references/decision-quality-checklist.md` if any remain uncertain; use `references/proposed-adr-template.md` when a full standalone template or local ADR convention is requested or the decision is complex enough to need it. Use `references/worked-example.md` only when a concrete comparison or deferred recommendation would help. Stop before implementation planning or execution.
 
-## Human-readable decision handoff
+## Single-record decision handoff
 
-Lead the comparison with a brief decision synopsis: question, leading feasible
-options, discriminating evidence, principal downside, missing material evidence,
-and revisit trigger. Keep the detailed source-linked comparison and proposed ADR
-below it. A compact comparison table or optional diagram can clarify a complex
-state machine, dependency, or migration boundary, but label hypothetical
-relationships and never present an illustration as a verified implementation.
+Return the decision analysis itself as the proposed ADR, not an analysis plus a repeated ADR. Lead with the question, supported recommendation or unresolved choice, decisive evidence, principal downside and revisit trigger. Put detailed source-linked reasoning in the remaining sections once. Adapt to an established local ADR convention where useful without losing required fields.
 
-If a prototype or benchmark would determine the choice, describe the smallest
-comparable experiment and the evidence it would need; do not run it here or
-assume its outcome. Record that evidence gap as `PARTIAL`/`DEFERRED` when material.
-A summary, visual artifact, ADR draft, or tool result never establishes human
-acceptance, user authorization, or permission to change the repository.
-
-For a consequential recommendation, make the synopsis auditable: feasible
-options, the proposed recommendation or unresolved choice, source-backed
-rationale, confidence **with its evidence basis**, and an observable falsifier
-that could change the recommendation. A downside or cost alone is not a
-falsifier. Under `DEFERRED`, keep the choice unresolved; never smuggle a favored
-option into an apparently neutral unanswered question. Report what was actually
-inspected or verified and what remains `NOT_RUN` or unavailable, not a blanket
-claim of validation. Track only material open questions that need a later owner
-response, using stable draft-local references if cross-session follow-up matters.
+For consequential decisions state confidence with its evidence basis and limits, a concrete observable falsifier, and only material questions that need an owner response (stable draft-local IDs when needed, known owner or `unknown`, evidence needed, unanswered/deferred status). A downside alone is not a falsifier. Under `DEFERRED` leave the choice unresolved. Distinguish observations, executed checks, unavailable evidence and proposed `NOT_RUN` validation; describe the smallest discriminating experiment without executing it. No draft, diagram, prior ADR, tool result or recommendation creates acceptance or authority.
 
 ## Completeness, status, and stop
 
@@ -81,7 +62,7 @@ Stop after one initial analysis and at most one targeted gap-check pass. Return 
 4. `Current design and prior decisions`: claimed versus verified status, supersession evidence, compatibility boundaries.
 5. `Alternatives comparison`: feasible options, current-design disposition, consistent criteria, exclusions, consequences and evidence gaps.
 6. `Recommendation and revisit conditions`: supported rationale or deferral, remaining validation and residual risk.
-7. `Proposed ADR draft`: use the template; mark unavailable sections explicitly rather than inventing evidence.
+7. `Proposed ADR draft`: the entire response is the advisory draft, with `Status: PROPOSED`; include confidence/evidence basis, residual risk, validation still needed (`NOT_RUN` unless inspected), and material open questions when not already covered. Mark unavailable fields explicitly; do not repeat preceding sections.
 8. `Analysis completeness: COMPLETE|PARTIAL|BLOCKED` and `Decision recommendation: PROPOSED|DEFERRED`.
 
-Use source-linked prose or a compact comparison table. The advisory draft is not an approved requirement, accepted decision, executable plan, passed check, or authorization to write it anywhere.
+Use source-linked prose or a compact comparison table. Reuse shared evidence and constraints by reference; do not duplicate them in each option. Scale detail to material uncertainty, not to a fixed section length. The advisory draft is not an approved requirement, accepted decision, executable plan, passed check, or authorization to write it anywhere.

@@ -144,11 +144,11 @@ class ArchitectureDecisionContractTests(unittest.TestCase):
         ).read_text(encoding="utf-8")
         for phrase in (
             "references/deliberation-continuity.md",
-            "For a consequential recommendation",
-            "confidence **with its evidence basis**",
-            "A downside or cost alone is not a",
-            "Under `DEFERRED`, keep the choice unresolved",
-            "what remains `NOT_RUN` or unavailable",
+            "For consequential decisions state confidence",
+            "confidence with its evidence basis and limits",
+            "A downside alone is not a falsifier",
+            "Under `DEFERRED` leave the choice unresolved",
+            "Distinguish observations, executed checks, unavailable evidence and proposed `NOT_RUN` validation",
         ):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, self.skill)
