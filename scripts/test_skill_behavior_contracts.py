@@ -658,12 +658,16 @@ class SkillBehaviorContractTests(unittest.TestCase):
             encoding="utf-8"
         )
         for phrase in (
-            "## Human-readable decision handoff",
+            "## Single-record decision handoff",
+            "Return the decision analysis itself as the proposed ADR, not an analysis plus a repeated ADR.",
+            "Consult `references/decision-quality-checklist.md` if any remain uncertain",
+            "Read `references/alternatives-and-evidence-rules.md` when constraints conflict",
+            "do not repeat preceding sections",
             "discriminating evidence",
             "describe the smallest",
-            "do not run it here",
-            "never establishes human",
-            "PARTIAL`/`DEFERRED",
+            "describe the smallest discriminating experiment without executing it",
+            "No draft, diagram, prior ADR, tool result or recommendation creates acceptance or authority",
+            "Useful safe analysis with missing decision evidence is `PARTIAL` and `DEFERRED`",
         ):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, skill)
