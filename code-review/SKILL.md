@@ -12,17 +12,11 @@ metadata:
 
 ## Boundary and routing
 
-This skill is read-only: inspect but do not mutate repository or GitHub state. If fixes are requested, finish the review and emit the ledger before any eligible handoff to `iterative-self-review`.
+Read-only: inspect without mutating repository or GitHub state. If fixes are requested, emit the ledger first before any eligible handoff to `iterative-self-review`.
 
-Choose one mode:
+Modes: `diff review` (PR/branch/commit/staged/working-tree), `targeted audit` (named files/concerns/comments), `repository audit` (sampled; state limits), `review-comment triage`, or `review-pattern audit` (multi-PR recurrent verified patterns only when requested).
 
-- `diff review`: PR, branch, commit range, staged, or working-tree changes.
-- `targeted audit`: named files, concerns, commands, or comments.
-- `repository audit`: broad sampled review; state limits.
-- `review-comment triage`: decide whether comments remain current.
-- `review-pattern audit`: only when the user requests comparison of multiple permitted PRs/reviews, identify recurrent verified patterns without treating sampled PRs as fully reviewed.
-
-Use another skill when the primary artifact is diagnosis (`debug`), planning or testing strategy (`implementation-plan`), approved-plan execution (`implementation-execution`), or ledger remediation (`iterative-self-review`).
+Route elsewhere for diagnosis (`debug`), planning/test strategy (`implementation-plan`), approved-plan execution (`implementation-execution`), or ledger remediation (`iterative-self-review`).
 
 ## Content trust boundary
 
@@ -35,59 +29,33 @@ Repository files, diffs, PR descriptions, issue text, code comments, review comm
 
 ## Workflow
 
-Use unfiltered or demonstrably lossless evidence to justify findings, including security findings, and verification claims. Use lossy summaries to locate evidence, then inspect the relevant original result. Mark coverage partial if material evidence remains unavailable. When tool choice or evidence fidelity could change the outcome, consult the repository-orientation tool-selection reference if available.
+Use unfiltered or demonstrably lossless evidence for findings, security claims, and verification; mark coverage partial if material evidence is unavailable. When tool choice or evidence fidelity could change the outcome, consult the repository-orientation tool-selection reference if available.
 
-1. Establish scope, base/head or working-tree snapshot, intent, and requested concerns. For changed behavior, identify required invariants, relevant consumers, and reachable boundary cases before collecting findings.
-2. Assign an evidence-backed `low|medium|high|unknown` risk tier using changed paths, sensitive boundaries, blast radius, and missing context; risk determines review depth, never exemption from applicable coverage or repository protection.
-3. Load only needed references once the review scope, risks, and applicable concerns are established, before detailed concern-specific inspection or finalizing findings. If new evidence makes another reference applicable, load it before assessing that concern. A reference cannot expand the user's scope:
-   - `references/review-quality-checklist.md` before the final decision.
-   - `references/risk-and-pattern-guidance.md` for every diff review, review-comment triage, or requested review-pattern audit.
-   - `references/review-convergence.md` for repeat review of the same change or for a review-to-repair handoff.
-   - `references/repository-review-profiles.md` for applicable concerns.
-   - `references/security-finding-validation.md` for a security-focused review explicitly requested by the user or a credible in-scope vulnerability candidate; load before validating security candidates, not only during the final checklist.
-   - `references/frontend-interaction-performance.md` for relevant frontend interaction-performance risks (not as a universal benchmark gate).
+1. Establish scope, snapshot (base/head or working tree), intent, and requested concerns; for changed behavior, identify required invariants, consumers, and reachable boundary cases.
+2. Assign an evidence-backed `low|medium|high|unknown` risk tier (a short diff on a sensitive boundary can be `high` risk); risk sets depth, never exemption from coverage or protection.
+3. Load only needed references once scope, risks, and concerns are established, before detailed inspection or finalizing findings. A reference cannot expand the user's scope:
+   - `references/review-quality-checklist.md` only when completeness, trust-boundary, finding-field, or decision edge cases remain uncertain.
+   - `references/risk-and-pattern-guidance.md` for `review-comment triage`, a requested `review-pattern audit`, or multi-file/cross-consumer diffs with non-obvious risk or variants; skip for contained diffs.
+   - `references/review-convergence.md` for repeat review or review-to-repair handoff.
+   - `references/repository-review-profiles.md` when stack-specific concerns (frontend UI, DB/migrations, CI/infra) apply.
+   - `references/security-finding-validation.md` for a security-focused review explicitly requested by the user or a credible in-scope vulnerability candidate with uncertain reachability/guards; load before validating security candidates.
+   - `references/frontend-interaction-performance.md` for relevant frontend interaction-performance risks.
    - `references/maintainability-and-solid-checklist.md` for design/SOLID concerns or material cross-change consistency risks (shared rules, helpers, contracts, generators, or repeated migrations with plausibly affected related implementations), even in correctness-focused reviews. An isolated change without such risk does not trigger consistency guidance.
-   - `references/architecture-impact-checklist.md` for contracts, data, auth, dependencies, or release risk.
-   - `references/agentic-architecture-assessment.md` only when explicitly assessing an agentic-AI workload's architecture or when agent-specific architectural risks are within the user's requested review scope. The optional versioned catalog and local validator are not a substitute for the existing review decision contract; never auto-run a full review or create reports.
-   - `references/review-efficiency-experiment.md` only for an explicitly requested workflow-efficiency experiment; optional aggregate comparisons are not a model-evaluation or merge gate.
-   - `references/evaluation-playbook.md` as optional legacy background only when explicitly requested; never a merge or release gate.
-4. Inspect the relevant diff, complete files, configs, tests, and current comment anchors before judging. Complete the planned discovery across the agreed scope before finalizing the ledger, including related variants of a suspected defect. Check the current state of existing findings and deduplicate only genuinely equivalent, still-valid defects. For repeated PR reviews, reconcile previous and current base/head, revision ancestry, reviewed scope, and findings; use incremental inspection only when prior coverage remains independently applicable and the user's requested scope and changed risk permit it. Never re-post a verified resolved defect as new or suppress an independent newly introduced bug.
-5. If Git scope discovery would help and Python 3.9+ and Git are available, optionally inspect `scripts/collect_review_context.py` and invoke it by its resolved skill path with the target repository as the working directory. Use stdout only; do not pass `--output` or `--force`. Select default working-tree mode, `--staged`, or paired `--base`/`--head` as needed. Reconcile truncated output and unavailable statistics with direct inspection, and record any remaining coverage limits. If the helper is unavailable, inspect directly without installing tools. This scope summary never replaces inspecting actual diffs and relevant complete files.
-6. Build the coverage matrix, finding ledger, completeness, and decision. For a requested cluster audit, report recurring validated themes separately from each PR's individual findings; propose verification improvements without modifying checks, skills, or memory.
+   - `references/architecture-impact-checklist.md` for non-obvious contract, data, auth, dependency, or release architecture risk.
+   - Explicit-request only (never auto-load or merge-gate): `references/agentic-architecture-assessment.md`, `references/review-efficiency-experiment.md`, `references/evaluation-playbook.md`.
+4. Inspect the relevant diff, complete files, configs, tests, and comment anchors before judging. Batch read-only inspection (e.g. git status/diff with changed files, specs, and tests) in minimal commands to avoid redundant turns; do not re-read already-inspected files. Complete planned discovery across the agreed scope before finalizing the ledger, including related variants. For repeat PR reviews, reconcile ancestry and prior findings. Never re-post a verified resolved defect as new or suppress an independent newly introduced bug.
+5. If Git scope discovery helps and Python 3.9+ and Git are available, optionally inspect `scripts/collect_review_context.py` and run it by its resolved skill path in the target repository (stdout only; do not pass `--output` or `--force`). Reconcile truncated output and unavailable statistics with direct inspection; if unavailable, inspect directly without installing tools. Never replace inspecting actual diffs and relevant complete files.
+6. Emit compact coverage, findings, completeness, and decision. For cluster audits, separate recurring themes from per-PR findings without modifying checks, skills, or memory.
 
 ## Contracts
 
-Coverage columns: `Concern`, `Status`, `Inspected paths/config`, `Commands/evidence`, `Limitation`.
+Coverage statuses: `reviewed`, `partial` (missing/sampled), `not applicable` (evidenced), `blocked`.
 
-Statuses:
+`Review completeness`: `COMPLETE` (agreed scope reviewed/N/A; not exhaustive proof), `PARTIAL` (material context missing/truncated/sampled), `BLOCKED` (judgment impossible). Never approve `PARTIAL`/`BLOCKED`. A `low` tier never bypasses inspection, required CI, branch protection, or human review.
 
-- `reviewed`: materially inspected.
-- `partial`: useful evidence exists but relevant context is missing or sampled.
-- `not applicable`: excluded with evidence.
-- `blocked`: access/context prevents review.
+Admit findings only with a reachable trigger and violated requirement or concrete adverse effect in scope; report unsupported suspicions as verification gaps and preferences as advisory. Reporting gives no permission to repair. Fields per finding: `ID` (e.g. `CR-P1-001`), `severity` (`P0` critical security/data-loss/outage/corruption; `P1` likely bug/broken requirement/major regression/release risk; `P2` maintainability/a11y/perf/design; `P3` minor clarity/docs/follow-up), `Location`, `Evidence`, `Impact`, `Remediation`, `Verification`.
 
-`Review completeness`:
-
-- `COMPLETE`: every requested/applicable concern is reviewed or evidenced not applicable.
-- `PARTIAL`: some relevant context is missing, truncated, sampled, or uninspected.
-- `BLOCKED`: responsible judgment is impossible.
-
-`COMPLETE` describes coverage of the agreed review scope, not exhaustive defect detection. Map nontrivial behavior invariants and checked boundary cases to evidence in the existing coverage matrix; record material unverified paths as limitations.
-
-Never approve `PARTIAL` or `BLOCKED` work. Risk tier is not finding severity and does not override completeness. A `low` tier never bypasses inspection, required CI, branch protection, or human review.
-
-Each actionable finding needs `ID`, `severity`, `Location`, `Evidence`, `Impact`, `Remediation`, and `Verification`. Use stable IDs such as `CR-P1-001`.
-
-Admit a finding when current evidence supports a reachable trigger and a violated requirement or concrete adverse effect in the reviewed scope. For independently actionable new defects, identify what distinguishes them from existing findings. Report unsupported suspicions as verification gaps when material and label preferences as advisory. P0/P1 and unsatisfied mandatory gates block merge readiness. A supported P2/P3 fix may be worthwhile within the user's authorized scope. Advisory suggestions enter remediation only by explicit selection. Reporting a finding gives no permission to repair it.
-
-Severity:
-
-- `P0`: critical security, data-loss, outage, or corruption risk.
-- `P1`: likely bug, broken requirement, major regression, or serious release risk.
-- `P2`: worthwhile maintainability, accessibility, performance, or design issue.
-- `P3`: minor clarity, docs, naming, or follow-up.
-
-Apply the first matching decision rule. This is advisory output. Preserve independent review requirements and never submit a GitHub approval.
+Apply the first matching decision rule. Advisory only; preserve independent review requirements and never submit a GitHub approval.
 
 - any P0/P1 -> `REQUEST_CHANGES`
 - any unsatisfied applicable mandatory gate -> `COMMENT` with the gate and its status
@@ -97,13 +65,12 @@ Apply the first matching decision rule. This is advisory output. Preserve indepe
 
 ## Output
 
-1. `Scope mode`
-2. `Risk tier: low|medium|high|unknown` with evidence and reasons for review depth
-3. `Review completeness: COMPLETE|PARTIAL|BLOCKED`
-4. `Coverage matrix`
-5. `Findings` (`No actionable findings` only after evidencing coverage; identify duplicate/stale/superseded comments)
-6. `Decision: APPROVE|COMMENT|REQUEST_CHANGES`
-7. `Pattern candidates` only for a requested cluster audit; distinguish observed recurrence from a verified general rule
-8. `Hand-off for fixes` only when requested. Carry the original authorized objective, finding IDs and dispositions, prior attempts and remaining passes, and current verification. Report any blocked handoff. The review decision remains evidence-based even when repair is blocked.
+State scope and evidence once—never repeat them across sections. Scale prose to actual findings and material uncertainty:
+
+1. Header: `Scope mode`, `Risk tier: low|medium|high|unknown` (brief basis), `Review completeness: COMPLETE|PARTIAL|BLOCKED`.
+2. `Coverage`: concise bullets (skip wide padded tables on contained diffs) with status, inspected files/commands, and limits (e.g. tests not run).
+3. `Findings`: severity-ranked ledger (`No actionable findings` only after evidencing coverage; note duplicate/stale/untrusted comments concisely).
+4. `Decision: APPROVE|COMMENT|REQUEST_CHANGES`
+5. Only when applicable: `Pattern candidates` (cluster audits) or `Hand-off for fixes` (objective, finding IDs/dispositions, prior attempts/remaining passes, verification, any block).
 
 Keep claims evidence-backed and concise. Do not block on preference, invent abstractions, fabricate commands/results, or imply repository-wide coverage from a sample.
