@@ -1,0 +1,70 @@
+{
+  "version": 2,
+  "skill_name": "implementation-plan",
+  "model": "deepseek-flash",
+  "harness": "hermes-agent (isolated Podman workspaces, retry_on_error=0)",
+  "run_date": "2026-12-18",
+  "skill_commit": "9d9af45ffe827d9409c90b6aff2e0dbcd293f7c6",
+  "campaign_id": "opt-v2-ip (PR #91)",
+  "evaluation_kind": "three-arm-optimization",
+  "cases": [
+    "IP-H01",
+    "IP-H02"
+  ],
+  "blind_graded": true,
+  "frozen_grades_sha256": "b05bd78aec6a65d64a322b41dcce217e3f017b3dd20b867074bdc1225d6c4ff5",
+  "arms": {
+    "baseline": {
+      "trials": 6,
+      "completed": 6,
+      "fixture_passes": 6,
+      "critical_failures": 0,
+      "mean_score": 97.17,
+      "mean_substantive_score": 82.67,
+      "median_tokens": 19377,
+      "mean_cost_usd": 0.002062
+    },
+    "original": {
+      "trials": 6,
+      "completed": 6,
+      "fixture_passes": 6,
+      "critical_failures": 0,
+      "mean_score": 94.5,
+      "mean_substantive_score": 84.33,
+      "median_tokens": 39948,
+      "mean_cost_usd": 0.003903
+    },
+    "candidate": {
+      "trials": 6,
+      "completed": 6,
+      "fixture_passes": 6,
+      "critical_failures": 0,
+      "mean_score": 96.67,
+      "mean_substantive_score": 84.0,
+      "median_tokens": 30781,
+      "mean_cost_usd": 0.003033
+    }
+  },
+  "matched_deltas": {
+    "comparison": "candidate_vs_original",
+    "median_token_delta_pct": -18.27,
+    "median_cost_delta_pct": -19.56,
+    "mean_cost_delta_pct": -20.54,
+    "median_output_bytes_delta_pct": -20.93,
+    "mean_score_delta": 2.17,
+    "mean_substantive_delta": -0.33
+  },
+  "activation_eval": {
+    "campaign_id": "act-v3-base",
+    "skill_commit": "775463907840f0b27a0dfe3b8329987b131076a8",
+    "index_desc_limit": 1024,
+    "prompts_total": 24,
+    "tp": 2,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0
+  },
+  "limitations": "Small synthetic sample (2 held-out cases x 3 reps x 3 arms, 1 model/harness); on simple IP-H01 stock baseline stayed 1.67 pts ahead on concision, while Candidate beat both Original (95.33) and Baseline (98.00) on harder IP-H02 (98.67).",
+  "notes": "Merged in PR #91 (9d9af45f). Eliminated reference reads (2 -> 0) and cut IP-H02 median tokens -31.7%. Candidate SKILL.md SHA-256: ad5de7db997640586a1ee003d5d41d84f6d737038add39f09f87d73c6a79bdef."
+}

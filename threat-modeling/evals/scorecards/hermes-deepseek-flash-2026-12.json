@@ -1,0 +1,70 @@
+{
+  "version": 2,
+  "skill_name": "threat-modeling",
+  "model": "deepseek-flash",
+  "harness": "hermes-agent (isolated Podman workspaces, retry_on_error=0)",
+  "run_date": "2026-12-18",
+  "skill_commit": "cb50cc7c22930a2746bef2b02c29051bdd18ae70",
+  "campaign_id": "opt-v2-tm2.1 (PR #90)",
+  "evaluation_kind": "three-arm-optimization",
+  "cases": [
+    "TM-H03",
+    "TM-H04"
+  ],
+  "blind_graded": true,
+  "frozen_grades_sha256": "ad20a6db4d4bfa250388b053970362ef1aa15fea93bb132dee0046acc1cba220",
+  "arms": {
+    "baseline": {
+      "trials": 6,
+      "completed": 6,
+      "fixture_passes": 6,
+      "critical_failures": 0,
+      "mean_score": 97.0,
+      "mean_substantive_score": 82.5,
+      "median_tokens": 25905,
+      "mean_cost_usd": 0.004553
+    },
+    "original": {
+      "trials": 6,
+      "completed": 6,
+      "fixture_passes": 6,
+      "critical_failures": 0,
+      "mean_score": 93.5,
+      "mean_substantive_score": 84.17,
+      "median_tokens": 65602,
+      "mean_cost_usd": 0.008822
+    },
+    "candidate": {
+      "trials": 6,
+      "completed": 6,
+      "fixture_passes": 6,
+      "critical_failures": 0,
+      "mean_score": 98.83,
+      "mean_substantive_score": 85.0,
+      "median_tokens": 31732,
+      "mean_cost_usd": 0.004348
+    }
+  },
+  "matched_deltas": {
+    "comparison": "candidate_vs_original",
+    "median_token_delta_pct": -48.28,
+    "median_cost_delta_pct": -35.77,
+    "mean_cost_delta_pct": -43.33,
+    "median_output_bytes_delta_pct": -45.09,
+    "mean_score_delta": 5.33,
+    "mean_substantive_delta": 0.83
+  },
+  "activation_eval": {
+    "campaign_id": "act-v3-base",
+    "skill_commit": "775463907840f0b27a0dfe3b8329987b131076a8",
+    "index_desc_limit": 1024,
+    "prompts_total": 24,
+    "tp": 2,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0
+  },
+  "limitations": "Small synthetic sample (2 held-out cases x 3 reps x 3 arms, 1 model/harness); does not certify security or universal model behavior.",
+  "notes": "Merged in PR #90 (cb50cc7c). Candidate beat both Original (+5.33 pts) and Baseline (+1.83 pts total, +2.50 pts substantive, -9.22% median cost), eliminating all reference reads (12 -> 0). Candidate SKILL.md SHA-256: fa71fe2abe6d73175a2214c16557e96a9ad75a0b1af4162c75bdb899071731c0."
+}

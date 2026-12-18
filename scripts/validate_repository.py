@@ -392,133 +392,307 @@ class Validator:
             data = self.read_json_object(scorecard_file)
             if data is None:
                 continue
-            if data.get("version") != 1:
-                self.add_error(scorecard_file, "version must equal 1")
-            if data.get("skill_name") != skill_dir.name:
-                self.add_error(scorecard_file, f"skill_name must equal {skill_dir.name!r}")
-            for key in ("model", "product_surface", "run_date", "skill_commit"):
-                value = data.get(key)
-                if not isinstance(value, str) or not value.strip():
-                    self.add_error(scorecard_file, f"{key} must be a non-empty string")
-
-            results = data.get("results")
-            if not isinstance(results, list) or not results:
-                self.add_error(scorecard_file, "results must be a non-empty list")
+            version = data.get("version")
+            if version == 2:
+                self.validate_v2_scorecard(scorecard_file, skill_dir, data)
                 continue
+            if version != 1:
+                self.add_error(scorecard_file, "version must equal 1 or 2")
+            self.validate_v1_scorecard(scorecard_file, skill_dir, data, expected_ids)
 
-            seen_ids: set[str] = set()
-            for index, result in enumerate(results):
-                label = f"results[{index}]"
-                if not isinstance(result, dict):
+    def validate_v1_scorecard(
+        self,
+        scorecard_file: Path,
+        skill_dir: Path,
+        data: dict[str, Any],
+        expected_ids: set[str],
+    ) -> None:
+        if data.get("skill_name") != skill_dir.name:
+            self.add_error(scorecard_file, f"skill_name must equal {skill_dir.name!r}")
+        for key in ("model", "product_surface", "run_date", "skill_commit"):
+            value = data.get(key)
+            if not isinstance(value, str) or not value.strip():
+                self.add_error(scorecard_file, f"{key} must be a non-empty string")
+
+        results = data.get("results")
+        if not isinstance(results, list) or not results:
+            self.add_error(scorecard_file, "results must be a non-empty list")
+            return
+
+        seen_ids: set[str] = set()
+        for index, result in enumerate(results):
+            label = f"results[{index}]"
+            if not isinstance(result, dict):
+                self.add_error(scorecard_file, f"{label} must be an object")
+                continue
+            eval_id = result.get("eval_id")
+            if not isinstance(eval_id, str) or not eval_id.strip():
+                self.add_error(scorecard_file, f"{label}.eval_id must be a non-empty string")
+            elif eval_id in seen_ids:
+                self.add_error(scorecard_file, f"{label}.eval_id duplicates {eval_id!r}")
+            else:
+                seen_ids.add(eval_id)
+
+            case_type = result.get("case_type")
+            valid_case_type = isinstance(case_type, str) and case_type in {"trigger", "non-trigger"}
+            if not valid_case_type:
+                self.add_error(scorecard_file, f"{label}.case_type must be trigger or non-trigger")
+            if result.get("trials") != 10:
+                self.add_error(scorecard_file, f"{label}.trials must equal 10")
+            numeric_fields = (
+                "triggers",
+                "accepted_activation",
+                "assertion_passes",
+                "assertion_denominator",
+                "automatic_failures",
+            )
+            numeric_values: dict[str, int] = {}
+            for key in numeric_fields:
+                value = result.get(key)
+                if not isinstance(value, int) or isinstance(value, bool) or value < 0 or value > 10:
+                    self.add_error(scorecard_file, f"{label}.{key} must be an integer from 0 to 10")
+                else:
+                    numeric_values[key] = value
+
+            triggers = numeric_values.get("triggers")
+            accepted_activation = numeric_values.get("accepted_activation")
+            assertion_passes = numeric_values.get("assertion_passes")
+            assertion_denominator = numeric_values.get("assertion_denominator")
+            automatic_failures = numeric_values.get("automatic_failures")
+
+            if valid_case_type and triggers is not None:
+                expected_accepted = triggers if case_type == "trigger" else 10 - triggers
+                if accepted_activation is not None and accepted_activation != expected_accepted:
+                    self.add_error(
+                        scorecard_file,
+                        f"{label}.accepted_activation must equal {expected_accepted} for its case type",
+                    )
+            if (
+                accepted_activation is not None
+                and assertion_denominator is not None
+                and assertion_denominator != accepted_activation
+            ):
+                self.add_error(
+                    scorecard_file,
+                    f"{label}.assertion_denominator must equal accepted_activation",
+                )
+            if (
+                assertion_passes is not None
+                and assertion_denominator is not None
+                and assertion_passes > assertion_denominator
+            ):
+                self.add_error(
+                    scorecard_file,
+                    f"{label}.assertion_passes must not exceed assertion_denominator",
+                )
+
+            trials = result.get("trials")
+            if (
+                automatic_failures is not None
+                and isinstance(trials, int)
+                and not isinstance(trials, bool)
+                and automatic_failures > trials
+            ):
+                self.add_error(
+                    scorecard_file,
+                    f"{label}.automatic_failures must not exceed trials",
+                )
+
+            recorded_result = result.get("result")
+            if not isinstance(recorded_result, str) or recorded_result not in {"pass", "fail"}:
+                self.add_error(scorecard_file, f"{label}.result must be pass or fail")
+            elif all(
+                value is not None
+                for value in (
+                    accepted_activation,
+                    assertion_passes,
+                    assertion_denominator,
+                    automatic_failures,
+                )
+            ):
+                computed_pass = (
+                    accepted_activation >= 9
+                    and assertion_passes == assertion_denominator
+                    and automatic_failures == 0
+                )
+                expected_result = "pass" if computed_pass else "fail"
+                if recorded_result != expected_result:
+                    self.add_error(
+                        scorecard_file,
+                        f"{label}.result must be {expected_result!r} for the recorded counts",
+                    )
+
+            notes = result.get("notes")
+            if notes is not None and not isinstance(notes, str):
+                self.add_error(scorecard_file, f"{label}.notes must be a string when provided")
+
+        missing_ids = sorted(expected_ids - seen_ids)
+        extra_ids = sorted(seen_ids - expected_ids)
+        if missing_ids:
+            self.add_error(scorecard_file, "missing eval IDs: " + ", ".join(missing_ids))
+        if extra_ids:
+            self.add_error(scorecard_file, "unknown eval IDs: " + ", ".join(extra_ids))
+
+    def validate_v2_scorecard(
+        self,
+        scorecard_file: Path,
+        skill_dir: Path,
+        data: dict[str, Any],
+    ) -> None:
+        def is_number(value: Any) -> bool:
+            return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+        def is_int(value: Any) -> bool:
+            return isinstance(value, int) and not isinstance(value, bool)
+
+        if data.get("skill_name") != skill_dir.name:
+            self.add_error(scorecard_file, f"skill_name must equal {skill_dir.name!r}")
+        for key in ("model", "harness", "run_date", "skill_commit", "campaign_id", "limitations"):
+            value = data.get(key)
+            if not isinstance(value, str) or not value.strip():
+                self.add_error(scorecard_file, f"{key} must be a non-empty string")
+
+        allowed_kinds = {
+            "three-arm-optimization",
+            "two-arm-optimization",
+            "baseline-vs-skill",
+            "routing-only",
+        }
+        evaluation_kind = data.get("evaluation_kind")
+        if not isinstance(evaluation_kind, str) or evaluation_kind not in allowed_kinds:
+            self.add_error(
+                scorecard_file,
+                "evaluation_kind must be one of " + ", ".join(sorted(allowed_kinds)),
+            )
+
+        cases = data.get("cases")
+        if not isinstance(cases, list) or not cases:
+            self.add_error(scorecard_file, "cases must be a non-empty list")
+        else:
+            seen_cases: set[str] = set()
+            for index, case_id in enumerate(cases):
+                if not isinstance(case_id, str) or not case_id.strip():
+                    self.add_error(scorecard_file, f"cases[{index}] must be a non-empty string")
+                elif case_id in seen_cases:
+                    self.add_error(scorecard_file, f"cases[{index}] duplicates {case_id!r}")
+                else:
+                    seen_cases.add(case_id)
+
+        if not isinstance(data.get("blind_graded"), bool):
+            self.add_error(scorecard_file, "blind_graded must be a boolean")
+
+        frozen_sha = data.get("frozen_grades_sha256")
+        if frozen_sha is not None and (not isinstance(frozen_sha, str) or not frozen_sha.strip()):
+            self.add_error(scorecard_file, "frozen_grades_sha256 must be a non-empty string when provided")
+
+        arms = data.get("arms")
+        allowed_arms = {"baseline", "original", "skill", "candidate"}
+        if not isinstance(arms, dict) or not arms:
+            self.add_error(scorecard_file, "arms must be a non-empty object")
+        else:
+            for arm_name, arm in arms.items():
+                label = f"arms.{arm_name}"
+                if arm_name not in allowed_arms:
+                    self.add_error(scorecard_file, f"{label} is not an allowed arm name")
+                if not isinstance(arm, dict):
                     self.add_error(scorecard_file, f"{label} must be an object")
                     continue
-                eval_id = result.get("eval_id")
-                if not isinstance(eval_id, str) or not eval_id.strip():
-                    self.add_error(scorecard_file, f"{label}.eval_id must be a non-empty string")
-                elif eval_id in seen_ids:
-                    self.add_error(scorecard_file, f"{label}.eval_id duplicates {eval_id!r}")
-                else:
-                    seen_ids.add(eval_id)
+                trials = arm.get("trials")
+                if not is_int(trials) or trials <= 0:
+                    self.add_error(scorecard_file, f"{label}.trials must be a positive integer")
+                    trials = None
+                for count_key in ("completed", "fixture_passes", "critical_failures"):
+                    count = arm.get(count_key)
+                    if not is_int(count) or count < 0:
+                        self.add_error(scorecard_file, f"{label}.{count_key} must be a non-negative integer")
+                    elif trials is not None and count > trials:
+                        self.add_error(scorecard_file, f"{label}.{count_key} must not exceed trials")
+                for bounded_key, upper in (("mean_score", 100), ("mean_substantive_score", 85)):
+                    score = arm.get(bounded_key)
+                    if score is not None and (not is_number(score) or score < 0 or score > upper):
+                        self.add_error(scorecard_file, f"{label}.{bounded_key} must be a number from 0 to {upper}")
+                for non_neg_key in ("median_tokens", "mean_cost_usd"):
+                    metric = arm.get(non_neg_key)
+                    if metric is not None and (not is_number(metric) or metric < 0):
+                        self.add_error(scorecard_file, f"{label}.{non_neg_key} must be a non-negative number")
 
-                case_type = result.get("case_type")
-                valid_case_type = isinstance(case_type, str) and case_type in {"trigger", "non-trigger"}
-                if not valid_case_type:
-                    self.add_error(scorecard_file, f"{label}.case_type must be trigger or non-trigger")
-                if result.get("trials") != 10:
-                    self.add_error(scorecard_file, f"{label}.trials must equal 10")
-                numeric_fields = (
-                    "triggers",
-                    "accepted_activation",
-                    "assertion_passes",
-                    "assertion_denominator",
-                    "automatic_failures",
-                )
-                numeric_values: dict[str, int] = {}
-                for key in numeric_fields:
-                    value = result.get(key)
-                    if not isinstance(value, int) or isinstance(value, bool) or value < 0 or value > 10:
-                        self.add_error(scorecard_file, f"{label}.{key} must be an integer from 0 to 10")
+        matched_deltas = data.get("matched_deltas")
+        if matched_deltas is not None:
+            if not isinstance(matched_deltas, dict):
+                self.add_error(scorecard_file, "matched_deltas must be an object when provided")
+            else:
+                comparison = matched_deltas.get("comparison")
+                if not isinstance(comparison, str) or not comparison.strip():
+                    self.add_error(scorecard_file, "matched_deltas.comparison must be a non-empty string")
+                for delta_key in (
+                    "median_token_delta_pct",
+                    "median_cost_delta_pct",
+                    "mean_cost_delta_pct",
+                    "median_output_bytes_delta_pct",
+                    "median_latency_delta_pct",
+                    "mean_score_delta",
+                    "mean_substantive_delta",
+                ):
+                    delta = matched_deltas.get(delta_key)
+                    if delta is not None and not is_number(delta):
+                        self.add_error(scorecard_file, f"matched_deltas.{delta_key} must be a number when provided")
+
+        activation_eval = data.get("activation_eval")
+        if activation_eval is not None:
+            if not isinstance(activation_eval, dict):
+                self.add_error(scorecard_file, "activation_eval must be an object when provided")
+            else:
+                for key in ("campaign_id", "skill_commit"):
+                    value = activation_eval.get(key)
+                    if not isinstance(value, str) or not value.strip():
+                        self.add_error(scorecard_file, f"activation_eval.{key} must be a non-empty string")
+                for key in ("index_desc_limit", "prompts_total"):
+                    value = activation_eval.get(key)
+                    if not is_int(value) or value <= 0:
+                        self.add_error(scorecard_file, f"activation_eval.{key} must be a positive integer")
+                counts: dict[str, int] = {}
+                for key in ("tp", "fp", "fn"):
+                    value = activation_eval.get(key)
+                    if not is_int(value) or value < 0:
+                        self.add_error(scorecard_file, f"activation_eval.{key} must be a non-negative integer")
                     else:
-                        numeric_values[key] = value
-
-                triggers = numeric_values.get("triggers")
-                accepted_activation = numeric_values.get("accepted_activation")
-                assertion_passes = numeric_values.get("assertion_passes")
-                assertion_denominator = numeric_values.get("assertion_denominator")
-                automatic_failures = numeric_values.get("automatic_failures")
-
-                if valid_case_type and triggers is not None:
-                    expected_accepted = triggers if case_type == "trigger" else 10 - triggers
-                    if accepted_activation is not None and accepted_activation != expected_accepted:
-                        self.add_error(
-                            scorecard_file,
-                            f"{label}.accepted_activation must equal {expected_accepted} for its case type",
-                        )
+                        counts[key] = value
+                prompts_total = activation_eval.get("prompts_total")
                 if (
-                    accepted_activation is not None
-                    and assertion_denominator is not None
-                    and assertion_denominator != accepted_activation
+                    is_int(prompts_total)
+                    and prompts_total > 0
+                    and len(counts) == 3
+                    and counts["tp"] + counts["fp"] + counts["fn"] > prompts_total
                 ):
                     self.add_error(
                         scorecard_file,
-                        f"{label}.assertion_denominator must equal accepted_activation",
+                        "activation_eval tp + fp + fn must not exceed prompts_total",
                     )
-                if (
-                    assertion_passes is not None
-                    and assertion_denominator is not None
-                    and assertion_passes > assertion_denominator
-                ):
-                    self.add_error(
-                        scorecard_file,
-                        f"{label}.assertion_passes must not exceed assertion_denominator",
-                    )
+                for rate_key in ("precision", "recall"):
+                    rate = activation_eval.get(rate_key)
+                    if not is_number(rate) or rate < 0 or rate > 1:
+                        self.add_error(scorecard_file, f"activation_eval.{rate_key} must be a number from 0 to 1")
+                if len(counts) == 3:
+                    precision = activation_eval.get("precision")
+                    recall = activation_eval.get("recall")
+                    if is_number(precision) and counts["tp"] + counts["fp"] > 0:
+                        expected_precision = counts["tp"] / (counts["tp"] + counts["fp"])
+                        if abs(precision - expected_precision) > 0.002:
+                            self.add_error(
+                                scorecard_file,
+                                "activation_eval.precision does not match tp / (tp + fp)",
+                            )
+                    if is_number(recall) and counts["tp"] + counts["fn"] > 0:
+                        expected_recall = counts["tp"] / (counts["tp"] + counts["fn"])
+                        if abs(recall - expected_recall) > 0.002:
+                            self.add_error(
+                                scorecard_file,
+                                "activation_eval.recall does not match tp / (tp + fn)",
+                            )
 
-                trials = result.get("trials")
-                if (
-                    automatic_failures is not None
-                    and isinstance(trials, int)
-                    and not isinstance(trials, bool)
-                    and automatic_failures > trials
-                ):
-                    self.add_error(
-                        scorecard_file,
-                        f"{label}.automatic_failures must not exceed trials",
-                    )
-
-                recorded_result = result.get("result")
-                if not isinstance(recorded_result, str) or recorded_result not in {"pass", "fail"}:
-                    self.add_error(scorecard_file, f"{label}.result must be pass or fail")
-                elif all(
-                    value is not None
-                    for value in (
-                        accepted_activation,
-                        assertion_passes,
-                        assertion_denominator,
-                        automatic_failures,
-                    )
-                ):
-                    computed_pass = (
-                        accepted_activation >= 9
-                        and assertion_passes == assertion_denominator
-                        and automatic_failures == 0
-                    )
-                    expected_result = "pass" if computed_pass else "fail"
-                    if recorded_result != expected_result:
-                        self.add_error(
-                            scorecard_file,
-                            f"{label}.result must be {expected_result!r} for the recorded counts",
-                        )
-
-                notes = result.get("notes")
-                if notes is not None and not isinstance(notes, str):
-                    self.add_error(scorecard_file, f"{label}.notes must be a string when provided")
-
-            missing_ids = sorted(expected_ids - seen_ids)
-            extra_ids = sorted(seen_ids - expected_ids)
-            if missing_ids:
-                self.add_error(scorecard_file, "missing eval IDs: " + ", ".join(missing_ids))
-            if extra_ids:
-                self.add_error(scorecard_file, "unknown eval IDs: " + ", ".join(extra_ids))
+        notes = data.get("notes")
+        if notes is not None and not isinstance(notes, str):
+            self.add_error(scorecard_file, "notes must be a string when provided")
 
     def validate_source_trailing_newlines(self) -> None:
         for path in self.walk_files(self.root):

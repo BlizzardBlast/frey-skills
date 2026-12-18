@@ -22,7 +22,7 @@ class ChangeSpecificationContractTests(unittest.TestCase):
     def setUp(self) -> None:
         self.skill_content = SKILL_FILE.read_text(encoding="utf-8")
 
-    def test_skill_structure_and_intentional_no_evals_contract(self) -> None:
+    def test_skill_structure_and_evals_contract(self) -> None:
         self.assertTrue(SKILL_FILE.is_file())
         self.assertTrue(AGENT_FILE.is_file())
         for reference in (
@@ -32,7 +32,8 @@ class ChangeSpecificationContractTests(unittest.TestCase):
         ):
             self.assertTrue((SKILL_ROOT / "references" / reference).is_file())
             self.assertIn(f"references/{reference}", self.skill_content)
-        self.assertFalse((SKILL_ROOT / "evals").exists())
+        self.assertTrue((SKILL_ROOT / "evals" / "evals.json").is_file())
+        self.assertTrue((SKILL_ROOT / "evals" / "scorecards").is_dir())
         self.assertNotIn("evaluation-playbook", self.skill_content)
 
     def test_skill_keeps_modes_and_implementation_neutral_boundary(self) -> None:

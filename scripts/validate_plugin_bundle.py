@@ -12,10 +12,10 @@ from typing import Any, Iterable, Optional
 
 try:
     from scripts.build_plugin import BuildError, reject_symlinks, validate_output_path
-    from scripts.repository_layout import SourcePathError, discover_skill_names, is_runtime_artifact, validate_source_path
+    from scripts.repository_layout import SourcePathError, discover_skill_names, is_plugin_excluded, validate_source_path
 except ModuleNotFoundError:
     from build_plugin import BuildError, reject_symlinks, validate_output_path
-    from repository_layout import SourcePathError, discover_skill_names, is_runtime_artifact, validate_source_path
+    from repository_layout import SourcePathError, discover_skill_names, is_plugin_excluded, validate_source_path
 
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
@@ -321,12 +321,12 @@ def validate_skill_parity(bundle: Path, errors: list[str]) -> None:
 
 
 def compare_trees(source: Path, generated: Path, label: str, errors: list[str]) -> None:
-    source_dirs = {path for path in relative_directories(source) if not is_runtime_artifact(path)}
+    source_dirs = {path for path in relative_directories(source) if not is_plugin_excluded(path)}
     generated_dirs = relative_directories(generated)
     if source_dirs != generated_dirs:
         errors.append(f"{label} directory layout does not match canonical source")
 
-    source_files = {path for path in relative_files(source) if not is_runtime_artifact(path)}
+    source_files = {path for path in relative_files(source) if not is_plugin_excluded(path)}
     generated_files = relative_files(generated)
     if source_files != generated_files:
         missing = sorted(source_files - generated_files)

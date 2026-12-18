@@ -15,7 +15,7 @@ from typing import Any
 from unittest import mock
 
 from scripts import build_plugin, validate_plugin_bundle
-from scripts.repository_layout import discover_skill_names, is_runtime_artifact
+from scripts.repository_layout import discover_skill_names, is_plugin_excluded, is_runtime_artifact
 
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
@@ -24,8 +24,9 @@ VALIDATE_SCRIPT = REPOSITORY_ROOT / "scripts" / "validate_plugin_bundle.py"
 EXPECTED_SKILLS = discover_skill_names(REPOSITORY_ROOT)
 
 
-def relative_files(root: Path) -> list[Path]:
-    return sorted(path.relative_to(root) for path in root.rglob("*") if path.is_file() and not is_runtime_artifact(path.relative_to(root)))
+def relative_files(root: Path, *, plugin_bundle: bool = False) -> list[Path]:
+    exclude = is_plugin_excluded if plugin_bundle else is_runtime_artifact
+    return sorted(path.relative_to(root) for path in root.rglob("*") if path.is_file() and not exclude(path.relative_to(root)))
 
 
 class PluginBundleTests(unittest.TestCase):
@@ -190,8 +191,9 @@ class PluginBundleTests(unittest.TestCase):
         for skill_name in EXPECTED_SKILLS:
             source = REPOSITORY_ROOT / skill_name
             generated = self.output / "skills" / skill_name
-            self.assertEqual(relative_files(generated), relative_files(source))
-            for relative_path in relative_files(source):
+            self.assertFalse((generated / "evals").exists(), f"{skill_name}/evals must be stripped from plugin bundles")
+            self.assertEqual(relative_files(generated), relative_files(source, plugin_bundle=True))
+            for relative_path in relative_files(source, plugin_bundle=True):
                 self.assertEqual(
                     (generated / relative_path).read_bytes(),
                     (source / relative_path).read_bytes(),
@@ -362,6 +364,29 @@ class PluginBundleTests(unittest.TestCase):
         validate_plugin_bundle.compare_trees(skill, generated, "code-review", errors)
         self.assertEqual(errors, [])
         (generated / "scripts" / "helper.pyc").write_bytes(b"unexpected cache")
+        validate_plugin_bundle.compare_trees(skill, generated, "code-review", errors)
+        self.assertTrue(any("extra files" in error for error in errors))
+
+    def test_skill_evals_are_excluded_from_plugin_bundle_and_cannot_be_added(self) -> None:
+        fake_root = self.create_fake_repository()
+        skill = fake_root / "code-review"
+        for relative in ("evals/evals.json", "evals/scorecards/sample.json", "evals/fixtures/case.md"):
+            path = skill / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(b"eval fixture\n")
+        output = fake_root / "dist" / "frey-skills"
+        with mock.patch.object(build_plugin, "REPOSITORY_ROOT", fake_root), mock.patch.object(
+            build_plugin, "PLUGIN_TEMPLATE", fake_root / "plugin-template"
+        ):
+            self.assertEqual(build_plugin.main([str(output)]), 0)
+        generated = output / "skills" / "code-review"
+        self.assertFalse((generated / "evals").exists())
+        errors: list[str] = []
+        validate_plugin_bundle.compare_trees(skill, generated, "code-review", errors)
+        self.assertEqual(errors, [])
+        tampered = generated / "evals" / "evals.json"
+        tampered.parent.mkdir(parents=True, exist_ok=True)
+        tampered.write_bytes(b"eval fixture\n")
         validate_plugin_bundle.compare_trees(skill, generated, "code-review", errors)
         self.assertTrue(any("extra files" in error for error in errors))
 

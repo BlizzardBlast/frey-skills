@@ -778,6 +778,131 @@ class RepositoryValidatorTests(unittest.TestCase):
         output = self.assert_validation_fails_with("evals/evals.json")
         self.assertIn("skill_name", output)
 
+    def test_valid_v2_eval_scorecard_passes(self) -> None:
+        self.write_valid_skill("scorecard-skill")
+        self.write(
+            "scorecard-skill/evals/scorecards/hermes-v2.json",
+            json.dumps(
+                {
+                    "version": 2,
+                    "skill_name": "scorecard-skill",
+                    "model": "deepseek-flash",
+                    "harness": "hermes-agent (isolated Podman workspaces)",
+                    "run_date": "2026-12-18",
+                    "skill_commit": "abc123",
+                    "campaign_id": "opt-v2-fixture",
+                    "evaluation_kind": "three-arm-optimization",
+                    "cases": ["CASE-01", "CASE-02"],
+                    "blind_graded": True,
+                    "frozen_grades_sha256": "deadbeef",
+                    "arms": {
+                        "baseline": {
+                            "trials": 6,
+                            "completed": 6,
+                            "fixture_passes": 6,
+                            "critical_failures": 0,
+                            "mean_score": 91.0,
+                            "mean_substantive_score": 77.17,
+                            "median_tokens": 21732,
+                            "mean_cost_usd": 0.002036,
+                        },
+                        "candidate": {
+                            "trials": 6,
+                            "completed": 6,
+                            "fixture_passes": 6,
+                            "critical_failures": 0,
+                            "mean_score": 94.5,
+                            "mean_substantive_score": 83.33,
+                            "median_tokens": 33517,
+                            "mean_cost_usd": 0.005197,
+                        },
+                    },
+                    "matched_deltas": {
+                        "comparison": "candidate_vs_original",
+                        "median_token_delta_pct": -22.68,
+                        "median_cost_delta_pct": -16.43,
+                        "mean_score_delta": 2.5,
+                    },
+                    "activation_eval": {
+                        "campaign_id": "act-v3-base",
+                        "skill_commit": "77546390",
+                        "index_desc_limit": 1024,
+                        "prompts_total": 24,
+                        "tp": 2,
+                        "fp": 0,
+                        "fn": 0,
+                        "precision": 1.0,
+                        "recall": 1.0,
+                    },
+                    "limitations": "Small synthetic sample on one model/harness.",
+                    "notes": "Inert schema fixture.",
+                },
+                indent=2,
+            )
+            + "\n",
+        )
+
+        result = run_validator(self.repo)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_invalid_v2_eval_scorecard_rejects_inconsistent_counts_and_rates(self) -> None:
+        self.write_valid_skill("scorecard-skill")
+        self.write(
+            "scorecard-skill/evals/scorecards/hermes-v2.json",
+            json.dumps(
+                {
+                    "version": 2,
+                    "skill_name": "scorecard-skill",
+                    "model": "deepseek-flash",
+                    "harness": "hermes-agent",
+                    "run_date": "2026-12-18",
+                    "skill_commit": "abc123",
+                    "campaign_id": "opt-v2-fixture",
+                    "evaluation_kind": "invalid-kind",
+                    "cases": ["CASE-01", "CASE-01"],
+                    "blind_graded": "yes",
+                    "arms": {
+                        "candidate": {
+                            "trials": 6,
+                            "completed": 7,
+                            "fixture_passes": True,
+                            "critical_failures": 0,
+                            "mean_score": 105,
+                        },
+                        "unknown_arm": {
+                            "trials": 1,
+                            "completed": 1,
+                            "fixture_passes": 1,
+                            "critical_failures": 0,
+                        },
+                    },
+                    "activation_eval": {
+                        "campaign_id": "act-v3-base",
+                        "skill_commit": "77546390",
+                        "index_desc_limit": 1024,
+                        "prompts_total": 24,
+                        "tp": 1,
+                        "fp": 1,
+                        "fn": 0,
+                        "precision": 0.9,
+                        "recall": 1.0,
+                    },
+                    "limitations": "Fixture.",
+                },
+                indent=2,
+            )
+            + "\n",
+        )
+
+        output = self.assert_validation_fails_with("evaluation_kind must be one of")
+        self.assertIn("cases[1] duplicates 'CASE-01'", output)
+        self.assertIn("blind_graded must be a boolean", output)
+        self.assertIn("arms.candidate.completed must not exceed trials", output)
+        self.assertIn("arms.candidate.fixture_passes must be a non-negative integer", output)
+        self.assertIn("arms.candidate.mean_score must be a number from 0 to 100", output)
+        self.assertIn("arms.unknown_arm is not an allowed arm name", output)
+        self.assertIn("activation_eval.precision does not match tp / (tp + fp)", output)
+
 
 if __name__ == "__main__":
     unittest.main()

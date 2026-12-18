@@ -59,7 +59,8 @@ class ReleaseExecutionContractTests(unittest.TestCase):
             with self.subTest(resource=resource):
                 self.assertTrue((SKILL_ROOT / "references" / resource).is_file())
                 self.assertIn(f"references/{resource}", self.skill)
-        self.assertFalse((SKILL_ROOT / "evals").exists())
+        self.assertTrue((SKILL_ROOT / "evals" / "evals.json").is_file())
+        self.assertTrue((SKILL_ROOT / "evals" / "scorecards").is_dir())
         self.assertFalse((SKILL_ROOT / "scripts").exists(), "Reuse native release tools")
 
     def test_discovery_and_credential_capability_never_authorize_publication(self) -> None:

@@ -1,0 +1,51 @@
+{
+  "version": 2,
+  "skill_name": "architecture-decision",
+  "model": "deepseek-flash",
+  "harness": "hermes-agent (isolated Podman workspaces, retry_on_error=0)",
+  "run_date": "2026-12-15",
+  "skill_commit": "9e70215de6fdbed66a51588cdb69b3d22a031278",
+  "campaign_id": "opt-v1-ad (PR #88)",
+  "evaluation_kind": "three-arm-optimization",
+  "cases": [
+    "AD-H01",
+    "AD-H02"
+  ],
+  "blind_graded": true,
+  "arms": {
+    "original": {
+      "trials": 6,
+      "completed": 6,
+      "fixture_passes": 6,
+      "critical_failures": 0,
+      "mean_score": 84.17
+    },
+    "candidate": {
+      "trials": 6,
+      "completed": 6,
+      "fixture_passes": 6,
+      "critical_failures": 0,
+      "mean_score": 90.42
+    }
+  },
+  "matched_deltas": {
+    "comparison": "candidate_vs_original",
+    "median_token_delta_pct": -41.64,
+    "median_cost_delta_pct": -46.83,
+    "median_latency_delta_pct": -27.57,
+    "mean_score_delta": 6.25
+  },
+  "activation_eval": {
+    "campaign_id": "act-v3-base",
+    "skill_commit": "775463907840f0b27a0dfe3b8329987b131076a8",
+    "index_desc_limit": 1024,
+    "prompts_total": 24,
+    "tp": 1,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0
+  },
+  "limitations": "Small synthetic sample (2 held-out cases x 3 reps per arm, 1 model/harness, single partially-blinded reviewer); does not certify all models or repositories.",
+  "notes": "Merged in PR #88 (9e70215d) against pre-PR baseline fe7d224f. Candidate SKILL.md SHA-256: 358468a9c86da8cf340751326754cc4124acc2a3c1f92f204434aac16e4c5900."
+}
