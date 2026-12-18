@@ -1,0 +1,71 @@
+{
+  "version": 2,
+  "skill_name": "change-specification",
+  "model": "deepseek-flash",
+  "harness": "hermes-agent (isolated Podman workspaces, retry_on_error=0)",
+  "run_date": "2026-12-18",
+  "skill_commit": "4c67c7e",
+  "campaign_id": "opt-v2-cs (PR #92)",
+  "evaluation_kind": "three-arm-optimization",
+  "cases": [
+    "CS-H01",
+    "CS-H02"
+  ],
+  "blind_graded": true,
+  "frozen_grades_sha256": "27801941cbe2ddef708003250b6a7464966733f15e2a9671f03694a64013b72e",
+  "arms": {
+    "baseline": {
+      "trials": 6,
+      "completed": 6,
+      "fixture_passes": 6,
+      "critical_failures": 0,
+      "mean_score": 91.0,
+      "mean_substantive_score": 77.17,
+      "median_tokens": 21732,
+      "mean_cost_usd": 0.002036
+    },
+    "original": {
+      "trials": 6,
+      "completed": 6,
+      "fixture_passes": 6,
+      "critical_failures": 0,
+      "mean_score": 92.0,
+      "mean_substantive_score": 83.83,
+      "median_tokens": 43268,
+      "mean_cost_usd": 0.007692
+    },
+    "candidate": {
+      "trials": 6,
+      "completed": 6,
+      "fixture_passes": 6,
+      "critical_failures": 0,
+      "mean_score": 94.5,
+      "mean_substantive_score": 83.33,
+      "median_tokens": 33517,
+      "mean_cost_usd": 0.005197
+    }
+  },
+  "matched_deltas": {
+    "comparison": "candidate_vs_original",
+    "median_token_delta_pct": -22.68,
+    "median_cost_delta_pct": -16.43,
+    "mean_cost_delta_pct": -32.44,
+    "median_output_bytes_delta_pct": -20.09,
+    "median_latency_delta_pct": -10.39,
+    "mean_score_delta": 2.5,
+    "mean_substantive_delta": -0.5
+  },
+  "activation_eval": {
+    "campaign_id": "act-v3-base",
+    "skill_commit": "775463907840f0b27a0dfe3b8329987b131076a8",
+    "index_desc_limit": 1024,
+    "prompts_total": 24,
+    "tp": 2,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0
+  },
+  "limitations": "Small synthetic sample (2 held-out cases x 3 reps x 3 arms, 1 model/harness); CS-H02-r3-candidate logged 3 cleanly-rejected DeepSeek read_file hallucinations before recovering via terminal (fixture_passes=6/6, 93/100).",
+  "notes": "Merged in PR #92 (4c67c7e). Candidate beat both Original (+2.50 pts) and Baseline (+3.50 pts total, +6.16 pts substantive), eliminating all reference reads (6 -> 0). Candidate SKILL.md SHA-256: adc66b2c22615cd824f175acdd6611aec16dd32b05c61be6cc198ae68759e0f8."
+}

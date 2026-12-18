@@ -50,7 +50,8 @@ class RepositoryOrientationContractTests(unittest.TestCase):
             with self.subTest(resource=name):
                 self.assertTrue((SKILL_ROOT / "references" / name).is_file())
                 self.assertIn(f"references/{name}", self.skill)
-        self.assertFalse((SKILL_ROOT / "evals").exists())
+        self.assertTrue((SKILL_ROOT / "evals" / "evals.json").is_file())
+        self.assertTrue((SKILL_ROOT / "evals" / "scorecards").is_dir())
 
     def test_tool_selection_covers_capability_and_fallback_cases(self) -> None:
         guidance = (SKILL_ROOT / "references" / "tool-selection.md").read_text(encoding="utf-8")

@@ -29,6 +29,8 @@ that authority.
 
 For installation, see the [setup guide](docs/installation.md). For a complete
 handoff sequence, see the [worked example](docs/worked-example.md).
+For recorded behavioral benchmarks and per-skill scorecards, see the
+[skill evaluations](docs/evaluations.md).
 For researched future skill priorities and delivery gates, see the
 [skill development roadmap](docs/roadmap.md).
 
@@ -489,7 +491,7 @@ Each skill directory can include:
 - `scripts/` — optional helper automation
 - `references/` — optional supporting docs
 - `assets/` — optional templates/resources
-- `evals/` — optional legacy behavioral fixtures and scorecards
+- `evals/` — behavioral fixtures and recorded scorecards (excluded from generated plugin bundles)
 
 The [selector](#choose-a-skill) lists the public folders. Each supports
 independent installation. See [source ownership](CONTRIBUTING.md#source-of-truth)
@@ -533,10 +535,13 @@ The repository uses deterministic quality gates:
 - whitespace validation; and
 - scoped code review.
 
-Behavioral model evals are not run or required for any skill. Existing eval
-fixtures and scorecards are legacy reference material only. Passing structural
-validation for those files does not mean behavioral trials were executed, and no
-model-behavior certification is claimed.
+Deterministic CI (`python scripts/check.py`) does not run live behavioral model
+evals and does not certify universal model behavior. Recorded external
+behavioral evaluations and `version: 2` scorecards for all 11 canonical skills
+are documented in [docs/evaluations.md](docs/evaluations.md) and stored under
+each skill's `evals/scorecards/` directory (excluded from built plugin bundles
+in `dist/frey-skills`). Passing structural validation checks schema and count
+consistency only; it does not prove that live trials ran in CI.
 
 ## Generated Codex Plugin Bundle
 
@@ -562,8 +567,8 @@ personal setup outside this repo workflow.
 - Define a compact `## Content trust boundary` in every skill.
 - Use short, actionable steps and explicit stop conditions.
 - Move deep detail to `references/` when instructions become too long.
-- Do not claim behavioral model evals were run.
-- Never fabricate behavioral scorecards.
+- Do not claim CI ran behavioral model evals or overclaim model certification.
+- Never fabricate behavioral scorecards; record only actually executed trials.
 - Keep generated plugin output in sync by rebuilding and validating
   `dist/frey-skills`.
 

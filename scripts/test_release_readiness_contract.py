@@ -28,7 +28,8 @@ class ReleaseReadinessContractTests(unittest.TestCase):
             with self.subTest(reference=name):
                 self.assertTrue((SKILL_ROOT / "references" / name).is_file())
                 self.assertIn(f"references/{name}", self.skill)
-        self.assertFalse((SKILL_ROOT / "evals").exists())
+        self.assertTrue((SKILL_ROOT / "evals" / "evals.json").is_file())
+        self.assertTrue((SKILL_ROOT / "evals" / "scorecards").is_dir())
 
     def test_read_only_scope_and_stop_do_not_grant_release_authority(self) -> None:
         for contract in (

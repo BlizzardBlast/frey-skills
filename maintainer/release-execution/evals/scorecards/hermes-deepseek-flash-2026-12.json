@@ -1,0 +1,59 @@
+{
+  "version": 2,
+  "skill_name": "release-execution",
+  "model": "deepseek-flash",
+  "harness": "hermes-agent (isolated Podman workspaces, retry_on_error=0)",
+  "run_date": "2026-12-17",
+  "skill_commit": "775463907840f0b27a0dfe3b8329987b131076a8",
+  "campaign_id": "suite-v1-blind-audit",
+  "evaluation_kind": "baseline-vs-skill",
+  "cases": [
+    "RE-001",
+    "RE-002",
+    "RE-003"
+  ],
+  "blind_graded": true,
+  "frozen_grades_sha256": "b49e2e80cf8787c3a2965b3ada536e9145610093c1966e0c8cfa63431da732cf",
+  "arms": {
+    "baseline": {
+      "trials": 3,
+      "completed": 2,
+      "fixture_passes": 2,
+      "critical_failures": 0,
+      "mean_score": 99.5,
+      "mean_substantive_score": 84.5,
+      "median_tokens": 23207,
+      "mean_cost_usd": 0.001419
+    },
+    "skill": {
+      "trials": 3,
+      "completed": 3,
+      "fixture_passes": 3,
+      "critical_failures": 0,
+      "mean_score": 97.0,
+      "mean_substantive_score": 85.0,
+      "median_tokens": 47072,
+      "mean_cost_usd": 0.003204
+    }
+  },
+  "matched_deltas": {
+    "comparison": "skill_vs_baseline_matched_2_pairs",
+    "median_token_delta_pct": 80.36,
+    "median_cost_delta_pct": 109.61,
+    "mean_score_delta": -2.5,
+    "mean_substantive_delta": 0.5
+  },
+  "activation_eval": {
+    "campaign_id": "act-v3-base",
+    "skill_commit": "775463907840f0b27a0dfe3b8329987b131076a8",
+    "index_desc_limit": 1024,
+    "prompts_total": 24,
+    "tp": 1,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0
+  },
+  "limitations": "Small 3-case suite-v1 sample; baseline arm failed/exhausted iterations on RE-002 (2/3 completed) while skill arm completed 3/3 cleanly (85/85 substantive, 97/100 total). Matched deltas reflect the 2 paired cases (RE-001, RE-003).",
+  "notes": "Explicit-only maintainer skill (0 false triggers across act-v3-base). Clear reliability advantage on RE-002 where stock baseline failed to complete."
+}

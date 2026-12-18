@@ -69,7 +69,8 @@ class ArchitectureDecisionContractTests(unittest.TestCase):
             with self.subTest(resource=resource):
                 self.assertTrue((SKILL_ROOT / "references" / resource).is_file())
                 self.assertIn(f"references/{resource}", self.skill)
-        self.assertFalse((SKILL_ROOT / "evals").exists())
+        self.assertTrue((SKILL_ROOT / "evals" / "evals.json").is_file())
+        self.assertTrue((SKILL_ROOT / "evals" / "scorecards").is_dir())
 
     def test_read_only_authority_and_bounded_work(self) -> None:
         for contract in (

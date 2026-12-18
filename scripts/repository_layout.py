@@ -41,6 +41,11 @@ def is_runtime_artifact(relative_path: Path) -> bool:
     return bool({"__pycache__", ".pytest_cache"}.intersection(relative_path.parts)) or relative_path.suffix in {".pyc", ".pyo"}
 
 
+def is_plugin_excluded(relative_path: Path) -> bool:
+    """Exclude runtime caches and skill evaluation suites from generated plugin bundles."""
+    return is_runtime_artifact(relative_path) or relative_path.parts[:1] == ("evals",)
+
+
 def discover_skill_names(repository_root: Path) -> tuple[str, ...]:
     """Return public skill names, or names immediately below a supplied container."""
     root = repository_root.resolve()

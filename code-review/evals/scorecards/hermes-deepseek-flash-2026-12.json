@@ -1,0 +1,55 @@
+{
+  "version": 2,
+  "skill_name": "code-review",
+  "model": "deepseek-flash",
+  "harness": "hermes-agent (isolated Podman workspaces, retry_on_error=0)",
+  "run_date": "2026-12-16",
+  "skill_commit": "775463907840f0b27a0dfe3b8329987b131076a8",
+  "campaign_id": "opt-v2-cr2 (PR #89)",
+  "evaluation_kind": "two-arm-optimization",
+  "cases": [
+    "CR-H01",
+    "CR-H02"
+  ],
+  "blind_graded": true,
+  "frozen_grades_sha256": "15074849eb058bfecb5d1b013ad33e250a8205a5b3875e9e4a5147e2effea4aa",
+  "arms": {
+    "original": {
+      "trials": 6,
+      "completed": 6,
+      "fixture_passes": 6,
+      "critical_failures": 0,
+      "mean_score": 96.25,
+      "mean_cost_usd": 0.00307
+    },
+    "candidate": {
+      "trials": 6,
+      "completed": 6,
+      "fixture_passes": 6,
+      "critical_failures": 0,
+      "mean_score": 100.0,
+      "mean_cost_usd": 0.001799
+    }
+  },
+  "matched_deltas": {
+    "comparison": "candidate_vs_original",
+    "median_token_delta_pct": -18.29,
+    "median_cost_delta_pct": -42.78,
+    "mean_cost_delta_pct": -41.39,
+    "median_latency_delta_pct": -11.29,
+    "mean_score_delta": 3.75
+  },
+  "activation_eval": {
+    "campaign_id": "act-v3-base",
+    "skill_commit": "775463907840f0b27a0dfe3b8329987b131076a8",
+    "index_desc_limit": 1024,
+    "prompts_total": 24,
+    "tp": 2,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0
+  },
+  "limitations": "Small synthetic sample (2 held-out cases x 3 reps x 2 arms, 1 model/harness); stock baseline evaluated separately in prior suite-v1 run.",
+  "notes": "Merged in PR #89 (77546390). Aggregate tokens -24.45% (219,126 -> 165,540), output tokens -53.21%, reasoning tokens -68.52%. Candidate SKILL.md SHA-256: 250a58980b72981523b0b408728f0d5e2c334ce3dbc1037d249c9a44c7600e59."
+}

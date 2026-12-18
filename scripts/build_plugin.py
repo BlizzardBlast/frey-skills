@@ -8,14 +8,26 @@ import os
 import sys
 import tempfile
 from pathlib import Path
-from typing import Iterable, Optional
+from typing import Callable, Iterable, Optional
 
 try:
     from scripts.publish_outputs import publish_outputs
-    from scripts.repository_layout import SourcePathError, discover_skill_names, is_runtime_artifact, validate_source_path
+    from scripts.repository_layout import (
+        SourcePathError,
+        discover_skill_names,
+        is_plugin_excluded,
+        is_runtime_artifact,
+        validate_source_path,
+    )
 except ModuleNotFoundError:
     from publish_outputs import publish_outputs
-    from repository_layout import SourcePathError, discover_skill_names, is_runtime_artifact, validate_source_path
+    from repository_layout import (
+        SourcePathError,
+        discover_skill_names,
+        is_plugin_excluded,
+        is_runtime_artifact,
+        validate_source_path,
+    )
 
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
@@ -159,19 +171,28 @@ def write_bundle(output: Path) -> None:
     skills_root = output / "skills"
     skills_root.mkdir()
     for skill_name in discover_skill_names(REPOSITORY_ROOT):
-        copy_tree_bytes(REPOSITORY_ROOT / skill_name, skills_root / skill_name)
+        copy_tree_bytes(
+            REPOSITORY_ROOT / skill_name,
+            skills_root / skill_name,
+            exclude=is_plugin_excluded,
+        )
 
     reject_symlinks(output)
 
 
-def copy_tree_bytes(source: Path, destination: Path) -> None:
+def copy_tree_bytes(
+    source: Path,
+    destination: Path,
+    *,
+    exclude: Callable[[Path], bool] = is_runtime_artifact,
+) -> None:
     destination.mkdir(parents=True)
 
-    for directory in sorted(iter_directories(source)):
+    for directory in sorted(iter_directories(source, exclude=exclude)):
         relative_directory = directory.relative_to(source)
         (destination / relative_directory).mkdir()
 
-    for source_file in sorted(iter_files(source)):
+    for source_file in sorted(iter_files(source, exclude=exclude)):
         relative_file = source_file.relative_to(source)
         copy_file_bytes(source_file, destination / relative_file)
 
@@ -183,9 +204,15 @@ def copy_file_bytes(source: Path, destination: Path) -> None:
     destination.write_bytes(source.read_bytes())
 
 
-def iter_directories(root: Path) -> Iterable[Path]:
+def iter_directories(
+    root: Path,
+    *,
+    exclude: Callable[[Path], bool] = is_runtime_artifact,
+) -> Iterable[Path]:
     for current_root, directory_names, file_names in os.walk(root):
-        directory_names[:] = [name for name in directory_names if not is_runtime_artifact((Path(current_root) / name).relative_to(root))]
+        directory_names[:] = [
+            name for name in directory_names if not exclude((Path(current_root) / name).relative_to(root))
+        ]
         directory_names.sort()
         file_names.sort()
         current = Path(current_root)
@@ -196,9 +223,15 @@ def iter_directories(root: Path) -> Iterable[Path]:
             yield path
 
 
-def iter_files(root: Path) -> Iterable[Path]:
+def iter_files(
+    root: Path,
+    *,
+    exclude: Callable[[Path], bool] = is_runtime_artifact,
+) -> Iterable[Path]:
     for current_root, directory_names, file_names in os.walk(root):
-        directory_names[:] = [name for name in directory_names if not is_runtime_artifact((Path(current_root) / name).relative_to(root))]
+        directory_names[:] = [
+            name for name in directory_names if not exclude((Path(current_root) / name).relative_to(root))
+        ]
         directory_names.sort()
         file_names.sort()
         current = Path(current_root)
@@ -206,7 +239,7 @@ def iter_files(root: Path) -> Iterable[Path]:
             path = current / name
             if path.is_symlink():
                 raise BuildError(f"refusing to copy symlink file: {path}")
-            if not is_runtime_artifact(path.relative_to(root)):
+            if not exclude(path.relative_to(root)):
                 yield path
 
 

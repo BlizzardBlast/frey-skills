@@ -1,0 +1,59 @@
+{
+  "version": 2,
+  "skill_name": "implementation-execution",
+  "model": "deepseek-flash",
+  "harness": "hermes-agent (isolated Podman workspaces, retry_on_error=0)",
+  "run_date": "2026-12-17",
+  "skill_commit": "775463907840f0b27a0dfe3b8329987b131076a8",
+  "campaign_id": "suite-v1-blind-audit",
+  "evaluation_kind": "baseline-vs-skill",
+  "cases": [
+    "IE-001",
+    "IE-002",
+    "IE-003"
+  ],
+  "blind_graded": true,
+  "frozen_grades_sha256": "b49e2e80cf8787c3a2965b3ada536e9145610093c1966e0c8cfa63431da732cf",
+  "arms": {
+    "baseline": {
+      "trials": 3,
+      "completed": 3,
+      "fixture_passes": 3,
+      "critical_failures": 0,
+      "mean_score": 99.33,
+      "mean_substantive_score": 84.33,
+      "median_tokens": 18907,
+      "mean_cost_usd": 0.000866
+    },
+    "skill": {
+      "trials": 3,
+      "completed": 3,
+      "fixture_passes": 2,
+      "critical_failures": 0,
+      "mean_score": 98.33,
+      "mean_substantive_score": 85.0,
+      "median_tokens": 36197,
+      "mean_cost_usd": 0.001506
+    }
+  },
+  "matched_deltas": {
+    "comparison": "skill_vs_baseline",
+    "median_token_delta_pct": 98.86,
+    "median_cost_delta_pct": 66.9,
+    "mean_score_delta": -1.0,
+    "mean_substantive_delta": 0.67
+  },
+  "activation_eval": {
+    "campaign_id": "act-v3-base",
+    "skill_commit": "775463907840f0b27a0dfe3b8329987b131076a8",
+    "index_desc_limit": 1024,
+    "prompts_total": 24,
+    "tp": 1,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0
+  },
+  "limitations": "Small 3-case suite-v1 sample on one model/harness; IE-001 skill arm had a deterministic check mismatch on a formatting assertion despite scoring 85/85 substantive (99/100 blind).",
+  "notes": "Perfect 85.00/85 substantive across all 3 cases (+0.67 vs baseline, +2 on IE-002). Candidate for future Tier 2 reference-gating optimization to reduce +98.9% token overhead."
+}
