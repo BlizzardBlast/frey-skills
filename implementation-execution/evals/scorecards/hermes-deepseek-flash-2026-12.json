@@ -55,5 +55,5 @@
     "recall": 1.0
   },
   "limitations": "Small 3-case suite-v1 sample on one model/harness; IE-001 skill arm had a deterministic check mismatch on a formatting assertion despite scoring 85/85 substantive (99/100 blind).",
-  "notes": "Perfect 85.00/85 substantive across all 3 cases (+0.67 vs baseline, +2 on IE-002). Candidate for future Tier 2 reference-gating optimization to reduce +98.9% token overhead."
+  "notes": "Perfect 85.00/85 substantive across all 3 cases (+0.67 vs baseline, +2 on IE-002). Tier 2 transcript forensics confirmed 0/3 reference reads and compact 1.2-3.3 KB outputs (overhead comes from SKILL.md size and baseline verification turn rather than reference-read bloat); classified as BACKLOG (already lean)."
 }
