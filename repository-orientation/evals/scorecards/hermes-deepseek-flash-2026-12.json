@@ -55,5 +55,5 @@
     "recall": 1.0
   },
   "limitations": "Small 3-case suite-v1 sample; under full 1024-char descriptions (act-v3-base), co-loaded twice as prerequisite (ACT-09, ACT-15; precision 0.600, improved from 0.125 under Hermes 60-char clipping).",
-  "notes": "Strong +2.00 substantive gain (+6 on RO-001). Separate 60-char frontmatter rewrite (act-v2-ro1, 88ce7ef0) was REJECTED due to negation-priming regression. Tier 2 concision candidate."
+  "notes": "Strong +2.00 substantive gain (+6 on RO-001). Two optimization candidates were REJECTED rather than merged: (1) 60-char frontmatter rewrite (act-v2-ro1, 88ce7ef0) regressed routing via negation priming; (2) Tier 2 concision candidate (opt-v2-ro, bb59f59f, 18/18 trials on RO-H01/RO-H02) regressed matched median tokens +13.84% (median cost -2.69%, efficiency_screen_pass=false). Forensics confirmed canonical SKILL.md already had 0/6 reference reads (29.6k mean tokens, $0.00288 mean cost); classified as BACKLOG (already lean)."
 }

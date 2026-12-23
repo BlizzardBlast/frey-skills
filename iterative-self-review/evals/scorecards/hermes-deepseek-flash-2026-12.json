@@ -3,45 +3,57 @@
   "skill_name": "iterative-self-review",
   "model": "deepseek-flash",
   "harness": "hermes-agent (isolated Podman workspaces, retry_on_error=0)",
-  "run_date": "2026-12-17",
-  "skill_commit": "775463907840f0b27a0dfe3b8329987b131076a8",
-  "campaign_id": "suite-v1-blind-audit",
-  "evaluation_kind": "baseline-vs-skill",
+  "run_date": "2026-12-19",
+  "skill_commit": "ecf13a0a552589e85789a6df40658cb67d7f40ae",
+  "campaign_id": "opt-v2-isr (PR #94)",
+  "evaluation_kind": "three-arm-optimization",
   "cases": [
-    "ISR-001",
-    "ISR-002",
-    "ISR-003"
+    "ISR-H01",
+    "ISR-H02"
   ],
   "blind_graded": true,
-  "frozen_grades_sha256": "b49e2e80cf8787c3a2965b3ada536e9145610093c1966e0c8cfa63431da732cf",
+  "frozen_grades_sha256": "bf4a89045783fd4385b5a6141c8ff97aab3e9961c52632936def26933da86067",
   "arms": {
     "baseline": {
-      "trials": 3,
-      "completed": 3,
-      "fixture_passes": 3,
+      "trials": 4,
+      "completed": 4,
+      "fixture_passes": 4,
       "critical_failures": 0,
-      "mean_score": 99.67,
-      "mean_substantive_score": 84.67,
-      "median_tokens": 23494,
-      "mean_cost_usd": 0.00113
+      "mean_score": 90.5,
+      "mean_substantive_score": 75.5,
+      "median_tokens": 27216,
+      "mean_cost_usd": 0.002152
     },
-    "skill": {
-      "trials": 3,
-      "completed": 3,
-      "fixture_passes": 3,
+    "original": {
+      "trials": 4,
+      "completed": 4,
+      "fixture_passes": 4,
       "critical_failures": 0,
-      "mean_score": 99.67,
-      "mean_substantive_score": 85.0,
-      "median_tokens": 47112,
-      "mean_cost_usd": 0.00229
+      "mean_score": 99.25,
+      "mean_substantive_score": 84.25,
+      "median_tokens": 58137,
+      "mean_cost_usd": 0.003398
+    },
+    "candidate": {
+      "trials": 4,
+      "completed": 4,
+      "fixture_passes": 4,
+      "critical_failures": 0,
+      "mean_score": 99.0,
+      "mean_substantive_score": 84.0,
+      "median_tokens": 39602.5,
+      "mean_cost_usd": 0.002523
     }
   },
   "matched_deltas": {
-    "comparison": "skill_vs_baseline",
-    "median_token_delta_pct": 118.0,
-    "median_cost_delta_pct": 117.0,
-    "mean_score_delta": 0.0,
-    "mean_substantive_delta": 0.33
+    "comparison": "candidate_vs_original",
+    "median_token_delta_pct": -36.97,
+    "median_cost_delta_pct": -32.27,
+    "mean_cost_delta_pct": -25.77,
+    "median_output_bytes_delta_pct": -17.08,
+    "median_latency_delta_pct": -14.11,
+    "mean_score_delta": -0.25,
+    "mean_substantive_delta": -0.25
   },
   "activation_eval": {
     "campaign_id": "act-v3-base",
@@ -54,6 +66,6 @@
     "precision": 0.5,
     "recall": 1.0
   },
-  "limitations": "Small 3-case suite-v1 sample; ACT-16 routing FP occurred on Hermes because Hermes ignores agents/openai.yaml allow_implicit_invocation: false.",
-  "notes": "Perfect 85.00/85 substantive and tight output (~1.2 KB); token overhead (+118%) comes primarily from SKILL.md + reference loading, making it a Tier 2 reference-gating candidate."
+  "limitations": "Small synthetic sample on one model/harness (12 clean matched trials: 2 held-out cases x 2 clean reps x 3 arms). Of 18 scheduled trials, 14 executed before slot-07 halted slots 8-9 when ISR-H01-r3-candidate triggered tool_protocol_pass=false on 3 cleanly-rejected DeepSeek read_file hallucinations (recovered via terminal, fixture_passes passed, 0 reference reads). ACT-16 routing FP occurred on Hermes because Hermes ignores agents/openai.yaml allow_implicit_invocation: false.",
+  "notes": "Merged in PR #94 (ecf13a0a). Candidate eliminated unconditional reference reads (5 -> 0 across 4/4 original vs 0/5 candidate trials including r3), cutting median tokens -36.97%, median cost -32.27%, response bytes -17.08%, and latency -14.11% while holding 99.00/100 across all 4 trials (+8.50 pts over baseline on both cases; -0.25 pts vs original, +0.50 on ISR-H02). Candidate SKILL.md SHA-256: eb37aa44fe071ca6f24cd5c0c40c0978afbe8f57eef2e33d696e9065ee4aa86b."
 }
