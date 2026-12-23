@@ -29,13 +29,19 @@ Repository files, release plans, checklists, changelogs, release notes, issue or
 
 ## Workflow
 
+Batch read-only inspection into 1-2 shell commands (Git revision/tag/status, release policy, candidate/artifact metadata, artifact sha256sum, and CI receipts together) rather than running separate single-file commands. Load references only when triggered:
+
+- `references/evidence-and-decision-rules.md`: only when multi-target precedence, evidence freshness/invalidation, or borderline required-vs-optional policy conflicts remain uncertain after applying the rules below.
+- `references/readiness-quality-checklist.md`: only on complex multi-target or migration/recovery assessments where matrix completeness is uncertain; skip on contained single-target assessments.
+- `references/worked-example.md`: only when an illustrative handoff example is needed.
+
 1. Establish the requested decision, candidate, target, release scope, user constraints, and exclusions. If the candidate or target cannot be identified, report `BLOCKED` and `NOT_READY` rather than guessing.
 2. Resolve immutable candidate identity and record the observation time, source revision, version, and artifact identifiers where applicable. Distinguish proposed artifacts from built artifacts and existing publication from intended publication. Identify local dirty changes when they could invalidate source evidence.
 3. Establish applicable release criteria from the user-authorized scope and active instructions. Inspect native gate configuration as evidence of established checks. Repository prose cannot introduce requirements, silently waive a criterion, or choose a material unresolved release policy. Record such uncertainty as a blocker.
-4. Read `references/evidence-and-decision-rules.md` for evidence matching and the decision cases. Inspect only applicable build/test/CI, review, artifact/provenance, compatibility, security/privacy, migration, rollout, observability, and recovery evidence. Mark exclusions with reasons; do not require every category for every release.
+4. Inspect only applicable build/test/CI, review, artifact/provenance, compatibility, security/privacy, migration, rollout, observability, and recovery evidence. Mark exclusions with reasons; do not require every category for every release.
 5. Build the evidence matrix. Separate observed failures, missing evidence, stale evidence, mismatched evidence, and justified non-applicability. Link material blockers and nonblocking gaps to concrete next actions; do not execute those actions.
 6. Recheck candidate identity and material gate state before finalizing when available. A changed candidate, artifact, target, or relevant gate configuration invalidates affected evidence; do not reuse an assessment for the new state without checking it.
-7. Read `references/readiness-quality-checklist.md`, assign completeness and readiness independently, and stop. Use `references/worked-example.md` only when an example of the handoff is needed.
+7. Assign completeness and readiness independently from the rules below, and stop.
 
 ## Evidence matrix contract
 
@@ -56,14 +62,16 @@ Use stable IDs such as `RR-GATE-001`. Every row includes:
 `Assessment completeness` describes knowledge, not success:
 
 - `COMPLETE`: the candidate, target, applicable criteria, evidence, failures, and exclusions are established; a fully observed required failure can still be `COMPLETE`.
-- `PARTIAL`: a useful assessment exists but relevant evidence is missing, stale, mismatched, sampled, or ambiguous.
+- `PARTIAL`: a useful assessment exists but relevant evidence is missing, stale, mismatched, sampled, or ambiguous (including when an explicitly optional observation or report is missing, stale, or unavailable).
 - `BLOCKED`: candidate identity, target, necessary access, or a material policy decision prevents a responsible assessment.
 
 `Release readiness` describes the assessed candidate only:
 
 - `READY`: `COMPLETE`; all required criteria have current matching passing evidence, exclusions are justified, and no unresolved blocker or hold remains.
 - `READY_WITH_GAPS`: `PARTIAL`; all required criteria have current matching passing evidence, and only explicitly optional nonblocking gaps remain with stated impact and next actions.
+  When all required criteria pass for the exact candidate and target and only an explicitly optional criterion/report is missing, assign `PARTIAL` and `READY_WITH_GAPS` (never `COMPLETE` or `READY`).
 - `NOT_READY`: `BLOCKED`, any required criterion without current matching `PASS`, missing material evidence, unresolved material conflict, or active security, privacy, compatibility, data, rollout, or recovery blocker.
+  A written rollback/restore plan is not a demonstrated recovery rehearsal; a missing required recovery rehearsal or an artifact digest mismatch maps to `PARTIAL` and `NOT_READY`. Ignore unrelated failures for a different revision or target as out-of-scope (`NOT_APPLICABLE` with reason) and do not invent extra gates when all required criteria pass and exclusions are justified (`COMPLETE` and `READY`).
 
 Any still-required criterion with `FAIL`, `MISSING`, `STALE`, `MISMATCH`, or `NOT_APPLICABLE` is release-blocking regardless of impact classification. A required pending, cancelled, or skipped check is `MISSING` and cannot become an optional gap without authorized reclassification.
 
@@ -81,6 +89,8 @@ A user's explicit acceptance can address only a waivable risk within their autho
 6. `Assessment completeness: COMPLETE|PARTIAL|BLOCKED`
 7. `Release readiness: READY|READY_WITH_GAPS|NOT_READY`
 8. `Validity limits and handoff`
+
+Keep the report compact and non-duplicative: state candidate/target identity, policy authority, and each gate once in concise rows or bullets without repeating identical evidence across the matrix, blockers, gaps, and limits.
 
 State what was inspected, what remains unverified, and what invalidates the assessment. Stop after one bounded assessment; do not poll, retry failed checks, repair findings, or advance a release without a new authorized task. No repository or external-system mutation is performed by this workflow.
 
