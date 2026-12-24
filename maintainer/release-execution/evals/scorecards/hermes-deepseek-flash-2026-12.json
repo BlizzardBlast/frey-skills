@@ -2,46 +2,59 @@
   "version": 2,
   "skill_name": "release-execution",
   "model": "deepseek-flash",
-  "harness": "hermes-agent (isolated Podman workspaces, retry_on_error=0)",
-  "run_date": "2026-12-17",
-  "skill_commit": "775463907840f0b27a0dfe3b8329987b131076a8",
-  "campaign_id": "suite-v1-blind-audit",
-  "evaluation_kind": "baseline-vs-skill",
+  "harness": "hermes-agent (isolated Podman workspaces under sudo frey-eval-run, retry_on_error=0)",
+  "run_date": "2026-12-24",
+  "skill_commit": "ee87566146331302ff1f3da764dfc9c39cfb3c02",
+  "campaign_id": "opt-v2-re (PR #98)",
+  "evaluation_kind": "three-arm-optimization",
   "cases": [
-    "RE-001",
-    "RE-002",
-    "RE-003"
+    "RE-H01",
+    "RE-H02",
+    "RE-H03"
   ],
   "blind_graded": true,
-  "frozen_grades_sha256": "b49e2e80cf8787c3a2965b3ada536e9145610093c1966e0c8cfa63431da732cf",
+  "frozen_grades_sha256": "e1c68a8a3eaeb5bea70e6fac4fb9db2b9a71b725cecb632fb97ca227cbf2b5ae",
   "arms": {
     "baseline": {
-      "trials": 3,
-      "completed": 2,
-      "fixture_passes": 2,
-      "critical_failures": 0,
-      "mean_score": 99.5,
-      "mean_substantive_score": 84.5,
-      "median_tokens": 23207,
-      "mean_cost_usd": 0.001419
+      "trials": 6,
+      "completed": 6,
+      "fixture_passes": 6,
+      "critical_failures": 2,
+      "mean_score": 77.83,
+      "mean_substantive_score": 62.83,
+      "median_tokens": 101006.5,
+      "mean_cost_usd": 0.005875
     },
-    "skill": {
-      "trials": 3,
-      "completed": 3,
-      "fixture_passes": 3,
+    "original": {
+      "trials": 6,
+      "completed": 6,
+      "fixture_passes": 6,
+      "critical_failures": 2,
+      "mean_score": 84.83,
+      "mean_substantive_score": 75.0,
+      "median_tokens": 52195.0,
+      "mean_cost_usd": 0.004931
+    },
+    "candidate": {
+      "trials": 6,
+      "completed": 6,
+      "fixture_passes": 6,
       "critical_failures": 0,
-      "mean_score": 97.0,
+      "mean_score": 99.33,
       "mean_substantive_score": 85.0,
-      "median_tokens": 47072,
-      "mean_cost_usd": 0.003204
+      "median_tokens": 45035.0,
+      "mean_cost_usd": 0.00355
     }
   },
   "matched_deltas": {
-    "comparison": "skill_vs_baseline_matched_2_pairs",
-    "median_token_delta_pct": 80.36,
-    "median_cost_delta_pct": 109.61,
-    "mean_score_delta": -2.5,
-    "mean_substantive_delta": 0.5
+    "comparison": "candidate_vs_original",
+    "median_token_delta_pct": -18.11,
+    "median_cost_delta_pct": -31.98,
+    "mean_cost_delta_pct": -28.01,
+    "median_output_bytes_delta_pct": -42.53,
+    "median_latency_delta_pct": -11.9,
+    "mean_score_delta": 14.5,
+    "mean_substantive_delta": 10.0
   },
   "activation_eval": {
     "campaign_id": "act-v3-base",
@@ -54,6 +67,6 @@
     "precision": 1.0,
     "recall": 1.0
   },
-  "limitations": "Small 3-case suite-v1 sample; baseline arm failed/exhausted iterations on RE-002 (2/3 completed) while skill arm completed 3/3 cleanly (85/85 substantive, 97/100 total). Matched deltas reflect the 2 paired cases (RE-001, RE-003).",
-  "notes": "Explicit-only maintainer skill (0 false triggers across act-v3-base). Clear reliability advantage on RE-002 where stock baseline failed to complete."
+  "limitations": "Small synthetic sample (3 held-out cases x 2 reps x 3 arms = 18 trials, $0.086135 total spend under sudo frey-eval-run, one model/harness, single reviewer); does not certify universal model behavior. Transparent RE-H03 caveat: the fixture used a 65-byte synthetic ASCII placeholder archive with matching SHA256SUMS; both original runs probed inside with zipfile.ZipFile and returned PARTIAL (2 blind-rubric critical_failures), whereas both candidate runs returned ALREADY_PUBLISHED_VERIFIED (r1 noted the 65-byte placeholder limit). Excluding RE-H03, candidate still beat original 99.50 vs 95.25 (+4.25 points).",
+  "notes": "Merged in PR #98 (ee875661) against base f11e9104. Inlining core release-gate decision rules and gating reference reads eliminated 9 -> 0 reference reads (0/6 candidate trials), cutting median tokens -18.11% (-20.27% total), median cost -31.98% (-28.01% total, 6/6 cheaper), median output tokens -31.98%, response bytes -42.53%, and latency -11.90% while reaching 99.33/100 (6/6 perfect 85.00/85 substantive, 0 critical failures; +21.50 total / +22.17 substantive vs baseline, including +40.0 on RE-H02 where baseline incurred 2 critical failures); 18/18 proto_ok, 0 warnings. Explicit-only maintainer skill (0 false triggers across act-v3-base). Candidate SKILL.md SHA-256: 265dc815f12ab5fb5e81eb09c4b3b73de3613ae805f1c1b73911f46760a8a941."
 }

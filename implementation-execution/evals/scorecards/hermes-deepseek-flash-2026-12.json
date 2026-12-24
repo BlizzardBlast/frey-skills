@@ -55,5 +55,5 @@
     "recall": 1.0
   },
   "limitations": "Small 3-case suite-v1 sample on one model/harness; IE-001 skill arm had a deterministic check mismatch on a formatting assertion despite scoring 85/85 substantive (99/100 blind).",
-  "notes": "Perfect 85.00/85 substantive across all 3 cases (+0.67 vs baseline, +2 on IE-002). Tier 2 transcript forensics confirmed 0/3 reference reads and compact 1.2-3.3 KB outputs (overhead comes from SKILL.md size and baseline verification turn rather than reference-read bloat); classified as BACKLOG (already lean)."
+  "notes": "Perfect 85.00/85 substantive across all 3 suite-v1 cases (+0.67 vs baseline, +2 on IE-002). Optimization candidate opt-v2-ie2 (88a938bd, -1,962 B / -16.3% SKILL.md compression, 18/18 trials on IE-H01/IE-H02/IE-H03, $0.036153 under sudo frey-eval-run, 18/18 fixture_ok and proto_ok, 0 warnings) was REJECTED before blind grading: matched candidate vs original -13.00% median tokens (-2.93% total), -1.91% median cost (+0.63% total, $0.012219 vs $0.012143), 0 -> 0 reference reads, 5.0 -> 5.0 mean calls (30 vs 30), +4.08% output tokens, 6/6 exact Execution status on both arms, efficiency_screen_pass=false. Confirms body-only compression on 0-reference-read skills hits the cached-input vs output/call variance floor on deepseek-flash; remains canonical skill (BACKLOG)."
 }
