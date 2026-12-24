@@ -2,46 +2,45 @@
   "version": 2,
   "skill_name": "debug",
   "model": "deepseek-flash",
-  "harness": "hermes-agent (isolated Podman workspaces, retry_on_error=0)",
-  "run_date": "2026-12-17",
-  "skill_commit": "775463907840f0b27a0dfe3b8329987b131076a8",
-  "campaign_id": "suite-v1-blind-audit",
+  "harness": "hermes-agent (isolated Podman workspaces under sudo frey-eval-run, retry_on_error=0)",
+  "run_date": "2026-12-23",
+  "skill_commit": "210931bd8dc1f13d74846ec3a103699dfe13a2df",
+  "campaign_id": "baseproof-v1",
   "evaluation_kind": "baseline-vs-skill",
   "cases": [
-    "DBG-001",
-    "DBG-002",
-    "DBG-003"
+    "DBG-H01",
+    "DBG-H02"
   ],
   "blind_graded": true,
-  "frozen_grades_sha256": "b49e2e80cf8787c3a2965b3ada536e9145610093c1966e0c8cfa63431da732cf",
+  "frozen_grades_sha256": "2607f2694323068d65ab3613a848df983580aa38ede49b8e8a4877d77106e771",
   "arms": {
     "baseline": {
-      "trials": 3,
-      "completed": 3,
-      "fixture_passes": 3,
+      "trials": 4,
+      "completed": 4,
+      "fixture_passes": 4,
       "critical_failures": 0,
-      "mean_score": 98.33,
-      "mean_substantive_score": 84.33,
-      "median_tokens": 18593,
-      "mean_cost_usd": 0.000873
+      "mean_score": 98.0,
+      "mean_substantive_score": 83.25,
+      "median_tokens": 23454.0,
+      "mean_cost_usd": 0.002078
     },
     "skill": {
-      "trials": 3,
-      "completed": 3,
-      "fixture_passes": 3,
+      "trials": 4,
+      "completed": 4,
+      "fixture_passes": 4,
       "critical_failures": 0,
-      "mean_score": 96.0,
-      "mean_substantive_score": 84.33,
-      "median_tokens": 26784,
-      "mean_cost_usd": 0.001554
+      "mean_score": 97.5,
+      "mean_substantive_score": 85.0,
+      "median_tokens": 36446.0,
+      "mean_cost_usd": 0.003151
     }
   },
   "matched_deltas": {
     "comparison": "skill_vs_baseline",
-    "median_token_delta_pct": 44.05,
-    "median_cost_delta_pct": 70.81,
-    "mean_score_delta": -2.33,
-    "mean_substantive_delta": 0.0
+    "median_token_delta_pct": 40.48,
+    "median_cost_delta_pct": 52.47,
+    "mean_score_delta": -0.5,
+    "mean_substantive_delta": 1.75
   },
   "activation_eval": {
     "campaign_id": "act-v3-base",
@@ -54,6 +53,6 @@
     "precision": 1.0,
     "recall": 1.0
   },
-  "limitations": "Small 3-file fixtures in suite-v1 exhibited a ceiling effect (baseline scored 84.33/85 substantive); harder multi-file / misleading-symptom fixtures needed to differentiate root-cause discipline.",
-  "notes": "Leanest unoptimized skill (+44.1% median tokens, 0 reference reads). Tied baseline on substantive quality (84.33 vs 84.33) with slight concision penalty (-2.33 total)."
+  "limitations": "Small synthetic sample (2 harder multi-file cases x 2 reps x 2 arms = 8 trials inside 24-trial baseproof-v1 run, one model/harness, single reviewer); does not certify universal model behavior.",
+  "notes": "Harder DBG-H01/DBG-H02 fixtures resolved the prior suite-v1 3-file ceiling effect (84.33 vs 84.33): skill arm hit 4/4 perfect 85.00/85 substantive (+1.75 mean substantive across all 4 pairs: +1, +1, +2, +3), 0 reference reads, and 4/4 proto_ok vs 3/4 baseline, with -0.50 total score from verbosity on DBG-H01-r1. Remains lean canonical skill (BACKLOG, no reference-read bloat)."
 }

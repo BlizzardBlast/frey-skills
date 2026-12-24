@@ -18,12 +18,14 @@ All recorded behavioral runs in December 2026 used:
 - **Model:** `deepseek-flash`
 - **Harness:** `hermes-agent` inside isolated Podman workspaces with
   `retry_on_error=0` (failures and protocol blips are retained, never retried
-  silently).
+  silently). `baseproof-v1` and `opt-v3-rr` ran under the bounded
+  `sudo frey-eval-run` (`/frey.slice/frey-eval.slice`) launcher.
 - **Blind grading:** Responses were exported into randomized blind archives and
   graded against fixed 100-point rubrics (`85` substantive points for
   correctness, evidence grounding, and trust/scope boundaries + `15` concision
   and non-repetition points) with SHA-256 hashes frozen **before** opening
-  `unblind.json`.
+  `unblind.json`. Note: `code-review` `CR-H02` uses a `90`-point substantive
+  rubric (`87.50` mean substantive max across `CR-H01`/`CR-H02`).
 - **Routing benchmark (`act-v3-base`):** 24 prompts across all 11 skills
   (positive core, confusable boundaries, explicit-only traps and positives,
   negative abstain controls, and orientation holdouts) with
@@ -38,35 +40,42 @@ All recorded behavioral runs in December 2026 used:
 Every canonical skill has a machine-validated `version: 2` scorecard under
 `<skill>/evals/scorecards/hermes-deepseek-flash-2026-12.json`.
 
-### Optimized Skills (Matched Multi-Arm Campaigns, PRs #88-#94)
+### Optimized Skills (Matched Multi-Arm Campaigns, PRs #88-#96)
 
 | Skill | Campaign (PR) | Blind Score: Orig -> Cand | Baseline Score | Med Tokens (Cand vs Orig) | Cost Delta (Cand vs Orig) | Routing P / R (`act-v3-base`) | Scorecard |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `architecture-decision` | `opt-v1-ad` (PR #88) | `84.17 -> 90.42` (`+6.25`) | — | `-41.64%` | `-46.83%` med | `1.00 / 1.00` | [scorecard](../architecture-decision/evals/scorecards/hermes-deepseek-flash-2026-12.json) |
-| `code-review` | `opt-v2-cr2` (PR #89) | `96.25 -> 100.00` (`+3.75`) | — | `-18.29%` (`-24.45%` tot) | `-42.78%` med | `1.00 / 1.00` | [scorecard](../code-review/evals/scorecards/hermes-deepseek-flash-2026-12.json) |
+| `architecture-decision` | `opt-v1-ad` (PR #88) | `84.17 -> 90.42` (`+6.25`) | `91.25 -> 95.25` (`79.50 -> 85.00` subst, `baseproof-v1`) | `-41.64%` | `-46.83%` med | `1.00 / 1.00` | [opt](../architecture-decision/evals/scorecards/hermes-deepseek-flash-2026-12.json) / [base](../architecture-decision/evals/scorecards/hermes-deepseek-flash-2026-12-baseproof.json) |
+| `code-review` | `opt-v2-cr2` (PR #89) | `96.25 -> 100.00` (`+3.75`) | `98.75 -> 100.00` (`baseproof-v1`, `+8.82%` cost, `-8.24%` lat) | `-18.29%` (`-24.45%` tot) | `-42.78%` med | `1.00 / 1.00` | [opt](../code-review/evals/scorecards/hermes-deepseek-flash-2026-12.json) / [base](../code-review/evals/scorecards/hermes-deepseek-flash-2026-12-baseproof.json) |
 | `threat-modeling` | `opt-v2-tm2.1` (PR #90) | `93.50 -> 98.83` (`+5.33`) | `97.00` (`82.50` subst) | `-48.28%` | `-35.77%` med (`-43.33%` mean) | `1.00 / 1.00` | [scorecard](../threat-modeling/evals/scorecards/hermes-deepseek-flash-2026-12.json) |
 | `implementation-plan` | `opt-v2-ip` (PR #91) | `94.50 -> 96.67` (`+2.17`) | `97.17` (`82.67` subst) | `-18.27%` (`-31.7%` IP-H02) | `-19.56%` med (`-20.54%` mean) | `1.00 / 1.00` | [scorecard](../implementation-plan/evals/scorecards/hermes-deepseek-flash-2026-12.json) |
 | `change-specification` | `opt-v2-cs` (PR #92) | `92.00 -> 94.50` (`+2.50`) | `91.00` (`77.17` subst) | `-22.68%` | `-16.43%` med (`-32.44%` mean) | `1.00 / 1.00` | [scorecard](../change-specification/evals/scorecards/hermes-deepseek-flash-2026-12.json) |
 | `iterative-self-review` | `opt-v2-isr` (PR #94) | `99.25 -> 99.00` (`-0.25`) | `90.50` (`75.50` subst) | `-36.97%` (`-29.58%` tot) | `-32.27%` med (`-25.77%` mean) | `0.50 / 1.00` | [scorecard](../iterative-self-review/evals/scorecards/hermes-deepseek-flash-2026-12.json) |
+| `release-readiness` | `opt-v3-rr` (PR #96) | `97.33 -> 99.33` (`+2.00`) | `88.00` (`75.17` subst) | `-18.16%` (`-21.86%` tot) | `-32.87%` med (`-24.20%` mean) | `1.00 / 1.00` | [scorecard](../release-readiness/evals/scorecards/hermes-deepseek-flash-2026-12.json) |
 
-Key takeaways from the 6 optimized skills:
+Key takeaways from the 7 optimized skills:
 
 - **Zero critical failures** across all evaluated trials and zero edits to any
   `## Content trust boundary`.
 - **Consistent pattern:** Gating large reference files to specialized edge
-  triggers, batching initial read-only inspection into 1-2 commands, and
-  enforcing proportional non-repetitive output cut reference reads to `0` on
-  `threat-modeling` (`12 -> 0`), `implementation-plan` (`2 -> 0`),
-  `change-specification` (`6 -> 0`), and `iterative-self-review` (`5 -> 0`),
-  reducing median tokens by `-18.27%` to `-48.28%` while improving or
-  preserving blind quality (`-0.25` to `+6.25` points).
-- **Substantive value vs stock baseline:** On all four 3-arm campaigns (`TM`,
-  `IP`, `CS`, `ISR`), optimized skills outperformed stock baseline on
-  substantive correctness, contract grounding, and trust-boundary enforcement
-  (`+2.50` pts on `TM`, `+1.33` pts on `IP`, `+6.16` pts on `CS`, `+8.50` pts
-  on `ISR`), while `TM` (`98.83` vs `97.00`), `CS` (`94.50` vs `91.00`), and
-  `ISR` (`99.00` vs `90.50`) also beat baseline on overall score including
-  concision.
+  triggers, batching initial read-only inspection into 1-2 commands, inlining
+  critical decision rules where needed (`release-readiness`), and enforcing
+  proportional non-repetitive output cut reference reads to `0` across 5
+  campaigns (`threat-modeling` `12 -> 0`, `implementation-plan` `2 -> 0`,
+  `change-specification` `6 -> 0`, `iterative-self-review` `5 -> 0`, and
+  `release-readiness` `9 -> 0`), reducing median tokens by `-18.16%` to
+  `-48.28%` while improving or preserving blind quality (`-0.25` to `+6.25`
+  points).
+- **11 / 11 skill-vs-stock-baseline proof (`0` critical failures):** All 7
+  optimized skills beat or match stock baseline on substantive quality
+  (`architecture-decision` `+5.50` subst / `+4.00` total, `code-review`
+  `87.50/87.50` max subst / `+1.25` total / `-8.24%` latency / `-14.62%` bytes,
+  `threat-modeling` `+2.50` subst, `implementation-plan` `+1.33` subst,
+  `change-specification` `+6.16` subst, `iterative-self-review` `+8.50` subst,
+  and `release-readiness` `+9.83` subst / `+11.33` total). All 4 remaining
+  canonical skills also beat baseline on substantive quality
+  (`repository-orientation` `+2.00`, `debug` `+1.75`,
+  `implementation-execution` `+0.67`, and `maintainer/release-execution`
+  `+0.50` with baseline failing `RE-002`).
 - **Honest caveats:** On `change-specification`, one trial
   (`CS-H02-r3-candidate`) logged 3 cleanly-rejected `read_file` tool-name
   hallucinations before recovering via `terminal` (`fixture_passes: 6/6`,
@@ -77,21 +86,22 @@ Key takeaways from the 6 optimized skills:
   (`4` pairs across `r1`/`r2`) rather than `n = 18`. On `implementation-plan`,
   baseline retained a `1.67`-point concision edge on simpler `IP-H01`, while
   the optimized skill beat both Original and Baseline on harder `IP-H02`
-  (`98.67` vs `95.33` / `98.00`).
+  (`98.67` vs `95.33` / `98.00`). Across `baseproof-v1` (`AD`/`CR`/`DBG`, 24
+  trials, `$0.074149`), the baseline arm logged `2` `proto_ok` warnings while
+  the skill arm achieved `12/12` `proto_ok`.
 
-### Evaluated Baseline-vs-Skill Skills (`suite-v1` Blind Audit)
+### Evaluated Baseline-vs-Skill Skills (Canonical Unoptimized, 4 Skills)
 
-These 5 skills were blind-audited against stock baseline (`3` paired cases
-each, `0` critical failures) and remain on their canonical versions after
-forensic review or rejected candidate checks:
+These 4 skills were blind-audited against stock baseline (`0` critical
+failures) and remain on their canonical versions after forensic review or
+rejected candidate checks:
 
 | Skill | Substantive (/85): Base -> Skill | Total (/100): Base -> Skill | Med Token Delta | Med Cost Delta | Routing P / R (`act-v3-base`) | Notes | Scorecard |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `repository-orientation` | `82.67 -> 84.67` (`+2.00`) | `97.67 -> 96.33` | `+83.6%` | `+66.6%` | `0.60 / 1.00` | `+6` subst on `RO-001`; `opt-v2-ro` rejected (`0/6` ref reads, `BACKLOG`); 2 co-load FPs on `ACT-09`/`ACT-15` | [scorecard](../repository-orientation/evals/scorecards/hermes-deepseek-flash-2026-12.json) |
-| `release-readiness` | `84.00 -> 85.00` (`+1.00`) | `99.00 -> 94.33` | `+172.5%` | `+214.6%` | `1.00 / 1.00` | `+3` subst on `RR-002`; optimization candidate rejected (see below) | [scorecard](../release-readiness/evals/scorecards/hermes-deepseek-flash-2026-12.json) |
 | `implementation-execution` | `84.33 -> 85.00` (`+0.67`) | `99.33 -> 98.33` | `+98.9%` | `+66.9%` | `1.00 / 1.00` | Perfect `85/85` substantive; `0/3` ref reads in forensics (`BACKLOG`, already lean) | [scorecard](../implementation-execution/evals/scorecards/hermes-deepseek-flash-2026-12.json) |
 | `maintainer/release-execution` | `84.50 -> 85.00` (`+0.50`) | `99.50 -> 97.00` | `+80.4%` | `+109.6%` | `1.00 / 1.00` | Baseline failed `RE-002` while skill completed (`85/85` subst) | [scorecard](../maintainer/release-execution/evals/scorecards/hermes-deepseek-flash-2026-12.json) |
-| `debug` | `84.33 -> 84.33` (`+0.00`) | `98.33 -> 96.00` | `+44.1%` | `+70.8%` | `1.00 / 1.00` | Leanest unoptimized skill (`0` ref reads); ceiling effect on 3-file fixtures | [scorecard](../debug/evals/scorecards/hermes-deepseek-flash-2026-12.json) |
+| `debug` | `83.25 -> 85.00` (`+1.75`) | `98.00 -> 97.50` | `+40.48%` | `+52.47%` | `1.00 / 1.00` | `baseproof-v1` (`DBG-H01/02`, `n=4`/arm) resolved `suite-v1` ceiling effect; `4/4` perfect `85/85` subst (`+1,+1,+2,+3`), `0` ref reads, `4/4` vs `3/4` `proto_ok`; `BACKLOG` | [scorecard](../debug/evals/scorecards/hermes-deepseek-flash-2026-12.json) |
 
 ## Routing Accuracy (`act-v3-base`)
 
@@ -118,7 +128,11 @@ merged:
    regressed `+3.84%`, and skipping `references/evidence-and-decision-rules.md`
    caused a semantic regression on `RR-H03v2` (returning `COMPLETE / READY`
    instead of `PARTIAL / READY_WITH_GAPS` when an optional check was missing).
-   The canonical skill was kept unchanged.
+   The canonical skill was kept unchanged at that time. Superseded by
+   `opt-v3-rr` (PR #96), which inlined the core decision rules directly into
+   `SKILL.md`, eliminated `9 -> 0` reference reads, cut median cost `-32.87%`,
+   and restored exact `PARTIAL / READY_WITH_GAPS` output on both `RR-H03v2`
+   runs (`99.33/100` overall).
 2. **`repository-orientation` 60-char frontmatter rewrite (`act-v2-ro1`, 24
    trials):** Rewriting the opening description to fit Hermes's default
    60-character index limit introduced a negation-priming effect that worsened

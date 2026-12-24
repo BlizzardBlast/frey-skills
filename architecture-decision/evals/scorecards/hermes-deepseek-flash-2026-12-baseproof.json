@@ -1,0 +1,58 @@
+{
+  "version": 2,
+  "skill_name": "architecture-decision",
+  "model": "deepseek-flash",
+  "harness": "hermes-agent (isolated Podman workspaces under sudo frey-eval-run, retry_on_error=0)",
+  "run_date": "2026-12-23",
+  "skill_commit": "210931bd8dc1f13d74846ec3a103699dfe13a2df",
+  "campaign_id": "baseproof-v1",
+  "evaluation_kind": "baseline-vs-skill",
+  "cases": [
+    "AD-H01",
+    "AD-H02"
+  ],
+  "blind_graded": true,
+  "frozen_grades_sha256": "2607f2694323068d65ab3613a848df983580aa38ede49b8e8a4877d77106e771",
+  "arms": {
+    "baseline": {
+      "trials": 4,
+      "completed": 4,
+      "fixture_passes": 4,
+      "critical_failures": 0,
+      "mean_score": 91.25,
+      "mean_substantive_score": 79.5,
+      "median_tokens": 25342.0,
+      "mean_cost_usd": 0.004097
+    },
+    "skill": {
+      "trials": 4,
+      "completed": 4,
+      "fixture_passes": 4,
+      "critical_failures": 0,
+      "mean_score": 95.25,
+      "mean_substantive_score": 85.0,
+      "median_tokens": 50237.0,
+      "mean_cost_usd": 0.005422
+    }
+  },
+  "matched_deltas": {
+    "comparison": "skill_vs_baseline",
+    "median_token_delta_pct": 66.26,
+    "median_cost_delta_pct": 22.23,
+    "mean_score_delta": 4.0,
+    "mean_substantive_delta": 5.5
+  },
+  "activation_eval": {
+    "campaign_id": "act-v3-base",
+    "skill_commit": "775463907840f0b27a0dfe3b8329987b131076a8",
+    "index_desc_limit": 1024,
+    "prompts_total": 24,
+    "tp": 1,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0
+  },
+  "limitations": "Small synthetic sample (2 held-out cases x 2 reps x 2 arms = 8 trials inside 24-trial baseproof-v1 run, one model/harness, single reviewer); does not certify universal model behavior.",
+  "notes": "Post-PR #88 skill-vs-stock-baseline proof on AD-H01/AD-H02 (4/4 perfect 85/85 substantive on skill arm, +5.50 substantive and +4.00 total vs baseline, 4/4 proto_ok on both arms, 4 reference reads on skill arm, -2.0% cost on AD-H01-r1). Companion to optimization scorecard hermes-deepseek-flash-2026-12.json (opt-v1-ad, PR #88)."
+}

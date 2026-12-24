@@ -47,5 +47,5 @@
     "recall": 1.0
   },
   "limitations": "Small synthetic sample (2 held-out cases x 3 reps per arm, 1 model/harness, single partially-blinded reviewer); does not certify all models or repositories.",
-  "notes": "Merged in PR #88 (9e70215d) against pre-PR baseline fe7d224f. Candidate SKILL.md SHA-256: 358468a9c86da8cf340751326754cc4124acc2a3c1f92f204434aac16e4c5900."
+  "notes": "Merged in PR #88 (9e70215d) against pre-PR baseline fe7d224f. Candidate SKILL.md SHA-256: 358468a9c86da8cf340751326754cc4124acc2a3c1f92f204434aac16e4c5900. Post-PR #88 stock-baseline comparison recorded in hermes-deepseek-flash-2026-12-baseproof.json (baseproof-v1: 95.25 vs 91.25 total, 85.00 vs 79.50 substantive)."
 }
