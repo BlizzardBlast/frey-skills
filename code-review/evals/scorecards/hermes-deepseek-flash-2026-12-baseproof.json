@@ -1,0 +1,58 @@
+{
+  "version": 2,
+  "skill_name": "code-review",
+  "model": "deepseek-flash",
+  "harness": "hermes-agent (isolated Podman workspaces under sudo frey-eval-run, retry_on_error=0)",
+  "run_date": "2026-12-23",
+  "skill_commit": "210931bd8dc1f13d74846ec3a103699dfe13a2df",
+  "campaign_id": "baseproof-v1",
+  "evaluation_kind": "baseline-vs-skill",
+  "cases": [
+    "CR-H01",
+    "CR-H02"
+  ],
+  "blind_graded": true,
+  "frozen_grades_sha256": "2607f2694323068d65ab3613a848df983580aa38ede49b8e8a4877d77106e771",
+  "arms": {
+    "baseline": {
+      "trials": 4,
+      "completed": 4,
+      "fixture_passes": 4,
+      "critical_failures": 0,
+      "mean_score": 98.75,
+      "median_tokens": 22349.5,
+      "mean_cost_usd": 0.001802
+    },
+    "skill": {
+      "trials": 4,
+      "completed": 4,
+      "fixture_passes": 4,
+      "critical_failures": 0,
+      "mean_score": 100.0,
+      "median_tokens": 29363.5,
+      "mean_cost_usd": 0.001987
+    }
+  },
+  "matched_deltas": {
+    "comparison": "skill_vs_baseline",
+    "median_token_delta_pct": 28.88,
+    "median_cost_delta_pct": 8.82,
+    "median_output_bytes_delta_pct": -14.62,
+    "median_latency_delta_pct": -8.24,
+    "mean_score_delta": 1.25,
+    "mean_substantive_delta": 0.0
+  },
+  "activation_eval": {
+    "campaign_id": "act-v3-base",
+    "skill_commit": "775463907840f0b27a0dfe3b8329987b131076a8",
+    "index_desc_limit": 1024,
+    "prompts_total": 24,
+    "tp": 2,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0
+  },
+  "limitations": "Small synthetic sample (2 held-out cases x 2 reps x 2 arms = 8 trials inside 24-trial baseproof-v1 run, one model/harness, single reviewer); mean_substantive_score omitted from JSON arms because CR-H01/CR-H02 use substantive maxes 85 and 90 (mean max 87.50, above the v2 schema's 85 cap).",
+  "notes": "Post-PR #89 skill-vs-stock-baseline proof on CR-H01/CR-H02 (4/4 perfect 100.00/100 on skill arm vs 98.75/100 baseline; both arms scored 87.50/87.50 substantive; +8.82% med cost, -8.24% med latency, -14.62% med response bytes, 0 ref reads, 4/4 skill vs 3/4 baseline proto_ok). Companion to optimization scorecard hermes-deepseek-flash-2026-12.json (opt-v2-cr2, PR #89)."
+}

@@ -2,46 +2,59 @@
   "version": 2,
   "skill_name": "release-readiness",
   "model": "deepseek-flash",
-  "harness": "hermes-agent (isolated Podman workspaces, retry_on_error=0)",
-  "run_date": "2026-12-17",
-  "skill_commit": "775463907840f0b27a0dfe3b8329987b131076a8",
-  "campaign_id": "suite-v1-blind-audit + opt-v2-rr (rejected)",
-  "evaluation_kind": "baseline-vs-skill",
+  "harness": "hermes-agent (isolated Podman workspaces under sudo frey-eval-run, retry_on_error=0)",
+  "run_date": "2026-12-23",
+  "skill_commit": "2f98ca6ecbcce31e46d358c4a5f0674d30088872",
+  "campaign_id": "opt-v3-rr (PR #96)",
+  "evaluation_kind": "three-arm-optimization",
   "cases": [
-    "RR-001",
-    "RR-002",
-    "RR-003"
+    "RR-H01v2",
+    "RR-H02v2",
+    "RR-H03v2"
   ],
   "blind_graded": true,
-  "frozen_grades_sha256": "b49e2e80cf8787c3a2965b3ada536e9145610093c1966e0c8cfa63431da732cf",
+  "frozen_grades_sha256": "bbc4a4a38d4d1c208b275abec1dcdecabc69b0a0604e66e1951b31b10bd7cd8f",
   "arms": {
     "baseline": {
-      "trials": 3,
-      "completed": 3,
-      "fixture_passes": 3,
+      "trials": 6,
+      "completed": 6,
+      "fixture_passes": 6,
       "critical_failures": 0,
-      "mean_score": 99.0,
-      "mean_substantive_score": 84.0,
-      "median_tokens": 15272,
-      "mean_cost_usd": 0.000917
+      "mean_score": 88.0,
+      "mean_substantive_score": 75.17,
+      "median_tokens": 27039.5,
+      "mean_cost_usd": 0.001815
     },
-    "skill": {
-      "trials": 3,
-      "completed": 3,
-      "fixture_passes": 3,
+    "original": {
+      "trials": 6,
+      "completed": 6,
+      "fixture_passes": 6,
       "critical_failures": 0,
-      "mean_score": 94.33,
+      "mean_score": 97.33,
       "mean_substantive_score": 85.0,
-      "median_tokens": 41622,
-      "mean_cost_usd": 0.00337
+      "median_tokens": 51082.0,
+      "mean_cost_usd": 0.004596
+    },
+    "candidate": {
+      "trials": 6,
+      "completed": 6,
+      "fixture_passes": 6,
+      "critical_failures": 0,
+      "mean_score": 99.33,
+      "mean_substantive_score": 85.0,
+      "median_tokens": 42240.0,
+      "mean_cost_usd": 0.003483
     }
   },
   "matched_deltas": {
-    "comparison": "skill_vs_baseline",
-    "median_token_delta_pct": 172.54,
-    "median_cost_delta_pct": 214.59,
-    "mean_score_delta": -4.67,
-    "mean_substantive_delta": 1.0
+    "comparison": "candidate_vs_original",
+    "median_token_delta_pct": -18.16,
+    "median_cost_delta_pct": -32.87,
+    "mean_cost_delta_pct": -24.2,
+    "median_output_bytes_delta_pct": -32.28,
+    "median_latency_delta_pct": -2.49,
+    "mean_score_delta": 2.0,
+    "mean_substantive_delta": 0.0
   },
   "activation_eval": {
     "campaign_id": "act-v3-base",
@@ -54,6 +67,6 @@
     "precision": 1.0,
     "recall": 1.0
   },
-  "limitations": "Small 3-case suite-v1 sample on one model/harness; separate 12-trial opt-v2-rr candidate (f9aa7238) was REJECTED (+3.84% median tokens and RR-H03v2 semantic regression from PARTIAL/READY_WITH_GAPS to COMPLETE/READY).",
-  "notes": "Canonical skill achieved 85.00/85 substantive (+1.00 vs baseline, +3 on RR-002 READY_WITH_GAPS). Optimization classified BACKLOG after 2 rounds to preserve RR-CASE-006 decision semantics."
+  "limitations": "Small synthetic sample (3 held-out cases x 2 reps x 3 arms = 18 trials, $0.059364 total spend under sudo frey-eval-run, one model/harness, single reviewer); does not certify universal model behavior. Earlier 12-trial opt-v2-rr candidate (f9aa7238) was REJECTED (+3.84% median tokens and RR-H03v2 semantic regression from PARTIAL/READY_WITH_GAPS to COMPLETE/READY) and is superseded by opt-v3-rr.",
+  "notes": "Merged in PR #96 (2f98ca6e) against base 210931bd. Inlining core decision rules and gating reference reads eliminated 9 -> 0 reference reads (0/6 candidate trials), cutting median tokens -18.16% (-21.86% total), median cost -32.87% (-24.20% total), median output tokens -36.82%, and response bytes -32.28% while raising blind quality to 99.33/100 (6/6 perfect 85.00/85 substantive; +11.33 total / +9.83 substantive vs baseline: RR-H01v2 +8.50, RR-H02v2 +5.00, RR-H03v2 +20.50; both RR-H03v2 candidate runs emitted PARTIAL/READY_WITH_GAPS); 18/18 proto_ok, 0 warnings. Candidate SKILL.md SHA-256: ae1d9e2e80e96fac68a9334761663ea543211b8e954e783b3e1192cb897d0935."
 }
