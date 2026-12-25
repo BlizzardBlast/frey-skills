@@ -6,9 +6,46 @@ output fields, and trust contracts are unchanged in 1.8.1 and 1.8.2.
 
 ## Unreleased
 
-- Pin installation and archive checks to verified v2.0.0. Keep v1.16.0 as
-  the upgrade and rollback baseline. Check standalone migration across both
-  releases and avoid reusing the candidate version's cache in Codex checks.
+## [2.1.0] - 2026-12-24
+
+- Optimize eight canonical skills for lower token and cost overhead while
+  preserving activation rules, structured output contracts, and unchanged
+  content-trust boundaries: `architecture-decision`, `code-review`,
+  `threat-modeling`, `implementation-plan`, `change-specification`,
+  `iterative-self-review`, `release-readiness`, and
+  `maintainer/release-execution`. Each optimization gates reference reads to
+  triggered edge cases, batches initial read-only inspection, inlines
+  critical decision rules where required, and tightens non-repetitive output.
+  [#88](https://github.com/BlizzardBlast/frey-skills/pull/88),
+  [#89](https://github.com/BlizzardBlast/frey-skills/pull/89),
+  [#90](https://github.com/BlizzardBlast/frey-skills/pull/90),
+  [#91](https://github.com/BlizzardBlast/frey-skills/pull/91),
+  [#92](https://github.com/BlizzardBlast/frey-skills/pull/92),
+  [#94](https://github.com/BlizzardBlast/frey-skills/pull/94),
+  [#96](https://github.com/BlizzardBlast/frey-skills/pull/96),
+  [#98](https://github.com/BlizzardBlast/frey-skills/pull/98)
+
+- Add unified `<skill>/evals/` directories and machine-validated `version: 2`
+  scorecards for all eleven canonical skills, exclude `<skill>/evals/` from
+  generated plugin bundles in `scripts/build_plugin.py`, and document
+  recorded `deepseek-flash` / `hermes-agent` behavioral evaluations, routing
+  results, and five rejected optimization candidates in `docs/evaluations.md`.
+  Deterministic CI validates scorecard schema consistency without running
+  live model trials or claiming universal model certification.
+  [#93](https://github.com/BlizzardBlast/frey-skills/pull/93),
+  [#95](https://github.com/BlizzardBlast/frey-skills/pull/95),
+  [#97](https://github.com/BlizzardBlast/frey-skills/pull/97),
+  [#99](https://github.com/BlizzardBlast/frey-skills/pull/99)
+
+- Pin installation and archive checks to verified `v2.0.0`. Keep `v1.16.0`
+  as the upgrade and rollback baseline. Check standalone migration across
+  both releases and avoid reusing the candidate version's cache in Codex
+  checks.
+  [#87](https://github.com/BlizzardBlast/frey-skills/pull/87)
+
+- Keep the ten-skill public plugin inventory (`eleven` authored canonical
+  skills including `maintainer/release-execution`) and all existing
+  content-trust and authorization boundaries unchanged.
 
 ## [2.0.0] - 2026-12-13
 

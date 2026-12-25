@@ -1,6 +1,6 @@
 {
   "name": "frey-skills",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Ten public skills for repository orientation, architecture decisions, threat modeling, debugging, change specification, implementation planning with risk-based test strategy, controlled execution, code review, remediation and release readiness.",
   "author": {
     "name": "BlizzardBlast",
