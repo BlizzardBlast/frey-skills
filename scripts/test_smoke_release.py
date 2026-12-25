@@ -346,6 +346,32 @@ class ReleaseArchiveTests(unittest.TestCase):
             self.verify()
         self.assertFalse(self.destination.exists())
 
+        manifest_path = self.source / "plugin-template" / ".codex-plugin" / "plugin.json"
+        v20_manifest = json.loads(manifest_path.read_bytes())
+        v20_manifest["version"] = "2.0.0"
+        v20_manifest_bytes = json.dumps(v20_manifest).encode("utf-8")
+        manifest_path.write_bytes(v20_manifest_bytes)
+        expected_v20 = smoke_release.expected_files(self.source, tag="v2.0.0")
+        self.assertIn(f"frey-skills/skills/{eval_rel}", expected_v20)
+        v20_archive = self.root / "frey-skills-2.0.0.zip"
+        v20_checksums = self.root / "SHA256SUMS-v20"
+        v20_dest = self.root / "extracted-v20"
+        v20_files = {
+            **self.files,
+            "frey-skills/.codex-plugin/plugin.json": v20_manifest_bytes,
+            f"frey-skills/skills/{eval_rel}": eval_bytes,
+        }
+        with zipfile.ZipFile(v20_archive, "w", compression=zipfile.ZIP_DEFLATED) as packaged:
+            for name, content in v20_files.items():
+                packaged.writestr(name, content)
+        v20_digest = hashlib.sha256(v20_archive.read_bytes()).hexdigest()
+        v20_checksums.write_bytes(f"{v20_digest}  frey-skills-2.0.0.zip\n".encode("utf-8"))
+        self.assertEqual(
+            smoke_release.verify_archive(v20_archive, v20_checksums, self.source, v20_dest, tag="v2.0.0"),
+            v20_digest,
+        )
+        self.assertTrue((v20_dest / "frey-skills" / "skills" / eval_rel).is_file())
+
 
 class DownloadAndRunnerTests(unittest.TestCase):
     @contextmanager

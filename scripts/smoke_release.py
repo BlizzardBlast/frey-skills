@@ -23,12 +23,12 @@ from pathlib import Path
 
 try:
     from scripts.build_plugin import BuildError, iter_files, reject_symlinks
-    from scripts.repository_layout import discover_skill_names, is_plugin_excluded, validate_source_path
+    from scripts.repository_layout import discover_skill_names, is_plugin_excluded, is_runtime_artifact, validate_source_path
     from scripts.smoke_install import REPOSITORY_URL, SOURCE_COMMIT, SOURCE_TAG, clone_source, isolated_environment
     from scripts.validate_plugin_bundle import validate_manifest
 except ModuleNotFoundError:
     from build_plugin import BuildError, iter_files, reject_symlinks
-    from repository_layout import discover_skill_names, is_plugin_excluded, validate_source_path
+    from repository_layout import discover_skill_names, is_plugin_excluded, is_runtime_artifact, validate_source_path
     from smoke_install import REPOSITORY_URL, SOURCE_COMMIT, SOURCE_TAG, clone_source, isolated_environment
     from validate_plugin_bundle import validate_manifest
 
@@ -126,6 +126,14 @@ def download(url: str, destination: Path, limit: int, *, timeout: float = 60) ->
                 process.close()
 
 
+def _excludes_skill_evals(version: str) -> bool:
+    """Plugin bundles started excluding <skill>/evals/ in v2.1.0."""
+    match = re.fullmatch(r"([0-9]+)\.([0-9]+)\.([0-9]+)", version)
+    if match is None:
+        return True
+    return tuple(int(part) for part in match.groups()) >= (2, 1, 0)
+
+
 def expected_files(source: Path, *, tag: str | None = None) -> dict[str, bytes]:
     """Read the pinned sources as data; never execute downloaded helpers."""
     manifest_path = source / "plugin-template" / ".codex-plugin" / "plugin.json"
@@ -136,7 +144,8 @@ def expected_files(source: Path, *, tag: str | None = None) -> dict[str, bytes]:
             raise ReleaseSmokeError(f"missing regular source file: {path.name}")
     manifest_bytes = manifest_path.read_bytes()
     manifest = json.loads(manifest_bytes)
-    if not isinstance(manifest, dict) or manifest.get("version") != (tag or SOURCE_TAG).removeprefix("v"):
+    version = (tag or SOURCE_TAG).removeprefix("v")
+    if not isinstance(manifest, dict) or manifest.get("version") != version:
         raise ReleaseSmokeError("source manifest version does not match the pinned release")
     errors: list[str] = []
     validate_manifest(manifest, errors)
@@ -149,10 +158,11 @@ def expected_files(source: Path, *, tag: str | None = None) -> dict[str, bytes]:
         "LICENSE": license_path.read_bytes(),
         "frey-skills/.codex-plugin/plugin.json": manifest_bytes,
     }
+    exclude = is_plugin_excluded if _excludes_skill_evals(version) else is_runtime_artifact
     for name in names:
         skill = source / name
         reject_symlinks(skill)
-        for path in iter_files(skill, exclude=is_plugin_excluded):
+        for path in iter_files(skill, exclude=exclude):
             expected[f"frey-skills/skills/{path.relative_to(source).as_posix()}"] = path.read_bytes()
     return expected
 

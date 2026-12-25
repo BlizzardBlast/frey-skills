@@ -343,9 +343,10 @@ macOS. It downloads the documented release's plugin ZIP and `SHA256SUMS`, checks
 the digest, and compares every archive entry with the recorded Git tag/commit.
 The manifest version and schema, license, complete skill set, and supporting-file
 bytes must match that release's canonical sources, even when the current
-checkout has changed. Like `scripts/build_plugin.py`, archive verification
-excludes `<skill>/evals/` directories and runtime caches. The release pin is
-shared with `smoke_install.py`; update the documented tag and recorded commit
+checkout has changed. For `v2.1.0` and later (matching `scripts/build_plugin.py`),
+archive verification excludes `<skill>/evals/` directories and runtime caches;
+historical `v2.0.0` archives retain the evals files they shipped. The release pin
+is shared with `smoke_install.py`; update the documented tag and recorded commit
 together when intentionally changing it.
 
 The checker reads downloaded helpers as bytes and never executes them. Each
