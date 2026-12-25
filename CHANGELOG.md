@@ -6,6 +6,11 @@ output fields, and trust contracts are unchanged in 1.8.1 and 1.8.2.
 
 ## Unreleased
 
+- Pin installation and archive checks to verified `v2.1.0` and use `v2.0.0`
+  as the upgrade and rollback baseline. Align `scripts/smoke_release.py`
+  with `scripts/build_plugin.py` so published plugin archive verification
+  excludes `<skill>/evals/`.
+
 ## [2.1.0] - 2026-12-24
 
 - Optimize eight canonical skills for lower token and cost overhead while

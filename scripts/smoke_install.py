@@ -25,10 +25,10 @@ except ModuleNotFoundError:
 
 ROOT = Path(__file__).resolve().parents[1]
 CLI_VERSION = "1.7.2"
-SOURCE_TAG = "v2.0.0"
-SOURCE_COMMIT = "8ddede9e925fb726b644183ec1d89d2ad8bde241"
-PREVIOUS_TAG = "v1.16.0"
-PREVIOUS_COMMIT = "d749f4e7527cd562f70d5b61500e83aa5cd08691"
+SOURCE_TAG = "v2.1.0"
+SOURCE_COMMIT = "7f4da1f9c09f73bcccfbab8b524867cbacc96483"
+PREVIOUS_TAG = "v2.0.0"
+PREVIOUS_COMMIT = "8ddede9e925fb726b644183ec1d89d2ad8bde241"
 REPOSITORY_URL = "https://github.com/BlizzardBlast/frey-skills"
 SOURCE_URL = f"{REPOSITORY_URL}/tree/{SOURCE_TAG}"
 MAX_OUTPUT_BYTES = 2 * 1024 * 1024

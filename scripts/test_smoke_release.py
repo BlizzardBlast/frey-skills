@@ -328,6 +328,50 @@ class ReleaseArchiveTests(unittest.TestCase):
         self.assertEqual((cloned / "LICENSE").read_bytes(), self.files["LICENSE"])
         self.assertEqual((cloned / "second" / "references" / "café.md").read_bytes(), self.files["frey-skills/skills/second/references/café.md"])
 
+    def test_evals_directory_is_excluded_from_expected_archive_and_rejected_if_packaged(self) -> None:
+        eval_rel = "first/evals/scorecards/sample.json"
+        eval_file = self.source / eval_rel
+        eval_file.parent.mkdir(parents=True)
+        eval_bytes = b'{"version": 2}\n'
+        eval_file.write_bytes(eval_bytes)
+
+        expected = smoke_release.expected_files(self.source)
+        self.assertNotIn(f"frey-skills/skills/{eval_rel}", expected)
+        self.verify()
+        self.assertFalse((self.destination / "frey-skills" / "skills" / eval_rel).exists())
+
+        shutil.rmtree(self.destination)
+        self.write_archive({**self.files, f"frey-skills/skills/{eval_rel}": eval_bytes})
+        with self.assertRaisesRegex(smoke_release.ReleaseSmokeError, "archive file set differs"):
+            self.verify()
+        self.assertFalse(self.destination.exists())
+
+        manifest_path = self.source / "plugin-template" / ".codex-plugin" / "plugin.json"
+        v20_manifest = json.loads(manifest_path.read_bytes())
+        v20_manifest["version"] = "2.0.0"
+        v20_manifest_bytes = json.dumps(v20_manifest).encode("utf-8")
+        manifest_path.write_bytes(v20_manifest_bytes)
+        expected_v20 = smoke_release.expected_files(self.source, tag="v2.0.0")
+        self.assertIn(f"frey-skills/skills/{eval_rel}", expected_v20)
+        v20_archive = self.root / "frey-skills-2.0.0.zip"
+        v20_checksums = self.root / "SHA256SUMS-v20"
+        v20_dest = self.root / "extracted-v20"
+        v20_files = {
+            **self.files,
+            "frey-skills/.codex-plugin/plugin.json": v20_manifest_bytes,
+            f"frey-skills/skills/{eval_rel}": eval_bytes,
+        }
+        with zipfile.ZipFile(v20_archive, "w", compression=zipfile.ZIP_DEFLATED) as packaged:
+            for name, content in v20_files.items():
+                packaged.writestr(name, content)
+        v20_digest = hashlib.sha256(v20_archive.read_bytes()).hexdigest()
+        v20_checksums.write_bytes(f"{v20_digest}  frey-skills-2.0.0.zip\n".encode("utf-8"))
+        self.assertEqual(
+            smoke_release.verify_archive(v20_archive, v20_checksums, self.source, v20_dest, tag="v2.0.0"),
+            v20_digest,
+        )
+        self.assertTrue((v20_dest / "frey-skills" / "skills" / eval_rel).is_file())
+
 
 class DownloadAndRunnerTests(unittest.TestCase):
     @contextmanager
