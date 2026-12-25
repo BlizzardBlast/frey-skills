@@ -3,16 +3,18 @@
 ## v2.1.0 verification
 
 The [release record](release-v2.1.0.md) identifies the verified archive and
-tagged sources. The installation and archive checks pin v2.1.0. The previous
-release for upgrade and rollback is v2.0.0. Both releases ship ten public
-skills; `<skill>/evals/` directories are excluded from generated plugin bundles
-and from `scripts/smoke_release.py` verification.
+tagged sources. The [post-merge CI run](https://github.com/BlizzardBlast/frey-skills/actions/runs/51710999234)
+at `b1ed674` passed on Ubuntu, Windows and macOS. The checks pin v2.1.0
+and use [v2.0.0](release-v2.0.0.md) as the upgrade and rollback baseline.
+Both versions ship ten public skills. The [archive check](../scripts/smoke_release.py)
+expects the evaluation files included in v2.0.0 and verifies their absence
+in v2.1.0.
 
 | Check | Result | Evidence |
 | --- | --- | --- |
 | Published ZIP | PASS | `python scripts/smoke_release.py` verified checksum `3f076a8c0e5aaedd854a63c338521f15664d4302ce817cb47976dd48d46b6350` and all 86 packaged files byte for byte against tagged commit `7f4da1f9c09f73bcccfbab8b524867cbacc96483` (excluding `<skill>/evals/`). |
-| Skills CLI 1.7.2 | CI | Smoke checks updated to `v2.1.0` / `v2.0.0` and exercised by GitHub Actions on Ubuntu, Windows, and macOS (not run separately locally on Windows). |
-| Codex CLI 0.150.1 | CI | Smoke checks updated to `v2.1.0` / `v2.0.0` and exercised by GitHub Actions on Ubuntu, Windows, and macOS (not run separately locally on Windows). |
+| Skills CLI 1.7.2 | PASS (CI) | Installation and reinstall checks passed for the pinned releases and checkout. |
+| Codex CLI 0.150.1 | PASS (CI) | Discovery, upgrade from v2.0.0 to v2.1.0 and rollback to v2.0.0 passed in isolated client homes. |
 | Desktop UI | NOT_TESTED | No desktop session was exercised. CLI and static checks do not establish desktop behavior or certify model activation. |
 
 ## v2.0.0 verification

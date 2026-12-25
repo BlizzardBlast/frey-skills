@@ -121,19 +121,28 @@ rejected candidate checks:
 
 ## Routing Accuracy (`act-v3-base`)
 
-Under full `1024`-character skill descriptions (`act-v3-base`, 24 prompts,
-`$0.0245` total):
+The 11 scorecards identify the same [routing revision](https://github.com/BlizzardBlast/frey-skills/commit/775463907840f0b27a0dfe3b8329987b131076a8).
+Hermes ran 24 prompts with full descriptions (`index_desc_limit=1024`,
+`$0.0245` total). For all 11 skills, the `SKILL.md` frontmatter and
+`agents/openai.yaml` match v2.1.0. Six skills' instructions [changed after that run](https://github.com/BlizzardBlast/frey-skills/compare/775463907840f0b27a0dfe3b8329987b131076a8...7f4da1f9c09f73bcccfbab8b524867cbacc96483).
+The benchmark did not measure routing in the published ten-skill plugin
+or Codex Desktop.
 
 - **Exact match:** `21 / 24` (`87.5%`)
 - **Positive recall across all 11 skills:** `19 / 19` (`100%`), including `3 / 3`
   on orientation holdouts (`ACT-08`, `ACT-23`, `ACT-24`)
 - **Perfect `1.00` precision and `1.00` recall:** `9 / 11` skills
 - **Turn-2 post-initial co-loads:** `0`
-- **Only 3 mismatches:** `repository-orientation` co-loaded alongside the
-  primary skill on `ACT-09` (`threat-modeling`) and `ACT-15`
-  (`release-readiness`), and `iterative-self-review` fired on `ACT-16` (a
-  routine lint-fix trap) because Hermes does not enforce
-  `agents/openai.yaml` `policy.allow_implicit_invocation: false`.
+
+| Case | Expected selection | Extra selection and interpretation |
+| --- | --- | --- |
+| `ACT-09` | `threat-modeling` | [Orientation](../repository-orientation/evals/scorecards/hermes-deepseek-flash-2026-12.json) also loaded. A threat model can describe data flows without a separate onboarding map. |
+| `ACT-15` | `release-readiness` | Orientation also loaded. Checking release evidence does not require a repository map. The [orientation instructions](../repository-orientation/SKILL.md#boundary-and-routing) already exclude using it as a prerequisite. |
+| `ACT-16` | Routine lint fix without self-review | [Self-review](../iterative-self-review/evals/scorecards/hermes-deepseek-flash-2026-12.json) loaded. The scorecard attributes this to Hermes ignoring the [explicit invocation policy](../iterative-self-review/agents/openai.yaml). |
+
+The two extra orientation selections do not establish which words caused
+the overlap. The earlier description experiment below increased false
+positives under a different index limit.
 
 ## Rejected Candidates (Honest Gate Outcomes)
 

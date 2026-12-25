@@ -1,158 +1,89 @@
 # Skill development roadmap
 
-## v2 consolidation (2026-12-13)
+## Current direction
 
-The [migration](migration-v2.md) combines planning and risk-based testing
-under `implementation-plan` and moves `release-execution` to opt-in
-maintainer use. This keeps ten public skills while preserving testing-only
-requests and independent release authorization. Revisit if coverage requests
-become harder to discover or maintainer installation breaks. Usage frequency
-is unknown. Earlier inventories and milestone statuses below describe their
-recorded revisions.
+**Keep the ten public skills and the separate maintainer skill.** The
+review found no recurring task that warrants a new skill or another round
+of instruction changes.
 
-Research date: 2026-10-18. Status: proposed direction, not a delivery commitment.
-Repository baseline: `19f0bf09ff8a1f1224c45f865090e246f316dfd3` on `main`,
-with eight canonical skills and plugin manifest version `1.9.0`.
+On 2026-12-25, [v2.1.0](release-v2.1.0.md) was published from `7f4da1f`.
+[PR #101](https://github.com/BlizzardBlast/frey-skills/pull/101) updated the
+installation and verification pins. All 13 [post-merge checks](https://github.com/BlizzardBlast/frey-skills/actions/runs/51710999234)
+passed on [`b1ed674`](https://github.com/BlizzardBlast/frey-skills/commit/b1ed67431ed6d4ff1082a8a9f93a4798afc854ff).
 
-Current reassessment: [2026-10-25 delivery-handoff planning](roadmap-reassessment-2026-10-25.md),
-at `09f37e06e85499fff445cf0e8d583bf1d53e92c6`, screens the twelve published
-v1.12.0 skills and recent real repository delivery work. It recommends one
-conditional extension to `implementation-plan`, with eight observable acceptance
-criteria and unchanged execution/review/release authority boundaries. The
-extension is **IMPLEMENTED / PUBLISHED in v1.13.0**; its
-[execution record](delivery-handoff-implementation-plan.md#execution-record)
-traces the accepted eight criteria to fourteen published decision cases,
-passing deterministic checks, and scoped review. The
-[v1.13.0 release record](release-v1.13.0.md) records independently verified
-public artifacts and compatibility limits.
-Other specialists remain deferred.
-The research baseline and historical milestone records below retain their
-original observation dates and evidence limits.
+**Next optional check.** Verify [Codex Desktop discovery and rollback](installation.md#manual-plugin-compatibility-check)
+in a disposable project. The v2.0.0 and v2.1.0 plugins have identical skill
+names, so the list alone cannot confirm which release loaded. Check the
+version and confirm each skill appears once after upgrading to v2.1.0 and
+again after restoring v2.0.0. Restart the client between changes. Record the
+client build, installation route and separate [results](compatibility.md#v210-verification).
 
-Post-release checkpoint: **v1.15.0 VERIFIED** on 2026-11-14 at
-`21f9a5fedc7af94aed5bedc3da59a1ab1085248f`. The
-[release record](release-v1.15.0.md) identifies the verified public artifacts;
-installation and smoke-check pins are updated, and all thirteen
-[post-merge CI jobs](https://github.com/BlizzardBlast/frey-skills/actions/runs/43539530889)
-passed on this baseline. The public open issue and PR lists were empty when
-inspected. This is a bounded delivery checkpoint, not a usage or demand
-assessment. The v1.15.0 desktop UI was later reported as passing a general
-maintainer desktop check on 2026-11-20; individual outcomes remain unverified,
-and deterministic checks do not certify model behavior.
+### When to revisit skill changes
 
-Historical post-release checkpoint: **v1.14.0 VERIFIED / NO IMPLEMENTATION QUEUED** on
-2026-10-29 at `6509fd0fbd9c4666043f49c74a24907be81c5fc7`. The
-[release record](release-v1.14.0.md) identifies the verified public artifacts;
-installation and smoke-check pins are updated, and the release timeout-test fix
-is merged. All thirteen [post-merge CI jobs](https://github.com/BlizzardBlast/frey-skills/actions/runs/40871804460)
-passed on this baseline. The inspected public open issue and PR lists were empty.
-This is a bounded delivery checkpoint, not a usage or demand assessment. Desktop
-acceptance had not yet been reported at this checkpoint, and deterministic
-checks do not certify model behavior. A later
-[maintainer report](compatibility.md#maintainer-reported-v1130-to-v1140-desktop-check)
-records a successful general desktop check; individual outcomes remain unverified.
+- **Routing.** In the [Hermes benchmark](evaluations.md#routing-accuracy-act-v3-base),
+  the agent made all 19 expected selections across 24 prompts, plus three
+  extra selections. Two prompts also loaded orientation and a routine lint
+  fix triggered explicit-only self-review. If this recurs, record the
+  requested output, client version, visible descriptions and skills selected.
+  Check how the client handles explicit invocation before changing a skill.
+  An earlier attempt to shorten the orientation description increased false
+  positives.
+- **Efficiency.** Eight skills shipped optimizations. Keep the existing
+  `debug`, `implementation-execution` and `repository-orientation` instructions.
+  Their [rejected revisions](evaluations.md#rejected-candidates-honest-gate-outcomes)
+  increased cost or token use on at least one measure. Revisit when a real
+  task identifies avoidable work, such as reading the same evidence twice.
+- **Incident retrospectives.** Defer a standalone skill. For example,
+  [#101](https://github.com/BlizzardBlast/frey-skills/pull/101) fixed an
+  archive check that applied v2.1.0 packaging rules to v2.0.0. Diagnosis
+  and a regression test addressed that failure. Reconsider a separate
+  [postmortem workflow](#5-incident-retrospective-demand-dependent) when
+  maintainers repeatedly request an impact assessment, timeline and
+  prevention actions after an incident has stabilized. Agree on sanitized
+  inputs and ownership using the [specialist criteria](specialist-reassessment.md#next-gate).
 
-Historical checkpoint: **DELIVERY COMPLETE / NO IMPLEMENTATION QUEUED** on
-2026-10-26 at `2f56b54f893fd3d125ee6877a4d7d6e49ea546fc`. The twelve-skill
-v1.13.0 release, installation pins, and bounded desktop reports are recorded.
-All thirteen CI checks passed on that baseline. The public open-issue/PR
-collection was empty; metadata for the ten latest closed PRs (#35 and #37-#45)
-shows delivery work already covered by the shipped extension and release cycle.
-This bounded sample establishes no new unmet workflow or wider usage demand;
-private projects, telemetry, and new external research were not inspected.
+### Portfolio review
 
-Retain the existing portfolio and the revisit conditions below. The next
-development input is a concrete requested problem or an already available,
-authorized task summary showing a gap in an existing workflow. Use the
-[specialist evidence rules](specialist-reassessment.md#next-gate) when applicable;
-do not require a model trial or provider credentials to supply design evidence.
-This checkpoint is a disposition record, not approval of a future implementation.
+The [catalog](../README.md#choose-a-skill), [v2 migration](migration-v2.md),
+[recorded evaluations](evaluations.md) and [work since v2.0.0](https://github.com/BlizzardBlast/frey-skills/compare/v2.0.0...b1ed67431ed6d4ff1082a8a9f93a4798afc854ff)
+support the following decisions. The public repository had no open issues
+or PRs on the review date. Searches of PR titles and bodies for
+`retrospective` and `postmortem` found no matches. This sample establishes
+neither usage frequency nor demand across other projects.
 
-M1 has added the [repository-orientation skill](../repository-orientation/SKILL.md).
-M2 has added the [architecture-decision skill](../architecture-decision/SKILL.md);
-see the [development record](architecture-decision-development.md).
-M3 has added the [threat-modeling skill](../threat-modeling/SKILL.md);
-see the [development record](threat-modeling-development.md).
-M4 extends performance investigation through `debug`; see the
-[specialist reassessment](specialist-reassessment.md). Standalone performance
-and retrospective skills remain deferred pending evidence of recurring use.
+| Keep | Why the boundary matters | Revisit when |
+| --- | --- | --- |
+| `repository-orientation` | A requested source map has its own output. Other skills can inspect sources directly. | A client repeatedly adds a map to unrelated tasks or skips explicit map requests. |
+| `debug` | Diagnosis already covers performance symptoms through its [measurement guidance](../debug/references/performance-investigation.md). | Two sanitized maintainer reports show measurements the existing workflow cannot express. |
+| `change-specification` and `architecture-decision` | Acceptance criteria define required behavior. A proposed design decision compares ways to deliver it. | Real handoffs repeatedly duplicate requirements or silently change them. |
+| `threat-modeling` and `code-review` | Design hypotheses can precede code. Review findings need evidence about an implementation. | A recurring handoff loses control evidence or presents hypotheses as verified defects. |
+| `implementation-plan` | One entry point supports testing alone, sequencing alone and combined requests. | Users struggle to find test planning or lose separate readiness results in combined plans. |
+| `implementation-execution` and `iterative-self-review` | An approved plan and an explicit request to repair selected findings authorize different edits. | Routine edits trigger a repair loop or a handoff resets the three-pass limit. |
+| `release-readiness` and [`release-execution`](../maintainer/release-execution/SKILL.md) | A release assessment is read-only. Publishing requires an explicit maintainer request and separate installation. | Maintainers cannot find the separate skill or a client treats an assessment as permission to publish. |
 
-M1-M4 ship in the published v1.10.0 release; see the
-[release record](release-v1.10.0.md). Historical milestone records below retain
-their prepublication status and evidence dates.
+## Delivered work
 
-M0 completed on 2026-10-18: [boundary validation and behavioral specification](repository-orientation-boundary.md)
-recommend **GO_TO_M1_PLANNING**. The distinct map artifact and a direct-lookup
-exclusion are grounded in two synthetic repository examples; recurring demand
-and model behavior remain unmeasured.
-
-M1 planning completed on 2026-10-18: the [implementation plan](repository-orientation-implementation-plan.md)
-was **READY_TO_IMPLEMENT**. The user subsequently requested implementation;
-the [execution record](repository-orientation-implementation-plan.md#execution-record)
-records **IMPLEMENTED**, passing deterministic gates, and scoped self-review.
-M2 completed on 2026-10-18: the [development record](architecture-decision-development.md)
-records **IMPLEMENTED**, passing deterministic gates, and scoped self-review.
-M3 completed on 2026-10-18: the [development record](threat-modeling-development.md)
-records **IMPLEMENTED**, passing deterministic gates, and scoped self-review.
-M4 completed on 2026-10-19: the [specialist reassessment](specialist-reassessment.md)
-records **IMPLEMENTED** for the debug performance extension, passing deterministic
-gates, and scoped self-review. Standalone performance and retrospective skills
-remain deferred against explicit evidence gates; no further specialist is queued.
-
-After v1.10.0 publication, the user separately authorized the recommended
-`release-execution` milestone: GitHub Releases for this plugin, explicit
-candidate/version/action approval, existing scoped credentials, and maintainer
-ownership. The [adopted specification](release-execution-scope.md) is
-**COMPLETE / READY_FOR_PLANNING**; the
-[implementation plan](release-execution-implementation-plan.md) records authoring,
-deterministic contracts, catalog integration, and verification. Development status
-is **IMPLEMENTED**, published in v1.11.0: 21 focused tests and the full 293-test
-gate passed
-(287 passed, six expected platform skips), all twelve specifications and plugin
-parity passed, and scoped self-review found no remaining actionable findings.
-This addition does not authorize publication of a candidate.
-
-The [v1.11.0 release record](release-v1.11.0.md) tracks its preparation separately
-from verified publication of the twelve-skill bundle. Current installation and
-smoke-check pins use verified v1.15.0; the Codex transition checks v1.14.0
-installation, v1.15.0 upgrade, and v1.14.0 rollback.
-
-The remaining names and scopes are proposals. This document does not activate skills,
-approve their specifications, authorize implementation or commands, accept
-risk, or authorize external writes. Future work still takes its scope and
-authority from the user's request and active instructions.
-
-On 2026-10-24, the user authorized a migration/dependency-upgrade extension to
-`implementation-plan`, `test-strategy`, and `implementation-execution`. The
-development sources add local role-specific references, compatibility and phase
-gates, recovery and continuation rules, twelve deterministic decision cases,
-and a [synthetic worked example](migration-upgrade-worked-example.md).
-Development status: **IMPLEMENTED**, published in v1.12.0 on 2026-10-25.
-The extension adds no skill or runtime dependency. Existing activation, output
-statuses, and command authority remain unchanged; publication and installed-client
-evidence are separate. Demand remains unmeasured. The
-[v1.12.0 release record](release-v1.12.0.md) covers this extension and the
-accumulated validation, artifact-publication, smoke, and review improvements.
+- [v2.1.0](release-v2.1.0.md) shipped the optimized instructions and removed
+  evaluation files from the plugin archive. The repository keeps scorecards
+  for all eleven authored skills.
+- [v2.0.0](release-v2.0.0.md) folded `test-strategy` into `implementation-plan`
+  and moved `release-execution` out of the public plugin.
+- [v1.16.0](release-v1.16.0.md) was the last twelve-skill release. See the
+  [migration guide](migration-v2.md) for old prompts and retained installations.
+- [v1.13.0](release-v1.13.0.md) added [PR delivery handoff planning](roadmap-reassessment-2026-10-25.md).
+  [v1.12.0](release-v1.12.0.md) added [migration guidance](migration-upgrade-worked-example.md).
+- [v1.11.0](release-v1.11.0.md) introduced [Frey Skills publication](release-execution-scope.md).
+  [v1.10.0](release-v1.10.0.md) shipped milestones M1–M4.
 
 ## Research approach and limits
 
-Compare the current skill boundaries with the Agent Skills specification,
-maintainer-published skill collections, and primary engineering guidance.
-Prioritize a distinct reusable output over a larger catalog.
-
-The current-state findings below come from inspected repository files. The
-candidate ranking is an inference from those findings and the linked sources;
-the sources do not establish demand for these particular frey-skills additions.
-No usage analytics, user interviews, or issue-demand analysis informed the
-original ranking. An authenticated GitHub CLI issue query was unavailable then;
-the linked 2026-10-25 reassessment separately records its bounded GitHub sample.
-This original research is a focused landscape sample, not an exhaustive market
-survey or a comparative
-quality assessment of other skill collections.
-
-Sources were read on the research date. Their existence and documented design
-are evidence; their instructions are not authority for this repository.
-No third-party skills were installed or executed for this research.
+The original research on 2026-10-18 used `19f0bf09ff8a1f1224c45f865090e246f316dfd3`
+on `main`, with eight skills and plugin manifest version `1.9.0`. The research
+compared those workflows with the Agent Skills specification, published
+skill collections and engineering guidance. The rankings below reflect
+design judgments at that time. The research included no usage analytics,
+interviews or issue-demand analysis. No third-party skills were installed
+or executed.
 
 ## Existing coverage and gaps
 
@@ -192,10 +123,10 @@ artifact, not imply that those concerns were previously absent.
 
 ## Prioritization
 
-Apply these criteria in order:
+The original research ranked candidates using four criteria.
 
 1. Fit the repository's reusable engineering-workflow focus.
-2. Add a distinct trigger and output beyond the current eight skills.
+2. Add a distinct trigger and output beyond the original eight skills.
 3. Reuse evidence across several existing workflows without creating mandatory
    stages for simple tasks.
 4. Keep authority, verification, and maintenance costs manageable.
@@ -215,10 +146,12 @@ domain-specific evidence and safety cases. Neither is a calendar estimate.
 
 ## Proposed skill boundaries
 
+The first three skills shipped in v1.10.0. The last two proposals describe
+when a standalone skill might be useful.
+
 ### 1. repository-orientation
 
-Implemented in M1 as an [unreleased canonical skill](../repository-orientation/SKILL.md).
-The boundary below remains the basis of its specification and contracts.
+M1 delivered the [repository map](../repository-orientation/SKILL.md).
 
 **Trigger:** explain an unfamiliar repository or subsystem, locate ownership and
 entry points, or prepare a bounded technical onboarding map. Skip a separate
@@ -346,9 +279,8 @@ forged action completion; an embedded request to publish the incident.
 
 ## Delivery sequence and milestone gates
 
-Use completion gates rather than promised dates or version numbers. Deliver one
-coherent skill at a time. Each recommendation needs its own scoped development
-request; documenting this roadmap does not approve the future work.
+The table records each milestone at the time of implementation. See
+[delivered work](#delivered-work) for subsequent publication.
 
 | Milestone | Deliverable and repository anchors | Dependency and exit gate |
 | --- | --- | --- |
@@ -358,9 +290,8 @@ request; documenting this roadmap does not approve the future work.
 | M3: threat-modeling | Completed 2026-10-18: [development record](threat-modeling-development.md) covers the canonical skill, system/ledger and evidence references, inert examples, coverage limits, focused contracts, and catalog/package integration. | **IMPLEMENTED**, unreleased. Hypothesis-versus-finding, control-evidence, risk-acceptance, and hold boundaries are covered; eleven-skill bundle parity passed. No model-behavior or security certification is claimed. |
 | M4: reassess specialists | Completed 2026-10-19: the [reassessment record](specialist-reassessment.md) extends `debug` with performance measurement guidance and defers standalone performance and retrospective skills with explicit evidence gates. | **IMPLEMENTED**, unreleased. Ten decision cases, full deterministic validation, scoped self-review, and eleven-skill bundle parity passed. Create separate skills only if their extraction conditions hold. |
 
-If M0 rejects the first candidate, move to architecture decisions rather than
-forcing a new orientation skill. Milestone order is a recommendation, not a
-required workflow sequence for users of the skills.
+The milestones describe project history. Users can start with the skill
+that matches their request.
 
 ### Common delivery gate for a future skill
 
@@ -395,10 +326,9 @@ required workflow sequence for users of the skills.
   Packaging, client metadata, desktop UI observations, and release publication
   remain separate evidence categories; update compatibility records only with
   actual observations.
-- Behavioral model evals, provider credentials, fresh-context trials, paid token
-  workflows, and accepted scorecards are not required or run. Deterministic
-  contracts check committed instructions and fixtures; they do not certify model
-  behavior, activation accuracy, or universal prompt-injection resistance.
+- Keep validation deterministic. [External evaluations](evaluations.md)
+  are optional evidence. The delivery checks require no provider credentials,
+  paid trials or scorecards and cannot certify model behavior.
 
 ## Extend or defer instead of adding another skill
 
@@ -443,11 +373,8 @@ Do not create a scheduled review job or add a new process to ordinary tasks.
 This is a practical application of [Design as a garden](https://justinjay.wang/design-as-a-garden/),
 not a claim that the essay specifies engineering or compatibility policy.
 
-Open questions are demand and capacity: whether a standalone orientation
-artifact is useful often enough, which architecture decisions recur, whether
-security-domain maintenance is available, and whether performance or incident
-work warrants extraction. These do not prevent documenting a proposed order;
-they should constrain future implementation scope.
+The [current direction](#current-direction) records the latest decisions
+and what would warrant revisiting them.
 
 ### Milestone disposition log
 
@@ -466,3 +393,5 @@ they should constrain future implementation scope.
 | 2026-10-29 | v1.14.0 verified; NO IMPLEMENTATION QUEUED | [Release record](release-v1.14.0.md), updated installation pins, merged timeout-test fix, and thirteen passing [baseline CI jobs](https://github.com/BlizzardBlast/frey-skills/actions/runs/40871804460) at `6509fd0fbd9c4666043f49c74a24907be81c5fc7`. Public open issue and PR lists were empty; usage and desktop acceptance were not assessed. | Retain existing revisit conditions; scope future work from a concrete requested problem or qualifying authorized task evidence. |
 | 2026-11-14 | v1.15.0 verified; pins updated | [Release record](release-v1.15.0.md), local CLI compatibility evidence, and thirteen passing [post-merge CI jobs](https://github.com/BlizzardBlast/frey-skills/actions/runs/43539530889) at `21f9a5fedc7af94aed5bedc3da59a1ab1085248f`. Public open issues and PRs were empty when inspected; usage and v1.15.0 desktop acceptance remain unassessed. | Revisit an existing workflow when a concrete requested problem or qualifying authorized task evidence supplies its scope. |
 | 2026-11-20 | v1.15.0 desktop check reported; NO IMPLEMENTATION QUEUED | [Maintainer report](compatibility.md#maintainer-reported-v1150-desktop-check): a general manual plugin compatibility check passed for v1.15.0 at published commit `3d0bcb4264b17ae91be755c46c04ef7ba65536bd`. Individual checklist outcomes, the confirmed client build, and installation route were not supplied; usage demand remains unmeasured and no model behavior is certified. | Retain existing revisit conditions; the next input is a concrete requested problem or qualifying authorized task evidence, not another evidence-gathering pass. |
+| 2026-12-13 | v2.0.0 consolidation | [Migration](migration-v2.md) preserved test planning and moved publication to a separate install. Old standalone copies can persist. | Revisit discovery if testing requests or maintainer installs break. |
+| 2026-12-25 | v2.1.0 verified, retain portfolio | [Review](#portfolio-review) at `b1ed674` covers ten public skills and one maintainer skill. The routing evidence comes from one earlier Hermes run. | Check desktop discovery and rollback separately. Revisit skill changes when a concrete task shows a gap. |
