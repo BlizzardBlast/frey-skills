@@ -1,5 +1,20 @@
 # Recorded plugin compatibility
 
+## v2.1.0 verification
+
+The [release record](release-v2.1.0.md) identifies the verified archive and
+tagged sources. The installation and archive checks pin v2.1.0. The previous
+release for upgrade and rollback is v2.0.0. Both releases ship ten public
+skills; `<skill>/evals/` directories are excluded from generated plugin bundles
+and from `scripts/smoke_release.py` verification.
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Published ZIP | PASS | `python scripts/smoke_release.py` verified checksum `3f076a8c0e5aaedd854a63c338521f15664d4302ce817cb47976dd48d46b6350` and all 86 packaged files byte for byte against tagged commit `7f4da1f9c09f73bcccfbab8b524867cbacc96483` (excluding `<skill>/evals/`). |
+| Skills CLI 1.7.2 | CI | Smoke checks updated to `v2.1.0` / `v2.0.0` and exercised by GitHub Actions on Ubuntu, Windows, and macOS (not run separately locally on Windows). |
+| Codex CLI 0.150.1 | CI | Smoke checks updated to `v2.1.0` / `v2.0.0` and exercised by GitHub Actions on Ubuntu, Windows, and macOS (not run separately locally on Windows). |
+| Desktop UI | NOT_TESTED | No desktop session was exercised. CLI and static checks do not establish desktop behavior or certify model activation. |
+
 ## v2.0.0 verification
 
 The [release record](release-v2.0.0.md) identifies the verified archive and
@@ -57,6 +72,7 @@ and restart persistence remain **NOT_TESTED**.
 | [v1.15.0](https://github.com/BlizzardBlast/frey-skills/releases/tag/v1.15.0) | `3d0bcb4264b17ae91be755c46c04ef7ba65536bd` | `6af0bc5dc26ccb11e1bda4be3a64373e232087cffdc19bafb7e869e596f4cf63` |
 | [v1.16.0](https://github.com/BlizzardBlast/frey-skills/releases/tag/v1.16.0) | `d749f4e7527cd562f70d5b61500e83aa5cd08691` | `76a85a132107665d6c968591efdad22b53eca041ff9d0d14d9f63cbc6468c213` |
 | [v2.0.0](https://github.com/BlizzardBlast/frey-skills/releases/tag/v2.0.0) | `8ddede9e925fb726b644183ec1d89d2ad8bde241` | `7f26c58400c4459b8c955fca9a9b7582f5b39dc10a3a52b0942899b54cf0ede7` |
+| [v2.1.0](https://github.com/BlizzardBlast/frey-skills/releases/tag/v2.1.0) | `7f4da1f9c09f73bcccfbab8b524867cbacc96483` | `3f076a8c0e5aaedd854a63c338521f15664d4302ce817cb47976dd48d46b6350` |
 
 Each ZIP matches its published `SHA256SUMS` and the tagged manifest, license,
 skill set, and supporting-file bytes. The client checks use the downloaded

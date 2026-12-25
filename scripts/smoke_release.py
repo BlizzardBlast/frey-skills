@@ -23,12 +23,12 @@ from pathlib import Path
 
 try:
     from scripts.build_plugin import BuildError, iter_files, reject_symlinks
-    from scripts.repository_layout import discover_skill_names, validate_source_path
+    from scripts.repository_layout import discover_skill_names, is_plugin_excluded, validate_source_path
     from scripts.smoke_install import REPOSITORY_URL, SOURCE_COMMIT, SOURCE_TAG, clone_source, isolated_environment
     from scripts.validate_plugin_bundle import validate_manifest
 except ModuleNotFoundError:
     from build_plugin import BuildError, iter_files, reject_symlinks
-    from repository_layout import discover_skill_names, validate_source_path
+    from repository_layout import discover_skill_names, is_plugin_excluded, validate_source_path
     from smoke_install import REPOSITORY_URL, SOURCE_COMMIT, SOURCE_TAG, clone_source, isolated_environment
     from validate_plugin_bundle import validate_manifest
 
@@ -152,7 +152,7 @@ def expected_files(source: Path, *, tag: str | None = None) -> dict[str, bytes]:
     for name in names:
         skill = source / name
         reject_symlinks(skill)
-        for path in iter_files(skill):
+        for path in iter_files(skill, exclude=is_plugin_excluded):
             expected[f"frey-skills/skills/{path.relative_to(source).as_posix()}"] = path.read_bytes()
     return expected
 

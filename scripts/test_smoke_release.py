@@ -328,6 +328,24 @@ class ReleaseArchiveTests(unittest.TestCase):
         self.assertEqual((cloned / "LICENSE").read_bytes(), self.files["LICENSE"])
         self.assertEqual((cloned / "second" / "references" / "café.md").read_bytes(), self.files["frey-skills/skills/second/references/café.md"])
 
+    def test_evals_directory_is_excluded_from_expected_archive_and_rejected_if_packaged(self) -> None:
+        eval_rel = "first/evals/scorecards/sample.json"
+        eval_file = self.source / eval_rel
+        eval_file.parent.mkdir(parents=True)
+        eval_bytes = b'{"version": 2}\n'
+        eval_file.write_bytes(eval_bytes)
+
+        expected = smoke_release.expected_files(self.source)
+        self.assertNotIn(f"frey-skills/skills/{eval_rel}", expected)
+        self.verify()
+        self.assertFalse((self.destination / "frey-skills" / "skills" / eval_rel).exists())
+
+        shutil.rmtree(self.destination)
+        self.write_archive({**self.files, f"frey-skills/skills/{eval_rel}": eval_bytes})
+        with self.assertRaisesRegex(smoke_release.ReleaseSmokeError, "archive file set differs"):
+            self.verify()
+        self.assertFalse(self.destination.exists())
+
 
 class DownloadAndRunnerTests(unittest.TestCase):
     @contextmanager

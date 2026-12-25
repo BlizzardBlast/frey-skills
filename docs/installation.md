@@ -4,7 +4,7 @@ Choose skill folders through the Skills CLI or the complete Codex plugin ZIP.
 Use one route for a given skill in an agent to avoid duplicate names. Neither
 route requires model credentials or behavioral model evals.
 
-The examples pin [v2.0.0](release-v2.0.0.md), which ships ten public skills.
+The examples pin [v2.1.0](release-v2.1.0.md), which ships ten public skills.
 Read the [migration guide](migration-v2.md) before upgrading from v1.
 Replace `$test-strategy` prompts with `$implementation-plan` requests for a
 test strategy. Maintainers can [install `release-execution` separately](migration-v2.md#maintainer-installation).
@@ -23,32 +23,32 @@ The CI matrix runs this pinned CLI against the documented source tag and the
 current checkout on Windows, Linux, and macOS. It checks selected and complete skill
 installations in default and copy modes, including supporting-file byte parity.
 See [Contributing](../CONTRIBUTING.md#installation-smoke-checks) to run the checks
-and the [compatibility record](compatibility.md#v200-verification) for observed results.
+and the [compatibility record](compatibility.md#v210-verification) for observed results.
 This coverage does not test agent discovery, activation, or model behavior.
 
 List the ten public skills at the versioned source without installing them:
 
 ```bash
-npx skills add https://github.com/BlizzardBlast/frey-skills/tree/v2.0.0 --list
+npx skills add https://github.com/BlizzardBlast/frey-skills/tree/v2.1.0 --list
 ```
 
 Install interactively, choosing the skills, target agent, and scope:
 
 ```bash
-npx skills add https://github.com/BlizzardBlast/frey-skills/tree/v2.0.0
+npx skills add https://github.com/BlizzardBlast/frey-skills/tree/v2.1.0
 ```
 
 For example, install only `code-review` for Codex in the current project:
 
 ```bash
-npx skills add https://github.com/BlizzardBlast/frey-skills/tree/v2.0.0 --skill code-review --agent codex
+npx skills add https://github.com/BlizzardBlast/frey-skills/tree/v2.1.0 --skill code-review --agent codex
 ```
 
 Add `--global` for user scope. Use `--copy` if your environment cannot create
 the installer's symlinks. Other agents can be selected in the interactive
 installer or with their upstream agent identifier.
 
-The `tree/v2.0.0` URL selects that Git tag. For a commit pin, replace `v2.0.0`
+The `tree/v2.1.0` URL selects that Git tag. For a commit pin, replace `v2.1.0`
 with the full commit SHA. The shorthand `BlizzardBlast/frey-skills` follows the
 default branch. `owner/repo@name` selects a skill in the Skills CLI; it is not
 the version-pin syntax.
@@ -76,10 +76,10 @@ Discovery and file checks do not certify model activation or behavior.
 4. Verify the installed files and discovery again.
 
 Rollback uses the same process with the previously recorded tag or commit.
-To roll back just `code-review` from v2.0.0 to v1.16.0, run
+To roll back just `code-review` from v2.1.0 to v2.0.0, run
 
 ```bash
-npx skills add https://github.com/BlizzardBlast/frey-skills/tree/v1.16.0 --skill code-review --agent codex
+npx skills add https://github.com/BlizzardBlast/frey-skills/tree/v2.0.0 --skill code-review --agent codex
 ```
 
 For a full v1 rollback, [restore the previous selection and prompts](migration-v2.md#interruption-and-rollback).
@@ -98,24 +98,24 @@ sources. To repeat this file check in a repository checkout, run
 directories and does not install the plugin. Desktop discovery and rollback
 remain separate manual compatibility checks below.
 
-Download `frey-skills-2.0.0.zip` and `SHA256SUMS` from the
-[v2.0.0 release](https://github.com/BlizzardBlast/frey-skills/releases/tag/v2.0.0).
+Download `frey-skills-2.1.0.zip` and `SHA256SUMS` from the
+[v2.1.0 release](https://github.com/BlizzardBlast/frey-skills/releases/tag/v2.1.0).
 Compare the archive's SHA-256 digest with its filename's entry in `SHA256SUMS`:
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath ./frey-skills-2.0.0.zip
+Get-FileHash -Algorithm SHA256 -LiteralPath ./frey-skills-2.1.0.zip
 ```
 
 On macOS or Linux, use:
 
 ```bash
-shasum -a 256 frey-skills-2.0.0.zip
+shasum -a 256 frey-skills-2.1.0.zip
 ```
 
 Stop if the checksum differs. Extract the archive to a new version-specific
 directory. It contains `LICENSE` and a `frey-skills/` folder with
 `.codex-plugin/plugin.json` and `skills/`. Confirm the manifest version is
-`2.0.0` and `skills/` contains these ten directories:
+`2.1.0` and `skills/` contains these ten directories:
 
 ```text
 architecture-decision
@@ -132,7 +132,7 @@ threat-modeling
 
 Keep the extracted folder in a stable location. Local Codex plugins are
 installed through a marketplace source. For example, in your consuming
-project, extract under `plugins/frey-skills-2.0.0/`, then add this entry to
+project, extract under `plugins/frey-skills-2.1.0/`, then add this entry to
 that project's `.agents/plugins/marketplace.json`:
 
 ```json
@@ -144,7 +144,7 @@ that project's `.agents/plugins/marketplace.json`:
       "name": "frey-skills",
       "source": {
         "source": "local",
-        "path": "./plugins/frey-skills-2.0.0/frey-skills"
+        "path": "./plugins/frey-skills-2.1.0/frey-skills"
       },
       "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
       "category": "Productivity"

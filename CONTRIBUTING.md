@@ -290,13 +290,13 @@ python scripts/smoke_install.py --cli dist/smoke-tools/node_modules/skills/bin/c
 
 Use Node.js 24 and Python 3.11+ for this command. The runner verifies the CLI
 version, stages the checkout's canonical skills without local runtime caches,
-and separately installs the documented `v2.0.0` GitHub source pin. That tag must
+and separately installs the documented `v2.1.0` GitHub source pin. That tag must
 still resolve to its recorded commit. Each source is checked with default and
 explicit `--copy` installation for individual skills and the complete public
 set in separate empty projects. The checkout also exercises recursive discovery
 and explicit installation of the maintainer release executor. With both sources,
 the checker tests two reinstalls in separate disposable project and global
-scopes, first v1.16.0 to v2.0.0, then v2.0.0 to the checkout. It verifies
+scopes, first v2.0.0 to v2.1.0, then v2.1.0 to the checkout. It verifies
 new files, retained legacy folders, a local edit in a retired skill and
 unrelated skills in both scopes. `scripts/smoke_install.py` owns both release
 pins and checks each tag against its recorded commit before use.
@@ -343,8 +343,10 @@ macOS. It downloads the documented release's plugin ZIP and `SHA256SUMS`, checks
 the digest, and compares every archive entry with the recorded Git tag/commit.
 The manifest version and schema, license, complete skill set, and supporting-file
 bytes must match that release's canonical sources, even when the current
-checkout has changed. The release pin is shared with `smoke_install.py`; update
-the documented tag and recorded commit together when intentionally changing it.
+checkout has changed. Like `scripts/build_plugin.py`, archive verification
+excludes `<skill>/evals/` directories and runtime caches. The release pin is
+shared with `smoke_install.py`; update the documented tag and recorded commit
+together when intentionally changing it.
 
 The checker reads downloaded helpers as bytes and never executes them. Each
 download runs in an owned spawned process with a 60-second total deadline
@@ -379,16 +381,17 @@ python scripts/smoke_codex.py --cli ./dist/codex-smoke-cli/node_modules/@openai/
 ```
 
 The checker verifies the npm package and native executable version, then directly
-supervises that executable. It downloads v1.16.0 and v2.0.0, checks each tag/commit,
+supervises that executable. It downloads v2.0.0 and v2.1.0, checks each tag/commit,
 checksum, and canonical archive bytes through the release checker, and installs
 those verified plugins into a disposable marketplace. It checks initial
 installation, upgrade, and rollback with a fresh app-server for each phase.
 Plugin ownership, enabled state, exact unique skill names, version-specific
 cache paths, and all installed bytes must match. The current release must retain
 its three starter prompts, and the previous release's prompts must also survive
-installation and rollback. The enabled plugin inventory must change from
-twelve skills to ten and back to twelve. Update both release pins and the
-compatibility record when intentionally changing the tested release pair.
+installation and rollback. Both releases ship ten public skills, so
+version-specific cache paths and exact supporting-file bytes distinguish the
+upgrade and rollback. Update both release pins and the compatibility record when
+intentionally changing the tested release pair.
 
 The default also builds and validates the current checkout bundle, then runs the
 same install/upgrade/rollback assertions starting from the latest pinned
